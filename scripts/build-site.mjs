@@ -15,7 +15,7 @@ const DIST = path.join(ROOT, 'dist');
 const SITE = 'https://suyaq.com';
 const NAME = 'سِياق';
 const TAGLINE = 'مرجع المطوّر العربي للذكاء الاصطناعي';
-const REPO = 'https://github.com/suyaq-Ai-web/suyaq-reference';
+const REPO = 'https://github.com/khly500/suyaq-reference';
 const NOW = new Date().toISOString().slice(0, 10);
 
 // صاحب المحتوى في البيانات المنظمة: الموقع نفسه، بلا اسم شخص
