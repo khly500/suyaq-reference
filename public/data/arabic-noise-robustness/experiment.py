@@ -1,3 +1,4 @@
+# سِياق (suyaq.com) · © 2026 خليل الشمردل
 import json, random, re, sys, time, urllib.request
 
 QA = [

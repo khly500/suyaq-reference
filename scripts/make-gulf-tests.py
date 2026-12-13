@@ -1,3 +1,4 @@
+# سِياق (suyaq.com) · © 2026 خليل الشمردل
 # يولّد public/data/gulf-tests/cases.json: حالات اختبار خليجية مشتركة (مدخل ← ناتج متوقع).
 # الآيبان والهوية يُحسب المتوقع فيهما بحساب مستقل هنا (لا من كود الموقع)، والتفقيط مكتوب يدوياً بقواعد اللغة.
 # أي مكتبة بأي لغة تقرأ cases.json وتقارن ناتجها بحقل expect.
@@ -35,7 +36,7 @@ def sa_id_make(first, body9):
         if sa_id_ok(s):
             return s
 
-cases = {'iban': [], 'saudi_id': [], 'phone': [], 'tafqit_sar': []}
+cases = {'iban': [], 'saudi_id': [], 'phone': [], 'tafqit_sar': [], 'hijri_umalqura': [], 'zatca_qr': []}
 
 # ---- آيبان: أمثلة منشورة في سجل SWIFT لكل دولة (المصدر: SWIFT IBAN Registry) ----
 official = [
@@ -139,10 +140,40 @@ T = [
 for v, e in T:
     cases['tafqit_sar'].append({'input': v, 'expect': {'text': e}, 'note': '', 'source': 'قواعد العدد والمعدود في العربية، أسلوب كتابة المبالغ في الشيكات'})
 
+# ---- التاريخ الهجري (أم القرى): بدايات أشهر منشورة في جدول أم القرى (جامعة أوترخت) وإعلان المحكمة العليا ----
+for g, d, m, y, note in [
+    ('2025-03-01', 1, 'رمضان', 1446, 'غرة رمضان 1446 (السبت)'),
+    ('2025-03-30', 1, 'شوال', 1446, 'غرة شوال 1446 (الأحد)'),
+    ('2025-06-26', 1, 'محرم', 1447, 'غرة محرم 1447 (الخميس)'),
+]:
+    cases['hijri_umalqura'].append({'input': g, 'expect': {'day': d, 'month': m, 'year': y}, 'note': note, 'source': 'جدول أم القرى (Utrecht University) وإعلان المحكمة العليا'})
+cases['hijri_umalqura'] += [
+    {'input': 'غير تاريخ', 'expect': None, 'note': 'مدخل غير صالح يعيد null', 'source': '-'},
+    {'input': '2025/03/01', 'expect': None, 'note': 'الصيغة المقبولة YYYY-MM-DD فقط', 'source': '-'},
+]
+
+# ---- رمز الفاتورة المبسطة (ZATCA TLV): 5 حقول ثم Base64، المتوقع محسوب بحساب مستقل هنا ----
+import base64
+def tlv(values):
+    out = bytearray()
+    for i, v in enumerate(values, 1):
+        b = v.encode('utf-8')
+        assert len(b) < 256
+        out += bytes([i, len(b)]) + b
+    return base64.b64encode(bytes(out)).decode()
+for vals, note in [
+    (['Bobs Records', '310122393500003', '2022-04-25T15:30:00Z', '1000.00', '150.00'], 'مثال إنجليزي'),
+    (['شركة سِياق', '300000000000003', '2026-01-15T09:00:00Z', '115.00', '15.00'], 'اسم بائع عربي (UTF-8)'),
+    (['س', '399999999900003', '2026-12-13T00:00:00Z', '0.00', '0.00'], 'أقصر اسم ومبالغ صفرية'),
+    (['A' * 255, '310122393500003', '2022-04-25T15:30:00Z', '1.15', '0.15'], 'اسم بحد 255 بايت'),
+]:
+    cases['zatca_qr'].append({'input': vals, 'expect': {'base64': tlv(vals)}, 'note': note, 'source': 'مواصفة TLV للفاتورة المبسطة (هيئة الزكاة والضريبة والجمارك): الحقول 1-5'})
+cases['zatca_qr'].append({'input': ['A' * 256, '310122393500003', '2022-04-25T15:30:00Z', '1.15', '0.15'], 'expect': {'error': True}, 'note': 'حقل أطول من 255 بايت يجب أن يُرفض', 'source': 'طول الحقل بايت واحد'})
+
 out = {
     'version': 1,
     'about': 'حالات اختبار خليجية مشتركة من سِياق. كل حالة: input ثم expect. شغّلها على مكتبتك بأي لغة وقارن.',
-    'credit': 'سِياق (suyaq.com)',
+    'credit': 'سِياق (suyaq.com) · © 2026 خليل الشمردل',
     'counts': {k: len(v) for k, v in cases.items()},
     'cases': cases,
 }

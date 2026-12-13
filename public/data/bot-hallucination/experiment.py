@@ -1,3 +1,4 @@
+# سِياق (suyaq.com) · © 2026 خليل الشمردل
 import json, re, sys, time, urllib.request
 
 CTX = """متجر «ريف» لبيع القهوة المختصة عبر الإنترنت.

@@ -14,6 +14,10 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { phone: { type: 'string' }, country: { type: 'string' } }, required: ['phone'] } },
   { name: 'tafqit_sar', description: 'اكتب مبلغاً بالريال السعودي تفقيطاً (أسلوب الشيكات)، مثل 1250.50. يعيد النص أو خطأ إن لم يكن رقماً.',
     inputSchema: { type: 'object', properties: { amount: { type: 'string' } }, required: ['amount'] } },
+  { name: 'hijri_date', description: 'حوّل تاريخاً ميلادياً بصيغة YYYY-MM-DD إلى الهجري حسب تقويم أم القرى. يعيد نصاً كاملاً مع اليوم والشهر والسنة. ملاحظة: التقويم قد يتغير بالرؤية في رمضان وشوال وذي الحجة.',
+    inputSchema: { type: 'object', properties: { date: { type: 'string' } }, required: ['date'] } },
+  { name: 'zatca_qr_base64', description: 'ولّد حمولة رمز الفاتورة المبسطة (TLV ثم Base64) من الحقول الخمسة: اسم البائع، الرقم الضريبي، الوقت ISO، الإجمالي شامل الضريبة، مبلغ الضريبة.',
+    inputSchema: { type: 'object', properties: { seller: { type: 'string' }, vat_number: { type: 'string' }, timestamp: { type: 'string' }, total: { type: 'string' }, vat: { type: 'string' } }, required: ['seller', 'vat_number', 'timestamp', 'total', 'vat'] } },
 ];
 
 const norm = (s) => String(s || '').toLowerCase().replace(/[ً-ٰٟـ]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
@@ -58,6 +62,18 @@ async function call(env, url, name, input) {
     const r = L.tafqit(String(args.amount || '').slice(0, 30), 'SAR');
     if (r === null) throw new Error('اكتب مبلغاً بالأرقام، مثل 1250.50');
     return { text: r };
+  }
+  if (name === 'hijri_date') {
+    const r = L.hijri(String(args.date || '').slice(0, 12));
+    if (!r) throw new Error('اكتب التاريخ بصيغة YYYY-MM-DD، مثل 2025-03-01');
+    const m = r.match(/،\s*([٠-٩]+)\s+(.+?)\s+([٠-٩]+)\s*هـ/);
+    const n = (t) => Number(t.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x660));
+    return m ? { text: r, day: n(m[1]), month: m[2], year: n(m[3]) } : { text: r };
+  }
+  if (name === 'zatca_qr_base64') {
+    const v = [args.seller, args.vat_number, args.timestamp, args.total, args.vat].map((x) => String(x == null ? '' : x).slice(0, 300));
+    if (v.some((x) => !x)) throw new Error('الحقول الخمسة كلها مطلوبة');
+    try { return { base64: L.zatca(v) }; } catch (e) { throw new Error(e.message); }
   }
   throw new Error('أداة غير معروفة');
 }

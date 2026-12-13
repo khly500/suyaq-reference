@@ -1,12 +1,14 @@
 {
  "version": 1,
  "about": "حالات اختبار خليجية مشتركة من سِياق. كل حالة: input ثم expect. شغّلها على مكتبتك بأي لغة وقارن.",
- "credit": "سِياق (suyaq.com)",
+ "credit": "سِياق (suyaq.com) · © 2026 خليل الشمردل",
  "counts": {
   "iban": 24,
   "saudi_id": 17,
   "phone": 15,
-  "tafqit_sar": 23
+  "tafqit_sar": 23,
+  "hijri_umalqura": 5,
+  "zatca_qr": 5
  },
  "cases": {
   "iban": [
@@ -669,6 +671,122 @@
     },
     "note": "",
     "source": "قواعد العدد والمعدود في العربية، أسلوب كتابة المبالغ في الشيكات"
+   }
+  ],
+  "hijri_umalqura": [
+   {
+    "input": "2025-03-01",
+    "expect": {
+     "day": 1,
+     "month": "رمضان",
+     "year": 1446
+    },
+    "note": "غرة رمضان 1446 (السبت)",
+    "source": "جدول أم القرى (Utrecht University) وإعلان المحكمة العليا"
+   },
+   {
+    "input": "2025-03-30",
+    "expect": {
+     "day": 1,
+     "month": "شوال",
+     "year": 1446
+    },
+    "note": "غرة شوال 1446 (الأحد)",
+    "source": "جدول أم القرى (Utrecht University) وإعلان المحكمة العليا"
+   },
+   {
+    "input": "2025-06-26",
+    "expect": {
+     "day": 1,
+     "month": "محرم",
+     "year": 1447
+    },
+    "note": "غرة محرم 1447 (الخميس)",
+    "source": "جدول أم القرى (Utrecht University) وإعلان المحكمة العليا"
+   },
+   {
+    "input": "غير تاريخ",
+    "expect": null,
+    "note": "مدخل غير صالح يعيد null",
+    "source": "-"
+   },
+   {
+    "input": "2025/03/01",
+    "expect": null,
+    "note": "الصيغة المقبولة YYYY-MM-DD فقط",
+    "source": "-"
+   }
+  ],
+  "zatca_qr": [
+   {
+    "input": [
+     "Bobs Records",
+     "310122393500003",
+     "2022-04-25T15:30:00Z",
+     "1000.00",
+     "150.00"
+    ],
+    "expect": {
+     "base64": "AQxCb2JzIFJlY29yZHMCDzMxMDEyMjM5MzUwMDAwMwMUMjAyMi0wNC0yNVQxNTozMDowMFoEBzEwMDAuMDAFBjE1MC4wMA=="
+    },
+    "note": "مثال إنجليزي",
+    "source": "مواصفة TLV للفاتورة المبسطة (هيئة الزكاة والضريبة والجمارك): الحقول 1-5"
+   },
+   {
+    "input": [
+     "شركة سِياق",
+     "300000000000003",
+     "2026-01-15T09:00:00Z",
+     "115.00",
+     "15.00"
+    ],
+    "expect": {
+     "base64": "ARPYtNix2YPYqSDYs9mQ2YrYp9mCAg8zMDAwMDAwMDAwMDAwMDMDFDIwMjYtMDEtMTVUMDk6MDA6MDBaBAYxMTUuMDAFBTE1LjAw"
+    },
+    "note": "اسم بائع عربي (UTF-8)",
+    "source": "مواصفة TLV للفاتورة المبسطة (هيئة الزكاة والضريبة والجمارك): الحقول 1-5"
+   },
+   {
+    "input": [
+     "س",
+     "399999999900003",
+     "2026-12-13T00:00:00Z",
+     "0.00",
+     "0.00"
+    ],
+    "expect": {
+     "base64": "AQLYswIPMzk5OTk5OTk5OTAwMDAzAxQyMDI2LTEyLTEzVDAwOjAwOjAwWgQEMC4wMAUEMC4wMA=="
+    },
+    "note": "أقصر اسم ومبالغ صفرية",
+    "source": "مواصفة TLV للفاتورة المبسطة (هيئة الزكاة والضريبة والجمارك): الحقول 1-5"
+   },
+   {
+    "input": [
+     "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "310122393500003",
+     "2022-04-25T15:30:00Z",
+     "1.15",
+     "0.15"
+    ],
+    "expect": {
+     "base64": "Af9BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUECDzMxMDEyMjM5MzUwMDAwMwMUMjAyMi0wNC0yNVQxNTozMDowMFoEBDEuMTUFBDAuMTU="
+    },
+    "note": "اسم بحد 255 بايت",
+    "source": "مواصفة TLV للفاتورة المبسطة (هيئة الزكاة والضريبة والجمارك): الحقول 1-5"
+   },
+   {
+    "input": [
+     "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "310122393500003",
+     "2022-04-25T15:30:00Z",
+     "1.15",
+     "0.15"
+    ],
+    "expect": {
+     "error": true
+    },
+    "note": "حقل أطول من 255 بايت يجب أن يُرفض",
+    "source": "طول الحقل بايت واحد"
    }
   ]
  }

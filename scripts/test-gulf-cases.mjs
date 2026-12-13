@@ -1,3 +1,4 @@
+// سِياق (suyaq.com) · © 2026 خليل الشمردل
 // يشغّل حالات public/data/gulf-tests/cases.json على أدوات سِياق (scripts/live-tools.js). يفشل عند أي اختلاف.
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -12,6 +13,14 @@ const run = {
   saudi_id: (c) => { const r = L.saudiId(c.input); return r.valid ? { valid: true, type: r.type } : { valid: false }; },
   phone: (c) => { const r = L.phoneAny(c.input, c.country); return { e164: r ? r.value : null }; },
   tafqit_sar: (c) => ({ text: L.tafqit(c.input, 'SAR') }),
+  hijri_umalqura: (c) => {
+    const r = L.hijri(c.input);
+    if (!r) return null;
+    const ad = (t) => Number(t.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x660));
+    const m = r.match(/،\s*([٠-٩]+)\s+(.+?)\s+([٠-٩]+)\s*هـ/);
+    return m ? { day: ad(m[1]), month: m[2], year: ad(m[3]) } : { raw: r };
+  },
+  zatca_qr: (c) => { try { return { base64: L.zatca(c.input) }; } catch (e) { return { error: true }; } },
 };
 
 let total = 0, bad = 0;
