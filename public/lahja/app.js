@@ -62,6 +62,12 @@
       go.classList.add('lj-send');
       return [m, go, err];
     };
+    // المعنى ومعه الصيغ الأخرى، بدون تكرار
+    var fullMeaning = function (d) {
+      var first = d.guess.replace(/[.\s]+$/, '');
+      var more = (d.also || '').split('، ').filter(function (w) { return w && first.indexOf(w) < 0; });
+      return [first].concat(more).join('، ');
+    };
     var show = function (d) {
       if (d.check) {
         fill(game, [p('سؤال تأكد إنك من أهلها'), el('div', { class: 'lj-word', text: d.check.word }), p('وش معناها؟', 'lj-guess')].concat(
@@ -74,15 +80,18 @@
         var w = el('input', { type: 'text', maxlength: '25', placeholder: 'كلمة من لهجتك', 'aria-label': 'كلمة جديدة' });
         var m = el('input', { type: 'text', maxlength: '90', placeholder: 'ومعناها', 'aria-label': 'معنى الكلمة الجديدة' });
         var msg = p('', 'lj-err');
-        fill(game, [p('خلّصت كلمات اليوم 👏', 'lj-guess'), p('علّمه كلمة ما يعرفها:'), w, m, btn('أضف الكلمة', function () {
+        fill(game, [p('خلّصت كل الكلمات 👏', 'lj-guess'), p('علّمه كلمة ما يعرفها:'), w, m, btn('أضف الكلمة', function () {
           post({ a: 'suggest', c: cc, word: w.value, meaning: m.value }).then(function () {
-            w.value = ''; m.value = ''; msg.textContent = 'وصلت، تظهر للناس بعد المراجعة. عندك غيرها؟';
+            w.value = ''; m.value = ''; msg.textContent = 'وصلت، شكراً. عندك غيرها؟';
           }).catch(function (e) { msg.textContent = e.message; });
         }), msg]);
         return;
       }
-      var head = [p('غلبت الذكاء ' + beat() + ' مرة · جاوبت ' + d.count), el('div', { class: 'lj-word', text: d.word })];
-      var skip = btn('ما أعرفها', function () { skipped.push(d.word); next(); });
+      var head = [p('غلبت الذكاء ' + beat() + ' مرة · جاوبت ' + d.count), el('div', { class: 'lj-word', text: d.word }), d.example ? p('مثال: «' + d.example + '»') : null];
+      var skip = btn('ما أعرفها', function () {
+        skipped.push(d.word);
+        post({ a: 'skip', c: cc, word: d.word }).catch(function () {}).then(next);
+      });
       var form = meaningForm(d.word);
       var crowd = [];
       if (d.others && d.others.length) {
@@ -98,7 +107,7 @@
         });
       }
       var intro = d.guess
-        ? [p('الذكاء الاصطناعي يقول: ' + d.guess, 'lj-guess'), btn('صح', function () { send(d.word, true).catch(fail); }), skip]
+        ? [p('الذكاء الاصطناعي يقول: ' + fullMeaning(d), 'lj-guess'), btn('صح', function () { send(d.word, true).catch(fail); }), skip]
         : [p('الذكاء ما قدر يخمّن. علّمه:', 'lj-guess'), skip];
       fill(game, head.concat(intro, crowd, [p(d.guess || crowd.length ? 'غلط؟ اكتب معناها عندكم:' : 'اكتب معناها عندكم:', 'lj-guess')], form));
     };

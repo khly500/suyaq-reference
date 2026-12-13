@@ -9,3 +9,4 @@ CREATE TABLE IF NOT EXISTS lj_g (country TEXT NOT NULL, word TEXT NOT NULL, gues
 CREATE TABLE IF NOT EXISTS lj_w (country TEXT NOT NULL, word TEXT NOT NULL, pid TEXT NOT NULL, meaning TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', PRIMARY KEY (country, word));
 CREATE TABLE IF NOT EXISTS lj_r (country TEXT NOT NULL, word TEXT NOT NULL, norm TEXT NOT NULL, iph TEXT NOT NULL, PRIMARY KEY (country, word, norm, iph));
 CREATE INDEX IF NOT EXISTS lj_a_pid ON lj_a (pid, country);
+CREATE TABLE IF NOT EXISTS lj_s (country TEXT NOT NULL, word TEXT NOT NULL, iph TEXT NOT NULL, PRIMARY KEY (country, word, iph));

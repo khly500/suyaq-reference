@@ -45,9 +45,29 @@ async function decent(env, text) {
   } catch { return null; }
 }
 
+// نتيجة محفوظة ثوانيَ معدودة: ألف زائر يقرؤون القاعدة مرة واحدة لا ألف مرة
+async function cached(key, seconds, make) {
+  const store = globalThis.caches?.default;
+  const url = 'https://lahja.cache/' + key;
+  const hit = store && (await store.match(url));
+  if (hit) return hit.json();
+  const value = await make();
+  if (store) await store.put(url, new Response(JSON.stringify(value), { headers: { 'cache-control': 'max-age=' + seconds } }));
+  return value;
+}
+
+// كم «ما أعرفها» تكفي لإخفاء كلمة: ثلاثة في البداية، وترتفع تلقائياً مع كثرة مشاركي البلد
+const skipsNeeded = (players) => (players < 100 ? 3 : players < 1000 ? 5 : 10);
+
+// وبشرط أن يكونوا أكثر ممن عرفها
 async function words(env, cc) {
-  const extra = (await env.DB.prepare("SELECT word FROM lj_w WHERE country = ? AND status = 'approved'").bind(cc).all()).results.map((r) => r.word);
-  return [...new Set([...COUNTRIES[cc].words, ...extra])];
+  const extra = (await env.DB.prepare("SELECT word FROM lj_w WHERE country = ? AND status IN ('new', 'approved')").bind(cc).all()).results.map((r) => r.word);
+  const players = await cached('players-' + cc, 300, async () => (await env.DB.prepare('SELECT COUNT(DISTINCT pid) n FROM lj_a WHERE country = ?').bind(cc).first()).n);
+  const hidden = new Set((await env.DB.prepare(
+    `SELECT s.word FROM lj_s s WHERE s.country = ? GROUP BY s.word
+     HAVING COUNT(*) >= ? AND COUNT(*) > (SELECT COUNT(DISTINCT a.iph) FROM lj_a a WHERE a.country = s.country AND a.word = s.word AND a.ipc = ? AND a.status != 'rejected')`
+  ).bind(cc, skipsNeeded(players), cc.toUpperCase()).all()).results.map((r) => r.word));
+  return [...new Set([...COUNTRIES[cc].words, ...extra])].filter((w) => !hidden.has(w));
 }
 
 async function guess(env, cc, word) {
@@ -59,7 +79,7 @@ async function guess(env, cc, word) {
     const r = await Promise.race([slow, env.AI.run(MODEL, {
       messages: [
         { role: 'system', content: 'أنت تشرح مفردات اللهجات العربية. أجب بالمعنى فقط في خمس كلمات أو أقل بالعربية الفصحى، بدون مقدمات ولا علامات تنصيص.' },
-        { role: 'user', content: `ما معنى «${word}» في اللهجة ال${COUNTRIES[cc].adj}؟` },
+        { role: 'user', content: `ما معنى الكلمة «${word}» وحدها في اللهجة ال${COUNTRIES[cc].adj}؟${COUNTRIES[cc].ex?.[word] ? ` (مثال على استعمالها: «${COUNTRIES[cc].ex[word]}». اشرح الكلمة «${word}» فقط، لا تشرح الجملة.)` : ''}` },
       ],
       max_tokens: 40,
       temperature: 0.2,
@@ -83,17 +103,6 @@ async function others(env, cc, word) {
 const COUNTED = "a.status != 'rejected' AND COALESCE(p.suspect, 0) = 0";
 
 // النقاط: كل إجابة نقطة، ومن كتب معنى ثم اعتُمد تصير له ثلاث. المرفوضة لا تُحسب
-// نتيجة محفوظة ثوانيَ معدودة: ألف زائر يقرؤون القاعدة مرة واحدة لا ألف مرة
-async function cached(key, seconds, make) {
-  const store = globalThis.caches?.default;
-  const url = 'https://lahja.cache/' + key;
-  const hit = store && (await store.match(url));
-  if (hit) return hit.json();
-  const value = await make();
-  if (store) await store.put(url, new Response(JSON.stringify(value), { headers: { 'cache-control': 'max-age=' + seconds } }));
-  return value;
-}
-
 async function board(env, cc, pid) {
   const query = async () => (await env.DB.prepare(
     `SELECT a.pid, p.nick, SUM(a.status = 'approved') approved, SUM(CASE WHEN a.right = 0 AND a.picked = 0 AND a.status = 'approved' THEN 3 ELSE 1 END) points FROM lj_a a LEFT JOIN lj_p p ON p.pid = a.pid
@@ -189,7 +198,7 @@ export async function onRequestPost({ request, env }) {
     }
     if (!left.length) return out({ done: true, count: done.size });
     const word = left[Math.floor(Math.random() * left.length)];
-    return out({ word, guess: await guess(env, cc, word), others: (await others(env, cc, word)).map((o) => o.meaning), count: done.size, left: left.length });
+    return out({ word, also: country.also?.[word] || '', example: country.ex?.[word] || '', guess: await guess(env, cc, word), others: (await others(env, cc, word)).map((o) => o.meaning), count: done.size, left: left.length });
   }
 
   if (b.a === 'check') {
@@ -230,6 +239,15 @@ export async function onRequestPost({ request, env }) {
     return out({ ok: true });
   }
 
+  if (b.a === 'skip') {
+    // «ما أعرفها» تُحسب من داخل البلد فقط، مرة لكل اتصال
+    if (from(request) === cc.toUpperCase()) {
+      const iph = (await hex((env.VISITS_KEY || 'lj') + ':' + (request.headers.get('cf-connecting-ip') || pid))).slice(0, 24);
+      await env.DB.prepare('INSERT OR IGNORE INTO lj_s (country, word, iph) VALUES (?, ?, ?)').bind(cc, String(b.word || '').slice(0, 25), iph).run();
+    }
+    return out({ ok: true });
+  }
+
   if (b.a === 'report') {
     const iph = (await hex((env.VISITS_KEY || 'lj') + ':' + (request.headers.get('cf-connecting-ip') || pid))).slice(0, 24);
     await env.DB.prepare('INSERT OR IGNORE INTO lj_r (country, word, norm, iph) VALUES (?, ?, ?, ?)').bind(cc, String(b.word || '').slice(0, 25), norm(clean(b.meaning, 90)), iph).run();
@@ -240,8 +258,16 @@ export async function onRequestPost({ request, env }) {
     const word = clean(b.word, 25);
     const meaning = clean(b.meaning, 90);
     if (!okText(word, 2) || !okText(meaning, 2)) return out({ error: 'اكتب الكلمة ومعناها بوضوح.' }, 400);
-    if ((await decent(env, word + ' = ' + meaning)) === false) return out({ error: 'هذا الكلام ما ينفع ينكتب هنا.' }, 400);
-    await env.DB.prepare('INSERT OR IGNORE INTO lj_w (country, word, pid, meaning) VALUES (?, ?, ?, ?)').bind(cc, word, pid, meaning).run();
+    const ok = await decent(env, word + ' = ' + meaning);
+    if (ok === false) return out({ error: 'هذا الكلام ما ينفع ينكتب هنا.' }, 400);
+    const ipc = from(request);
+    const live = ok === true && ipc === cc.toUpperCase();
+    const added = await env.DB.prepare('INSERT OR IGNORE INTO lj_w (country, word, pid, meaning, status) VALUES (?, ?, ?, ?, ?)').bind(cc, word, pid, meaning, live ? 'new' : 'pending').run();
+    if (live && added.meta.changes) {
+      const iph = (await hex((env.VISITS_KEY || 'lj') + ':' + (request.headers.get('cf-connecting-ip') || pid))).slice(0, 24);
+      await env.DB.prepare('INSERT OR IGNORE INTO lj_a (country, word, pid, right, meaning, norm, iph, ipc, created) VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?)')
+        .bind(cc, word, pid, meaning, norm(meaning), iph, ipc, today()).run();
+    }
     return out({ ok: true });
   }
 
