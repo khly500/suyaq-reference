@@ -57,10 +57,13 @@
       var r = el('input', { type: 'text', maxlength: '30', placeholder: 'منطقتك (اختياري)', 'aria-label': 'المنطقة' });
       r.value = ls.getItem('lj-region') || '';
       var err = p('', 'lj-err');
-      return [m, r, btn('أرسل', function () {
+      m.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); m.parentNode.querySelector('.lj-send').click(); } });
+      var go = btn('أرسل', function () {
         ls.setItem('lj-region', r.value);
         send(word, false, m.value, r.value).catch(function (e) { err.textContent = e.message; });
-      }), err];
+      });
+      go.classList.add('lj-send');
+      return [m, r, go, err];
     };
     var show = function (d) {
       if (d.check) {
@@ -84,12 +87,13 @@
       var head = [p('غلبت الذكاء ' + beat() + ' مرة · جاوبت ' + d.count), el('div', { class: 'lj-word', text: d.word })];
       var skip = btn('ما أعرفها', function () { skipped.push(d.word); next(); });
       if (!d.guess) { fill(game, head.concat([p('الذكاء ما قدر يخمّن. علّمه:', 'lj-guess')], meaningForm(d.word), [skip])); return; }
+      var form = meaningForm(d.word);
       fill(game, head.concat([
         p('الذكاء الاصطناعي يقول: ' + d.guess, 'lj-guess'),
         btn('صح', function () { send(d.word, true).catch(fail); }),
-        btn('غلط', function () { fill(game, head.concat([p('الذكاء قال: ' + d.guess)], meaningForm(d.word))); }),
         skip,
-      ]));
+        p('غلط؟ اكتب معناها عندكم:', 'lj-guess'),
+      ], form));
     };
     var start = document.getElementById('lj-start');
     start.addEventListener('click', next);
