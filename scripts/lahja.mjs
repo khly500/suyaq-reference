@@ -1,6 +1,10 @@
 // صفحات «علّم الذكاء الاصطناعي لهجتك»: الرئيسية، صفحة لكل دولة، وشروط المشاركة.
+import fs from 'node:fs';
+import crypto from 'node:crypto';
 import { COUNTRIES } from '../functions/x/_lahja-data.js';
 
+// رقم يتغير مع كل تعديل حتى لا يبقى الزائر على نسخة محفوظة قديمة
+const VER = crypto.createHash('sha1').update(fs.readFileSync(new URL('../public/lahja/app.js', import.meta.url))).digest('hex').slice(0, 8);
 const TITLE = 'علّم الذكاء الاصطناعي لهجتك';
 const CSS = `<style>
 .lj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:14px 0}
@@ -25,7 +29,7 @@ export default function ({ page, write, esc, NAME, SITE }) {
   const flag = (cc) => `<img class="lj-flag" src="/lahja/flags/${cc}.svg" alt="" width="32" height="24" loading="lazy">`;
   const grid = (skip) => `<div class="lj-grid">${Object.entries(COUNTRIES).filter(([cc]) => cc !== skip).map(([cc, c]) => `<a href="/lahja/${c.slug}/">${flag(cc)}<span>${esc(c.name)}</span></a>`).join('')}</div>`;
   const data = JSON.stringify(Object.fromEntries(Object.entries(COUNTRIES).map(([cc, c]) => [cc, { slug: c.slug, name: c.name, known: c.known }]))).replace(/</g, '\\u003c');
-  const scripts = `<script type="application/json" id="lj-data">${data}</script><script src="/lahja/app.js" defer></script>`;
+  const scripts = `<script type="application/json" id="lj-data">${data}</script><script src="/lahja/app.js?v=${VER}" defer></script>`;
   const urls = ['/lahja/', '/lahja/terms/'];
   const quiz = `<h2 id="quiz">اختبر نفسك بلهجة غيرك</h2><div id="lj-quiz" class="lj-card"><p class="lj-mut">كلمة من بلد ثاني، وش معناها؟</p><button type="button" class="btn" id="lj-qstart">ابدأ الاختبار</button></div>`;
 
