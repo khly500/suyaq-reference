@@ -15,7 +15,7 @@ const CSS = `<style>
 .lj-card .btn{min-width:110px;justify-content:center;min-height:44px;background:var(--p2);color:var(--tx);border:1px solid var(--bd);margin:4px;transition:background .15s,color .15s}
 @media(hover:hover){.lj-card .btn:hover{background:var(--ac);border-color:var(--ac);color:var(--p1)}}
 .lj-card .btn:active,.lj-card .btn:focus-visible{background:var(--ac);border-color:var(--ac);color:var(--p1)}
-.lj-row{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--bd)}
+.lj-row{display:flex;gap:10px;align-items:center;color:var(--tx);text-decoration:none!important;padding:9px 4px;border-bottom:1px solid var(--bd)}
 .lj-row b{min-width:32px}.lj-row span.n{flex:1}.lj-row.me{background:var(--p2);border-radius:8px;font-weight:700}
 .lj-bar{height:8px;border-radius:99px;background:var(--ac);min-width:6px}
 .lj-err{color:var(--gold);margin-top:8px}
@@ -35,8 +35,8 @@ export default function ({ page, write, esc, NAME, SITE }) {
     path: '/lahja/',
     body: `${CSS}<div class="crumb"><a href="/">${NAME}</a> / لهجتك</div><h1>${TITLE}</h1>
 <p class="lead">الذكاء الاصطناعي يخمّن معنى كلمة من لهجتك، وأنت تقول له: صح، أو تكتب معناها عندكم. اختر بلد لهجتك. أو <a href="#quiz">اختبر نفسك بلهجة غيرك</a>.</p>
+<p><a class="btn" href="/lahja/top/">🏆 ترتيب الأوائل</a></p>
 ${grid()}
-<h2>سباق الدول</h2><div id="lj-race"><p class="lj-mut">يظهر الترتيب بعد أول مشاركات.</p></div>
 ${quiz}
 <p class="lj-mut"><a href="/lahja/terms/">شروط المشاركة</a></p>${scripts}`,
   }));
@@ -49,6 +49,7 @@ ${quiz}
       path: `/lahja/${c.slug}/`,
       body: `${CSS}<div class="crumb"><a href="/">${NAME}</a> / <a href="/lahja/">لهجتك</a> / ${esc(c.name)}</div>
 <h1>${flag(cc)} كلمات ${c.adj} ومعناها</h1><p class="lead">${c.call}: يخمّن معنى الكلمة، وأنت تصحّح له.</p>
+<p><a class="btn" href="/lahja/top/${c.slug}/">🏆 ترتيب أوائل ${esc(c.name)}</a></p>
 <div id="lj-game" class="lj-card" data-cc="${cc}">
 <p class="lj-mut">إجابتك تعلّم الذكاء الاصطناعي لهجتك، ونرخّصها لشركاته. <a href="/lahja/terms/">الشروط</a></p>
 <button type="button" class="btn" id="lj-start">يلا نبدأ</button></div>
@@ -58,6 +59,30 @@ ${quiz}
 ${quiz}
 <h2>من كلمات اللهجة ال${c.adj}</h2><p class="lead">${c.words.map(esc).join('، ')}.</p>
 <h2>لهجات ثانية</h2>${grid(cc)}${scripts}`,
+    }));
+  }
+
+  // ترتيب الأوائل: صفحة لكل الدول، وصفحة لكل دولة
+  urls.push('/lahja/top/');
+  write('lahja/top/index.html', page({
+    title: `ترتيب الأوائل | ${TITLE}`,
+    description: 'أبطال كل دولة عربية في تعليم الذكاء الاصطناعي لهجتهم.',
+    path: '/lahja/top/',
+    body: `${CSS}<div class="crumb"><a href="/">${NAME}</a> / <a href="/lahja/">لهجتك</a> / ترتيب الأوائل</div><h1>🏆 ترتيب الأوائل</h1>
+<p class="lead">الدول مرتبة بعدد الإجابات. اضغط على دولتك وشوف أبطالها.</p>
+<div id="lj-ranks">${Object.entries(COUNTRIES).map(([cc, c]) => `<a class="lj-row" data-cc="${cc}" href="/lahja/top/${c.slug}/"><b></b>${flag(cc)}<span class="n">أبطال ${esc(c.name)}</span><span class="lj-mut"></span></a>`).join('')}</div>
+<p><a class="btn" href="/lahja/">شارك وارفع دولتك</a></p>${scripts}`,
+  }));
+  for (const [cc, c] of Object.entries(COUNTRIES)) {
+    urls.push(`/lahja/top/${c.slug}/`);
+    write(`lahja/top/${c.slug}/index.html`, page({
+      title: `أبطال ${c.name} | ترتيب الأوائل`,
+      description: `أوائل المشاركين في تعليم الذكاء الاصطناعي اللهجة ال${c.adj}.`,
+      path: `/lahja/top/${c.slug}/`,
+      body: `${CSS}<div class="crumb"><a href="/">${NAME}</a> / <a href="/lahja/">لهجتك</a> / <a href="/lahja/top/">ترتيب الأوائل</a> / ${esc(c.name)}</div>
+<h1>${flag(cc)} أبطال ${esc(c.name)}</h1>
+<div id="lj-top" data-cc="${cc}"><p class="lj-mut">كن أول اسم في القائمة.</p></div>
+<p><a class="btn" href="/lahja/${c.slug}/">شارك وادخل القائمة</a></p>${scripts}`,
     }));
   }
 

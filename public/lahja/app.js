@@ -157,21 +157,38 @@
     refresh();
   }
 
-  // ---------- سباق الدول ----------
-  var race = document.getElementById('lj-race');
-  if (race) {
+  // ---------- ترتيب الأوائل: الدول ----------
+  var ranks = document.getElementById('lj-ranks');
+  if (ranks) {
     get('a=race').then(function (d) {
-      if (!d.race || !d.race.length) return;
-      var max = d.race[0].n;
-      fill(race, d.race.filter(function (r) { return data[r.country]; }).map(function (r, i) {
-        var bar = el('div', { class: 'lj-bar' });
-        bar.style.width = Math.round((r.n / max) * 100) + '%';
-        return el('a', { class: 'lj-row', href: '/lahja/' + data[r.country].slug + '/' }, [
-          el('b', { text: String(i + 1) }), flag(r.country),
-          el('span', { class: 'n' }, [el('div', { text: data[r.country].name }), bar]),
-          el('span', { class: 'lj-mut', text: r.n + ' إجابة' }),
+      var counts = {};
+      (d.race || []).forEach(function (r) { counts[r.country] = r.n; });
+      var rows = Array.prototype.slice.call(ranks.children);
+      rows.sort(function (x, y) { return (counts[y.getAttribute('data-cc')] || 0) - (counts[x.getAttribute('data-cc')] || 0); });
+      rows.forEach(function (row, i) {
+        var n = counts[row.getAttribute('data-cc')] || 0;
+        row.querySelector('b').textContent = n ? String(i + 1) : '';
+        row.lastChild.textContent = n ? n + ' إجابة' : 'ابدأها أنت';
+        ranks.appendChild(row);
+      });
+    }).catch(function () {});
+  }
+
+  // ---------- ترتيب الأوائل: دولة ----------
+  var top = document.getElementById('lj-top');
+  if (top) {
+    var t = ls.getItem('lj-t') || '';
+    get('a=board&c=' + top.getAttribute('data-cc') + '&t=' + encodeURIComponent(t)).then(function (d) {
+      if (d.error || !d.top.length) return;
+      var rows = d.top.map(function (r, i) {
+        return el('div', { class: 'lj-row' + (r.me ? ' me' : '') }, [
+          el('b', { text: ['🥇', '🥈', '🥉'][i] || String(i + 1) }),
+          el('span', { class: 'n', text: r.nick || 'غير مسجل' }),
+          el('span', { class: 'lj-mut', text: r.total + ' إجابة · ' + r.approved + ' معتمدة' }),
         ]);
-      }));
+      });
+      if (d.me) rows.unshift(p('ترتيبك: رقم ' + d.me.rank + ' من ' + d.players + (d.me.nick ? '' : ' (بدون اسم لأنك غير مسجل)'), 'lj-guess'));
+      fill(top, rows);
     }).catch(function () {});
   }
 
