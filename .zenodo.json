@@ -1,0 +1,10 @@
+{
+  "title": "تطويع (Tatweea): نُطوّع الذكاء الاصطناعي للعربية",
+  "upload_type": "software",
+  "description": "تطويع (tatweea.com): مرجع عربي للمطورين فيه برومبتات وأكواد وأدوات مجرّبة للذكاء الاصطناعي بالعربية، وحالات اختبار خليجية مشتركة (IBAN، هوية، جوال، تفقيط، هجري، ZATCA).",
+  "creators": [{ "name": "Alshamardal, Khalil" }],
+  "license": "MIT",
+  "keywords": ["Arabic", "prompts", "LLM", "Gulf", "Saudi", "MCP"],
+  "language": "ara",
+  "related_identifiers": [{ "identifier": "https://tatweea.com", "relation": "isDocumentedBy", "scheme": "url" }]
+}
