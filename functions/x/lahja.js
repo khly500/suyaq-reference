@@ -7,6 +7,9 @@ const DAY_LIMIT = 400;
 const HEAD = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 const ADMIN_HEAD = { ...HEAD, 'access-control-allow-origin': '*' };
 const out = (o, status = 200, head = HEAD) => new Response(JSON.stringify(o), { status, headers: head });
+// شبكات الاستضافة ومزودي VPN: إجابتهم تُحفظ لكنها لا تُعتمد تلقائياً
+const VPN = /vpn|proxy|hosting|\bhost|server|datacenter|data ?cent(er|re)|cloud|colocation|m247|datacamp|cdn77|ovh|hetzner|digitalocean|linode|vultr|choopa|constant company|leaseweb|contabo|amazon|google|microsoft|oracle|akamai|fastly|mullvad|nordvpn|proton|surfshark|packethub|tzulo|quadranet|zenlayer|gcore|g-core/i;
+const from = (request) => VPN.test(request.cf?.asOrganization || '') ? 'VPN' : request.headers.get('cf-ipcountry') || request.cf?.country || '';
 const today = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
 
 const hex = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -158,7 +161,7 @@ export async function onRequestPost({ request, env }) {
     // بصمة مملّحة للاتصال (لا يُحفظ العنوان نفسه): حتى لا يعتمد شخص واحد إجابته بمتصفحات متعددة
     const iph = (await hex((env.VISITS_KEY || 'lj') + ':' + (request.headers.get('cf-connecting-ip') || pid))).slice(0, 24);
     const ins = await env.DB.prepare('INSERT OR IGNORE INTO lj_a (country, word, pid, right, meaning, norm, iph, ipc, region, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(cc, word, pid, right, meaning, norm(meaning), iph, request.headers.get('cf-ipcountry') || request.cf?.country || '', okText(region) ? region : '', today()).run();
+      .bind(cc, word, pid, right, meaning, norm(meaning), iph, from(request), okText(region) ? region : '', today()).run();
     if (ins.meta.changes) {
       // يُعتمد المعنى إذا اتفق عليه ثلاثة من نفس الدولة، من اتصالات مختلفة، كلها من داخل البلد (إجابة من خارجه تبقى للمراجعة اليدوية)
       const same = right ? ['a.right = 1', []] : ['a.right = 0 AND a.norm = ?', [norm(meaning)]];
