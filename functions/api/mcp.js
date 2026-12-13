@@ -1,9 +1,19 @@
-// خادم MCP عبر الإنترنت (Streamable HTTP، بدون جلسات): قراءة فقط لمكتبة سِياق. لا يُخزَّن أي شيء.
+// خادم MCP عبر الإنترنت (Streamable HTTP، بدون جلسات): بحث في مكتبة سِياق + أدوات تنفّذ وتتحقق. لا يُخزَّن أي شيء.
+import '../../scripts/live-tools.js';
+const L = globalThis.SLive;
 const TOOLS = [
   { name: 'search_suyaq', description: 'ابحث في مكتبة سِياق عن برومبتات عربية أو أكواد لمعالجة العربية. يعيد معرّفات تُستخدم مع get_suyaq_item.',
     inputSchema: { type: 'object', properties: { query: { type: 'string' }, type: { type: 'string', enum: ['prompt', 'code'] }, limit: { type: 'number' } }, required: ['query'] } },
   { name: 'get_suyaq_item', description: 'اجلب نص برومبت أو كود بمعرّفه، مع متغيراته وملاحظاته.',
     inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
+  { name: 'validate_iban', description: 'تحقق من آيبان (السعودية والخليج والدول العربية): الطول والمجموع الاختباري mod-97. يعيد valid والدولة والصيغة المنظّفة.',
+    inputSchema: { type: 'object', properties: { iban: { type: 'string' } }, required: ['iban'] } },
+  { name: 'validate_saudi_id', description: 'تحقق من الهوية الوطنية أو الإقامة السعودية (10 أرقام، رقم التحقق). يعيد valid ونوعها مواطن أو مقيم. الصيغة فقط، لا يؤكد وجود الشخص.',
+    inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
+  { name: 'normalize_phone', description: 'حوّل رقم جوال خليجي إلى الصيغة الدولية +966... ويقبل الأرقام الهندية والمسافات. country اختياري: SA AE KW QA BH OM (الافتراضي SA).',
+    inputSchema: { type: 'object', properties: { phone: { type: 'string' }, country: { type: 'string' } }, required: ['phone'] } },
+  { name: 'tafqit_sar', description: 'اكتب مبلغاً بالريال السعودي تفقيطاً (أسلوب الشيكات)، مثل 1250.50. يعيد النص أو خطأ إن لم يكن رقماً.',
+    inputSchema: { type: 'object', properties: { amount: { type: 'string' } }, required: ['amount'] } },
 ];
 
 const norm = (s) => String(s || '').toLowerCase().replace(/[ً-ٰٟـ]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
@@ -35,6 +45,19 @@ async function call(env, url, name, input) {
     const item = /^[a-z0-9-]{1,80}$/.test(id) ? await asset(env, url, `/api/v1/snippets/${id}.json`) : null;
     if (!item) throw new Error('لا يوجد عنصر بهذا المعرّف: ' + id.slice(0, 80));
     return item;
+  }
+  if (name === 'validate_iban') { const r = L.ibanAny(String(args.iban || '').slice(0, 60)); return r; }
+  if (name === 'validate_saudi_id') return L.saudiId(String(args.id || '').slice(0, 30));
+  if (name === 'normalize_phone') {
+    const c = String(args.country || 'SA').toUpperCase();
+    if (!L.PHONES[c]) throw new Error('رمز دولة غير مدعوم، المتاح: ' + Object.keys(L.PHONES).join(' '));
+    const r = L.phoneAny(String(args.phone || '').slice(0, 30), c);
+    return r ? { valid: true, e164: r.value, country: r.country } : { valid: false };
+  }
+  if (name === 'tafqit_sar') {
+    const r = L.tafqit(String(args.amount || '').slice(0, 30), 'SAR');
+    if (r === null) throw new Error('اكتب مبلغاً بالأرقام، مثل 1250.50');
+    return { text: r };
   }
   throw new Error('أداة غير معروفة');
 }
