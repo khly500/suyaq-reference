@@ -10,3 +10,4 @@ CREATE TABLE IF NOT EXISTS lj_w (country TEXT NOT NULL, word TEXT NOT NULL, pid 
 CREATE TABLE IF NOT EXISTS lj_r (country TEXT NOT NULL, word TEXT NOT NULL, norm TEXT NOT NULL, iph TEXT NOT NULL, PRIMARY KEY (country, word, norm, iph));
 CREATE INDEX IF NOT EXISTS lj_a_pid ON lj_a (pid, country);
 CREATE TABLE IF NOT EXISTS lj_s (country TEXT NOT NULL, word TEXT NOT NULL, iph TEXT NOT NULL, PRIMARY KEY (country, word, iph));
+CREATE TABLE IF NOT EXISTS lj_n (pid TEXT NOT NULL, nick TEXT NOT NULL, PRIMARY KEY (pid, nick));

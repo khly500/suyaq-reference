@@ -56,17 +56,14 @@ async function cached(key, seconds, make) {
   return value;
 }
 
-// كم «ما أعرفها» تكفي لإخفاء كلمة: ثلاثة في البداية، وترتفع تلقائياً مع كثرة مشاركي البلد
+// القاعدة: الزوار يقترحون فقط، ولا يعتمد شيء ولا يظهر ولا يختفي إلا بقرار صاحب الموقع.
+// كم «ما أعرفها» تكفي لرفع الكلمة إليه: ثلاثة في البداية، وترتفع مع كثرة مشاركي البلد
 const skipsNeeded = (players) => (players < 100 ? 3 : players < 1000 ? 5 : 10);
 
-// وبشرط أن يكونوا أكثر ممن عرفها
 async function words(env, cc) {
-  const extra = (await env.DB.prepare("SELECT word FROM lj_w WHERE country = ? AND status IN ('new', 'approved')").bind(cc).all()).results.map((r) => r.word);
-  const players = await cached('players-' + cc, 300, async () => (await env.DB.prepare('SELECT COUNT(DISTINCT pid) n FROM lj_a WHERE country = ?').bind(cc).first()).n);
-  const hidden = new Set((await env.DB.prepare(
-    `SELECT s.word FROM lj_s s WHERE s.country = ? GROUP BY s.word
-     HAVING COUNT(*) >= ? AND COUNT(*) > (SELECT COUNT(DISTINCT a.iph) FROM lj_a a WHERE a.country = s.country AND a.word = s.word AND a.ipc = ? AND a.status != 'rejected')`
-  ).bind(cc, skipsNeeded(players), cc.toUpperCase()).all()).results.map((r) => r.word));
+  const rows = (await env.DB.prepare("SELECT word, status FROM lj_w WHERE country = ? AND status IN ('approved', 'hidden')").bind(cc).all()).results;
+  const hidden = new Set(rows.filter((r) => r.status === 'hidden').map((r) => r.word));
+  const extra = rows.filter((r) => r.status === 'approved').map((r) => r.word);
   return [...new Set([...COUNTRIES[cc].words, ...extra])].filter((w) => !hidden.has(w));
 }
 
@@ -91,21 +88,30 @@ async function guess(env, cc, word) {
   } catch { return null; }
 }
 
-// معانٍ كتبها أهل البلد تُعرض لغيرهم ليختاروا منها؛ ما أبلغ عنه اثنان يختفي
+// معانٍ كتبها أهل البلد واعتُمدت، تُعرض لغيرهم ليختاروا منها
 async function others(env, cc, word) {
   return (await env.DB.prepare(
     `SELECT MIN(a.meaning) meaning, a.norm FROM lj_a a LEFT JOIN lj_p p ON p.pid = a.pid
-     WHERE a.country = ? AND a.word = ? AND a.right = 0 AND a.ipc = ? AND a.status IN ('pending', 'approved') AND COALESCE(p.suspect, 0) = 0
-       AND (SELECT COUNT(*) FROM lj_r r WHERE r.country = a.country AND r.word = a.word AND r.norm = a.norm) < 2
+     WHERE a.country = ? AND a.word = ? AND a.right = 0 AND a.ipc = ? AND a.status = 'approved' AND COALESCE(p.suspect, 0) = 0
      GROUP BY a.norm ORDER BY COUNT(*) DESC, MAX(a.id) DESC LIMIT 3`).bind(cc, word, cc.toUpperCase()).all()).results;
 }
 
-const COUNTED = "a.status != 'rejected' AND COALESCE(p.suspect, 0) = 0";
+// سؤال الخيارات: كلها من أجوبة أهل البلد المعتمدة، معاني هذه الكلمة ومعها معاني كلمات أخرى
+async function choices(env, cc, word, mine) {
+  const rest = (await env.DB.prepare(
+    "SELECT MIN(meaning) meaning, norm FROM lj_a WHERE country = ? AND word != ? AND status = 'approved' AND ipc = ? GROUP BY norm ORDER BY RANDOM() LIMIT 6"
+  ).bind(cc, word, cc.toUpperCase()).all()).results;
+  const used = new Set(mine.map(norm));
+  const more = rest.filter((r) => !used.has(r.norm)).map((r) => r.meaning).slice(0, Math.max(0, 4 - mine.length));
+  return [...mine, ...more].map((m) => [Math.random(), m]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+}
+
+const COUNTED = "a.status != 'rejected' AND a.ipc = UPPER(a.country) AND COALESCE(p.suspect, 0) = 0";
 
 // النقاط: كل إجابة نقطة، ومن كتب معنى ثم اعتُمد تصير له ثلاث. المرفوضة لا تُحسب
 async function board(env, cc, pid) {
   const query = async () => (await env.DB.prepare(
-    `SELECT a.pid, p.nick, SUM(a.status = 'approved') approved, SUM(CASE WHEN a.right = 0 AND a.picked = 0 AND a.status = 'approved' THEN 3 ELSE 1 END) points FROM lj_a a LEFT JOIN lj_p p ON p.pid = a.pid
+    `SELECT a.pid, p.nick own, n.nick, SUM(a.status = 'approved') approved, SUM(CASE WHEN a.right = 0 AND a.picked = 0 AND a.status = 'approved' THEN 3 ELSE 1 END) points FROM lj_a a LEFT JOIN lj_p p ON p.pid = a.pid LEFT JOIN lj_n n ON n.pid = p.pid AND n.nick = p.nick
      WHERE a.country = ? AND ${COUNTED} GROUP BY a.pid ORDER BY points DESC, approved DESC, MIN(a.id) LIMIT 2000`).bind(cc).all()).results;
   let rows = await cached('board-' + cc, 30, query);
   // مشارك جديد لم يظهر في النسخة المحفوظة: نقرأ من القاعدة مباشرة
@@ -113,7 +119,7 @@ async function board(env, cc, pid) {
   const i = rows.findIndex((r) => r.pid === pid);
   return {
     top: rows.slice(0, 100).map((r) => ({ nick: r.nick || null, approved: r.approved, points: r.points, me: r.pid === pid })),
-    me: i < 0 ? null : { rank: i + 1, approved: rows[i].approved, points: rows[i].points, nick: rows[i].nick || null },
+    me: i < 0 ? null : { rank: i + 1, approved: rows[i].approved, points: rows[i].points, nick: rows[i].own || null, waiting: !!rows[i].own && !rows[i].nick },
     players: rows.length,
   };
 }
@@ -137,13 +143,18 @@ export async function onRequestGet({ request, env }) {
   if (a === 'admin') {
     if (!isAdmin(env, q.get('k'))) return out({ error: 'forbidden' }, 403, ADMIN_HEAD);
     const all = async (sql) => (await env.DB.prepare(sql).all()).results;
-    const [answers, suggested, nicks, totals] = await Promise.all([
-      all("SELECT a.id, a.country, a.word, a.right, a.meaning, a.region, a.ipc, g.guess FROM lj_a a LEFT JOIN lj_p p ON p.pid = a.pid LEFT JOIN lj_g g ON g.country = a.country AND g.word = a.word WHERE a.status IN ('pending', 'hold') AND COALESCE(p.suspect, 0) = 0 ORDER BY a.id LIMIT 100"),
+    const [reports, skips, players, answers, suggested, nicks, totals] = await Promise.all([
+      all("SELECT r.country, r.word, r.norm, COUNT(*) n, (SELECT MIN(meaning) FROM lj_a a WHERE a.country = r.country AND a.word = r.word AND a.norm = r.norm AND a.status != 'rejected') meaning FROM lj_r r GROUP BY r.country, r.word, r.norm HAVING COUNT(*) > 2 ORDER BY n DESC LIMIT 100"),
+      all("SELECT s.country, s.word, COUNT(*) n, (SELECT COUNT(DISTINCT a.iph) FROM lj_a a WHERE a.country = s.country AND a.word = s.word AND a.ipc = UPPER(s.country) AND a.status != 'rejected') knew FROM lj_s s WHERE NOT EXISTS (SELECT 1 FROM lj_w w WHERE w.country = s.country AND w.word = s.word AND w.status = 'hidden') GROUP BY s.country, s.word ORDER BY n DESC"),
+      all('SELECT country, COUNT(DISTINCT pid) n FROM lj_a GROUP BY country'),
+      // كل معنى سطر واحد مهما كثر قائلوه، ومن داخل البلد فقط
+      all("SELECT a.country, a.word, a.norm, MIN(a.meaning) meaning, MAX(a.right) agreed, COUNT(DISTINCT a.iph) n, g.guess FROM lj_a a LEFT JOIN lj_p p ON p.pid = a.pid LEFT JOIN lj_g g ON g.country = a.country AND g.word = a.word WHERE a.status IN ('pending', 'hold') AND a.picked = 0 AND a.ipc = UPPER(a.country) AND COALESCE(p.suspect, 0) = 0 GROUP BY a.country, a.word, a.norm ORDER BY n DESC, MIN(a.id) LIMIT 300"),
       all("SELECT country, word, meaning FROM lj_w WHERE status = 'pending' ORDER BY rowid LIMIT 100"),
-      all('SELECT pid, nick, country FROM lj_p ORDER BY created DESC LIMIT 100'),
+      all('SELECT p.pid, p.nick, p.country, n.nick IS NOT NULL ok FROM lj_p p LEFT JOIN lj_n n ON n.pid = p.pid AND n.nick = p.nick WHERE p.nick IS NOT NULL ORDER BY ok, p.created DESC LIMIT 200'),
       all("SELECT COUNT(*) answers, SUM(status = 'approved') approved, COUNT(DISTINCT pid) players, (SELECT COUNT(*) FROM lj_p) registered FROM lj_a"),
     ]);
-    return out({ answers, suggested, nicks, totals: totals[0] }, 200, ADMIN_HEAD);
+    const many = (cc) => skipsNeeded(players.find((p) => p.country === cc)?.n || 0);
+    return out({ reports: reports.filter((r) => r.meaning), skips: skips.filter((s) => s.n >= many(s.country) && s.n > s.knew), answers, suggested, nicks, totals: totals[0] }, 200, ADMIN_HEAD);
   }
   const cc = q.get('c');
   if (!Object.hasOwn(COUNTRIES, cc)) return out({ error: 'country' }, 400);
@@ -163,9 +174,28 @@ export async function onRequestPost({ request, env }) {
   if (b.a === 'mod') {
     if (!isAdmin(env, b.k)) return out({ error: 'forbidden' }, 403, ADMIN_HEAD);
     const status = b.status === 'approved' ? 'approved' : 'rejected';
-    if (b.kind === 'answer') await env.DB.prepare('UPDATE lj_a SET status = ? WHERE id = ?').bind(status, Number(b.id)).run();
-    else if (b.kind === 'word') await env.DB.prepare('UPDATE lj_w SET status = ? WHERE country = ? AND word = ?').bind(status, String(b.c), String(b.word)).run();
-    else if (b.kind === 'nick') await env.DB.prepare('UPDATE lj_p SET nick = NULL WHERE pid = ?').bind(String(b.pid)).run();
+    const c = String(b.c);
+    const key = [c, String(b.word), String(b.norm)];
+    const run = (sql, ...v) => env.DB.prepare(sql).bind(...v).run();
+    if (b.kind === 'group') {
+      if (status === 'approved') await run("UPDATE lj_a SET status = 'approved' WHERE country = ? AND word = ? AND norm = ? AND ipc = ? AND status IN ('pending', 'hold')", ...key, c.toUpperCase());
+      else await run("UPDATE lj_a SET status = 'rejected' WHERE country = ? AND word = ? AND norm = ?", ...key);
+    } else if (b.kind === 'report') {
+      // approved = خلها ظاهرة، rejected = اخفها
+      if (status === 'rejected') await run("UPDATE lj_a SET status = 'rejected' WHERE country = ? AND word = ? AND norm = ?", ...key);
+      await run('DELETE FROM lj_r WHERE country = ? AND word = ? AND norm = ?', ...key);
+    } else if (b.kind === 'skip') {
+      // approved = خل الكلمة، rejected = اخف الكلمة
+      if (status === 'rejected') await run("INSERT INTO lj_w (country, word, pid, meaning, status) VALUES (?, ?, 'admin', '', 'hidden') ON CONFLICT(country, word) DO UPDATE SET status = 'hidden'", c, String(b.word));
+      await run('DELETE FROM lj_s WHERE country = ? AND word = ?', c, String(b.word));
+    } else if (b.kind === 'word') {
+      await run('UPDATE lj_w SET status = ? WHERE country = ? AND word = ?', status, c, String(b.word));
+      const w = status === 'approved' && (await env.DB.prepare('SELECT pid, meaning FROM lj_w WHERE country = ? AND word = ?').bind(c, String(b.word)).first());
+      if (w) await run("INSERT OR IGNORE INTO lj_a (country, word, pid, right, meaning, norm, ipc, created, status) VALUES (?, ?, ?, 0, ?, ?, ?, ?, 'approved')", c, String(b.word), w.pid, w.meaning, norm(w.meaning), c.toUpperCase(), today());
+    } else if (b.kind === 'nick') {
+      if (status === 'approved') await run('INSERT OR IGNORE INTO lj_n (pid, nick) SELECT pid, nick FROM lj_p WHERE pid = ? AND nick = ?', String(b.pid), String(b.nick));
+      else await run('UPDATE lj_p SET nick = NULL WHERE pid = ?', String(b.pid));
+    }
     return out({ ok: true }, 200, ADMIN_HEAD);
   }
 
@@ -198,7 +228,11 @@ export async function onRequestPost({ request, env }) {
     }
     if (!left.length) return out({ done: true, count: done.size });
     const word = left[Math.floor(Math.random() * left.length)];
-    return out({ word, also: country.also?.[word] || '', example: country.ex?.[word] || '', guess: await guess(env, cc, word), others: (await others(env, cc, word)).map((o) => o.meaning), count: done.size, left: left.length });
+    const mine = (await others(env, cc, word)).map((o) => o.meaning);
+    const base = { word, example: country.ex?.[word] || '', count: done.size, left: left.length };
+    const options = mine.length ? await choices(env, cc, word, mine) : [];
+    if (options.length > 1) return out({ ...base, options });
+    return out({ ...base, also: country.also?.[word] || '', guess: await guess(env, cc, word), others: mine });
   }
 
   if (b.a === 'check') {
@@ -219,7 +253,7 @@ export async function onRequestPost({ request, env }) {
     if (!okText(meaning, 2)) return out({ error: 'اكتب المعنى بكلمات واضحة، بدون روابط.' }, 400);
     const region = clean(b.region, 30);
     // «اختيار» معنى كتبه غيره: يُحسب تصويتاً له، لا كتابة جديدة
-    const picked = !right && b.pick && (await others(env, cc, word)).some((o) => o.norm === norm(meaning)) ? 1 : 0;
+    const picked = !right && b.pick && (await env.DB.prepare("SELECT 1 x FROM lj_a WHERE country = ? AND norm = ? AND status = 'approved' LIMIT 1").bind(cc, norm(meaning)).first()) ? 1 : 0;
     // بصمة مملّحة للاتصال (لا يُحفظ العنوان نفسه): حتى لا يعتمد شخص واحد إجابته بمتصفحات متعددة
     const iph = (await hex((env.VISITS_KEY || 'lj') + ':' + (request.headers.get('cf-connecting-ip') || pid))).slice(0, 24);
     let status = 'pending';
@@ -228,14 +262,11 @@ export async function onRequestPost({ request, env }) {
       if (ok === false) return out({ error: 'هذا الكلام ما ينفع ينكتب هنا.' }, 400);
       if (ok === null) status = 'hold'; // لا يظهر لغير صاحبه حتى يراجَع
     }
-    const ins = await env.DB.prepare('INSERT OR IGNORE INTO lj_a (country, word, pid, right, meaning, norm, iph, ipc, region, created, picked, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    // ما سبق أن قرره المراجع في هذا المعنى يسري على من بعده
+    const past = (await env.DB.prepare("SELECT status FROM lj_a WHERE country = ? AND word = ? AND norm = ? AND status IN ('approved', 'rejected') LIMIT 1").bind(cc, word, norm(meaning)).first())?.status;
+    if (past === 'rejected' || (past === 'approved' && from(request) === cc.toUpperCase())) status = past;
+    await env.DB.prepare('INSERT OR IGNORE INTO lj_a (country, word, pid, right, meaning, norm, iph, ipc, region, created, picked, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
       .bind(cc, word, pid, right, meaning, norm(meaning), iph, from(request), okText(region) ? region : '', today(), picked, status).run();
-    if (ins.meta.changes) {
-      // «صح» تُعتمد بثلاثة، والمعنى المكتوب بكاتبه ومعه ثلاثة وافقوه، من اتصالات مختلفة، كلها من داخل البلد (إجابة من خارجه تبقى للمراجعة اليدوية)
-      const same = right ? ['a.right = 1', []] : ['a.right = 0 AND a.norm = ?', [norm(meaning)]];
-      const n = await env.DB.prepare(`SELECT COUNT(DISTINCT CASE WHEN a.ipc = ? THEN a.iph END) home FROM lj_a a LEFT JOIN lj_p p ON p.pid = a.pid WHERE a.country = ? AND a.word = ? AND ${same[0]} AND ${COUNTED}`).bind(cc.toUpperCase(), cc, word, ...same[1]).first();
-      if (n.home >= (right ? 3 : 4)) await env.DB.prepare(`UPDATE lj_a SET status = 'approved' WHERE country = ? AND word = ? AND status = 'pending' AND ipc = ? AND ${same[0].replace(/a\./g, '')}`).bind(cc, word, cc.toUpperCase(), ...same[1]).run();
-    }
     return out({ ok: true });
   }
 
@@ -260,14 +291,7 @@ export async function onRequestPost({ request, env }) {
     if (!okText(word, 2) || !okText(meaning, 2)) return out({ error: 'اكتب الكلمة ومعناها بوضوح.' }, 400);
     const ok = await decent(env, word + ' = ' + meaning);
     if (ok === false) return out({ error: 'هذا الكلام ما ينفع ينكتب هنا.' }, 400);
-    const ipc = from(request);
-    const live = ok === true && ipc === cc.toUpperCase();
-    const added = await env.DB.prepare('INSERT OR IGNORE INTO lj_w (country, word, pid, meaning, status) VALUES (?, ?, ?, ?, ?)').bind(cc, word, pid, meaning, live ? 'new' : 'pending').run();
-    if (live && added.meta.changes) {
-      const iph = (await hex((env.VISITS_KEY || 'lj') + ':' + (request.headers.get('cf-connecting-ip') || pid))).slice(0, 24);
-      await env.DB.prepare('INSERT OR IGNORE INTO lj_a (country, word, pid, right, meaning, norm, iph, ipc, created) VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?)')
-        .bind(cc, word, pid, meaning, norm(meaning), iph, ipc, today()).run();
-    }
+    await env.DB.prepare("INSERT OR IGNORE INTO lj_w (country, word, pid, meaning, status) VALUES (?, ?, ?, ?, 'pending')").bind(cc, word, pid, meaning).run();
     return out({ ok: true });
   }
 

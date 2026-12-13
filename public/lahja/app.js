@@ -93,18 +93,23 @@
         post({ a: 'skip', c: cc, word: d.word }).catch(function () {}).then(next);
       });
       var form = meaningForm(d.word);
+      var choice = function (m) {
+        var item = el('span', { class: 'lj-pick' }, [
+          btn(m, function () { send(d.word, false, m, true).catch(fail); }),
+          el('button', { type: 'button', class: 'lj-report', text: 'بلّغ', on: function () {
+            post({ a: 'report', c: cc, word: d.word, meaning: m }).then(function () { item.remove(); }).catch(fail);
+          } }),
+        ]);
+        return item;
+      };
+      if (d.options) {
+        fill(game, head.concat([p('وش معناها؟', 'lj-guess')], d.options.map(choice), [skip, p('غير كذا؟ اكتب معناها عندكم:', 'lj-guess')], form));
+        return;
+      }
       var crowd = [];
       if (d.others && d.others.length) {
         crowd.push(p('أهل بلدك قالوا:', 'lj-guess'));
-        d.others.forEach(function (m) {
-          var item = el('span', { class: 'lj-pick' }, [
-            btn(m, function () { send(d.word, false, m, true).catch(fail); }),
-            el('button', { type: 'button', class: 'lj-report', text: 'بلّغ', on: function () {
-              post({ a: 'report', c: cc, word: d.word, meaning: m }).then(function () { item.remove(); }).catch(fail);
-            } }),
-          ]);
-          crowd.push(item);
-        });
+        crowd = crowd.concat(d.others.map(choice));
       }
       var intro = d.guess
         ? [p('الذكاء الاصطناعي يقول: ' + fullMeaning(d), 'lj-guess'), btn('صح', function () { send(d.word, true).catch(fail); }), skip]
@@ -135,7 +140,7 @@
       if (me) {
         var lines = [el('p', { class: 'lj-guess', text: 'ترتيبك: رقم ' + me.rank + ' — ' + me.points + ' نقطة' })];
         if (me.nick) {
-          lines.push(p('تظهر باسم «' + me.nick + '».'), btn('احذف اسمي وبريدي', function () {
+          lines.push(p(me.waiting ? 'اسمك «' + me.nick + '» محفوظ.' : 'تظهر باسم «' + me.nick + '».'), btn('احذف اسمي وبريدي', function () {
             if (!window.confirm('نحذف اسمك وبريدك؟')) return;
             post({ a: 'forget' }).then(function () { ls.removeItem('lj-reg'); refresh(); });
           }));

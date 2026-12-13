@@ -6,7 +6,13 @@ import { COUNTRIES } from '../functions/x/_lahja-data.js';
 // رقم يتغير مع كل تعديل حتى لا يبقى الزائر على نسخة محفوظة قديمة
 const VER = crypto.createHash('sha1').update(fs.readFileSync(new URL('../public/lahja/app.js', import.meta.url))).digest('hex').slice(0, 8);
 const TITLE = 'علّم الذكاء الاصطناعي لهجتك';
-const NOTE = '<p class="lj-mut">💡 كل إجابة بنقطة. وإذا كتبت معنى ووافقك عليه ثلاثة من أهل بلدك تصير <b>ثلاث نقاط</b>.</p>';
+const NOTE = `<div class="lj-how"><b>💡 كيف تنحسب النقاط؟</b><ul>
+<li>ضغطت «صح» أو اخترت معنى: <b>نقطة</b></li>
+<li>كتبت المعنى بنفسك: <b>نقطة</b>، وإذا طلع صحيح تصير <b>ثلاث</b></li>
+<li>أضفت كلمة جديدة وطلعت صحيحة: <b>ثلاث</b></li>
+<li>«ما أعرفها»: بدون نقاط</li>
+<li>القائمة لمن يشارك من داخل بلده، والعشوائي أو المسيء ما ينحسب</li>
+</ul></div>`;
 const CSS = `<style>
 .lj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:14px 0}
 .lj-grid a{display:flex;align-items:center;gap:10px;border:1px solid var(--bd);background:var(--p1);border-radius:12px;padding:12px;color:var(--tx);text-decoration:none!important;font-weight:600}
@@ -16,6 +22,10 @@ const CSS = `<style>
 .lj-word{font-size:44px;font-weight:700;line-height:1.5;margin:6px 0}
 .lj-guess{font-size:19px;margin:8px 0 4px}
 .lj-mut{color:var(--mut);font-size:14px}
+.lj-how{border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:12px 0;font-size:15px;color:var(--mut)}
+.lj-how b{color:var(--tx)}
+.lj-how ul{margin:8px 0 0;padding-inline-start:20px}
+.lj-how li{margin:4px 0}
 .lj-pick{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top}
 .lj-report{background:none;border:0;color:var(--mut);font:inherit;font-size:12px;cursor:pointer;padding:2px 8px}
 .lj-card input,.lj-card select{width:100%;max-width:420px;margin:8px auto 0;display:block;font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--p2);color:var(--tx)}
@@ -103,9 +113,9 @@ ${NOTE}
     body: `<div class="crumb"><a href="/">${NAME}</a> / <a href="/lahja/">لهجتك</a> / الشروط</div><h1>شروط المشاركة</h1>
 <h2>إجاباتك</h2><p class="lead">بمشاركتك تمنح تطويع حقاً دائماً وغير حصري في استخدام إجاباتك وكلماتك المقترحة ونشرها وتعديلها وترخيصها لجهات أخرى، ومنها شركات الذكاء الاصطناعي، تجارياً وبمقابل، دون مقابل لك. لا تكتب في الإجابة أي معلومة شخصية. المعنى الذي تكتبه قد يظهر لمشاركين من بلدك ليصوتوا عليه، بدون اسمك.</p>
 <h2>التسجيل اختياري</h2><p class="lead">تقدر تشارك بدون تسجيل. إذا سجّلت نحفظ الاسم الذي اخترته (يظهر في القائمة) وبريدك (لا يظهر لأحد ولا نبيعه ولا نعطيه لغيرنا). رتبتك مربوطة بمتصفحك الحالي.</p>
-<h2>ما نحفظه</h2><p class="lead">الإجابة والبلد وتاريخها، ورمز البلد الذي تتصل منه، ومعرّف عشوائي يُحفظ في متصفحك حتى لا يتكرر عليك السؤال، وبصمة مشفّرة لاتصالك حتى لا يعتمد شخص واحد إجابته بنفسه. لا نحفظ عنوان IP نفسه.</p>
+<h2>ما نحفظه</h2><p class="lead">الإجابة والبلد وتاريخها، ورمز البلد الذي تتصل منه، ومعرّف عشوائي يُحفظ في متصفحك حتى لا يتكرر عليك السؤال، وبصمة مشفّرة لاتصالك لمنع التلاعب. لا نحفظ عنوان IP نفسه.</p>
 <h2>الحذف</h2><p class="lead">زر «احذف اسمي وبريدي» في صفحة بلدك يمسحهما، وتبقى الإجابات بدون اسم. وللمساعدة: <a href="mailto:info@skakh.com">info@skakh.com</a>.</p>
-<h2>الاعتماد والقوائم</h2><p class="lead">لا تُعتمد الإجابة حتى يتفق عليها أكثر من مشارك من البلد أو نراجعها. وما يبلغ عنه مشاركان يُخفى. ولنا رفض أي إجابة أو اسم. القوائم ترتيب معنوي بلا جوائز.</p>`,
+<h2>الاعتماد والقوائم</h2><p class="lead">لنا قبول أو رفض أي إجابة أو اسم. القوائم ترتيب معنوي بلا جوائز.</p>`,
   }));
   return urls;
 }
