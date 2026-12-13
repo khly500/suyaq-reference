@@ -4,7 +4,7 @@ import vm from 'node:vm';
 
 const ctx = { TextEncoder, TextDecoder };
 vm.runInNewContext(fs.readFileSync(new URL('../public/tokens-x.js', import.meta.url), 'utf8'), ctx);
-const X = ctx.SuyaqTokX;
+const X = ctx.TatweeaTokX;
 const bad = [];
 let n = 0;
 const eq = (name, a, b) => { n++; if (a !== b) bad.push(`${name}: ${JSON.stringify(a)} != ${JSON.stringify(b)}`); };

@@ -18,7 +18,7 @@
   ];
   var CONTENTS = JSON.stringify({ images: [{ filename: 'AppIcon-1024.png', idiom: 'universal', platform: 'ios', size: '1024x1024' }], info: { author: 'xcode', version: 1 } }, null, 2) + '\n';
   var README = [
-    'حزمة أيقونات من سِياق (suyaq.com)',
+    'حزمة أيقونات من تطويع (tatweea.com)',
     '',
     'آبل-AppStore/AppStore-1024.png : أيقونة 1024 بدون شفافية.',
     'Xcode/AppIcon.appiconset : استبدل بها المجلد نفسه داخل Assets.xcassets.',

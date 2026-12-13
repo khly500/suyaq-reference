@@ -51,7 +51,7 @@ tmp = pathlib.Path(tempfile.mkdtemp())
 N = 16
 for b in range(0, len(cards), N):
     batch = cards[b:b + N]
-    body = ''.join('<div class="c"><div class="h"><div class="m">س</div>سِياق</div><div class="t">%s</div><div class="e">%s</div><div class="k">%s</div><div class="u">suyaq.com</div></div>'
+    body = ''.join('<div class="c"><div class="h"><div class="m">ت</div>تطويع</div><div class="t">%s</div><div class="e">%s</div><div class="k">%s</div><div class="u">tatweea.com</div></div>'
                    % (html.escape(t), html.escape(e), html.escape(k)) for _, t, k, e in batch)
     page = tmp / ('p%d.html' % b)
     page.write_text('<!doctype html><meta charset="utf-8"><style>' + css + '</style>' + body, 'utf8')

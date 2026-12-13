@@ -1,4 +1,4 @@
-// واجهة أدوات النص في سِياق. الكود نفسه من حزمة suyaq-arabic (صنعها خليل الشمردل).
+// واجهة أدوات النص في تطويع. الكود نفسه من حزمة tatweea-arabic (صنعها خليل الشمردل).
 // كل المعالجة في المتصفح، وما يطلع النص من جهازك.
 import { fixKeyboard, francoToArabic, fixPdfText, fixPunctuation, smsCount } from './index.js';
 

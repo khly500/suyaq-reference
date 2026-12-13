@@ -74,7 +74,7 @@
       + '@media(min-width:620px){.grid{grid-template-columns:repeat(4,1fr)}}';
     var tabs = c.tabs.map(function (t, i) { return i ? '<span>' + esc(t) + '</span>' : '<b>' + esc(t) + '</b>'; }).join('');
     return '<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>' + esc(c.name) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n'
-      + '<!-- واجهة أولى من «معمار سِياق» (suyaq.com). عدّل النصوص والألوان، ثم اربطها ببياناتك. -->\n'
+      + '<!-- واجهة أولى من «معمار تطويع» (tatweea.com). عدّل النصوص والألوان، ثم اربطها ببياناتك. -->\n'
       + '<header><span class="logo">' + esc(c.name.charAt(0)) + '</span><b>' + esc(c.name) + '</b></header>\n<main>\n'
       + '<section class="hero"><h1>' + esc(c.headline) + '</h1><p>' + esc(c.sub) + '</p><button>' + esc(c.cta) + '</button></section>\n'
       + body(kind, c) + '\n</main>\n' + (type === 'web' ? '' : '<nav>' + tabs + '</nav>\n') + '</body>\n</html>\n';

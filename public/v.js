@@ -3,7 +3,7 @@
   try {
     var ls = window.localStorage;
     if (/[?&]me=1/.test(location.search)) { ls.setItem('nocount', '1'); }
-    if (ls.getItem('nocount') || navigator.webdriver || location.hostname !== 'suyaq.com') return;
+    if (ls.getItem('nocount') || navigator.webdriver || location.hostname !== 'tatweea.com') return;
     var day = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
     var first = ls.getItem('seen') !== day;
     ls.setItem('seen', day);

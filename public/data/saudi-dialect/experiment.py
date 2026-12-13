@@ -1,4 +1,4 @@
-# سِياق (suyaq.com) · © 2026 خليل الشمردل
+# تطويع (tatweea.com) · © 2026 خليل الشمردل
 import json, os, random, re, sys, time, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))

@@ -1,7 +1,7 @@
 {
  "version": 1,
- "about": "حالات اختبار خليجية مشتركة من سِياق. كل حالة: input ثم expect. شغّلها على مكتبتك بأي لغة وقارن.",
- "credit": "سِياق (suyaq.com) · © 2026 خليل الشمردل",
+ "about": "حالات اختبار خليجية مشتركة من تطويع. كل حالة: input ثم expect. شغّلها على مكتبتك بأي لغة وقارن.",
+ "credit": "تطويع (tatweea.com) · © 2026 خليل الشمردل",
  "counts": {
   "iban": 24,
   "saudi_id": 17,
@@ -734,14 +734,14 @@
    },
    {
     "input": [
-     "شركة سِياق",
+     "شركة تطويع",
      "300000000000003",
      "2026-01-15T09:00:00Z",
      "115.00",
      "15.00"
     ],
     "expect": {
-     "base64": "ARPYtNix2YPYqSDYs9mQ2YrYp9mCAg8zMDAwMDAwMDAwMDAwMDMDFDIwMjYtMDEtMTVUMDk6MDA6MDBaBAYxMTUuMDAFBTE1LjAw"
+     "base64": "ARPYtNix2YPYqSDYqti32YjZiti5Ag8zMDAwMDAwMDAwMDAwMDMDFDIwMjYtMDEtMTVUMDk6MDA6MDBaBAYxMTUuMDAFBTE1LjAw"
     },
     "note": "اسم بائع عربي (UTF-8)",
     "source": "مواصفة TLV للفاتورة المبسطة (هيئة الزكاة والضريبة والجمارك): الحقول 1-5"

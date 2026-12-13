@@ -1,4 +1,4 @@
-// يبني فهرس «اسأل سِياق»: عنوان ووصف ومتجه لكل عنصر وأداة وصفحة مهمة.
+// يبني فهرس «اسأل تطويع»: عنوان ووصف ومتجه لكل عنصر وأداة وصفحة مهمة.
 // يحتاج واجهة Workers AI في CF_BASE (جسر محلي أو واجهة Cloudflare). أعد تشغيله عند إضافة محتوى:
 //   CF_BASE=http://127.0.0.1:8816 CF_ACCOUNT_ID=x CF_API_TOKEN=x node scripts/make-ask-index.mjs
 import fs from 'node:fs';

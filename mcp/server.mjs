@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// خادم MCP محلي (stdio) لمكتبة سِياق: يتيح للمساعدات الذكية البحث عن البرومبتات والأكواد وجلبها.
+// خادم MCP محلي (stdio) لمكتبة تطويع: يتيح للمساعدات الذكية البحث عن البرومبتات والأكواد وجلبها.
 // التشغيل: node mcp/server.mjs   (بدون أي اعتماديات)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,23 +24,23 @@ const search = (query, type, limit = 10) => {
     .filter(([, score]) => score > 0)
     .sort((a, b) => b[1] - a[1])
     .slice(0, Math.min(Number(limit) || 10, 30))
-    .map(([d]) => ({ id: d.id, title: d.title, type: d.type, category: d.cat, language: d.lang || 'ar', url: `https://suyaq.com/p/${d.id}/` }));
+    .map(([d]) => ({ id: d.id, title: d.title, type: d.type, category: d.cat, language: d.lang || 'ar', url: `https://tatweea.com/p/${d.id}/` }));
 };
 
 const TOOLS = [
-  { name: 'search_suyaq', description: 'ابحث في مكتبة سِياق عن برومبتات عربية أو أكواد لمعالجة العربية. يعيد معرّفات تُستخدم مع get_suyaq_item.',
+  { name: 'search_tatweea', description: 'ابحث في مكتبة تطويع عن برومبتات عربية أو أكواد لمعالجة العربية. يعيد معرّفات تُستخدم مع get_tatweea_item.',
     inputSchema: { type: 'object', properties: { query: { type: 'string' }, type: { type: 'string', enum: ['prompt', 'code'] }, limit: { type: 'number' } }, required: ['query'] } },
-  { name: 'get_suyaq_item', description: 'اجلب نص برومبت أو كود بمعرّفه، مع متغيراته وملاحظاته.',
+  { name: 'get_tatweea_item', description: 'اجلب نص برومبت أو كود بمعرّفه، مع متغيراته وملاحظاته.',
     inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
 ];
 
 function call(name, args = {}) {
-  if (name === 'search_suyaq') return search(args.query, args.type, args.limit);
-  if (name === 'get_suyaq_item') {
+  if (name === 'search_tatweea') return search(args.query, args.type, args.limit);
+  if (name === 'get_tatweea_item') {
     const id = REMOVED[args.id] || args.id;
     const d = DATA.find((x) => x.id === id);
     if (!d) throw new Error('لا يوجد عنصر بهذا المعرّف: ' + args.id);
-    return { id: d.id, title: d.title, titleEn: d.en || null, type: d.type, language: d.lang || 'ar', content: d.body, variables: [...new Set([...d.body.matchAll(/\{\{(.+?)\}\}/g)].map((m) => m[1]))], note: d.note || null, license: d.type === 'code' ? 'MIT' : 'CC BY-NC 4.0', url: `https://suyaq.com/p/${d.id}/` };
+    return { id: d.id, title: d.title, titleEn: d.en || null, type: d.type, language: d.lang || 'ar', content: d.body, variables: [...new Set([...d.body.matchAll(/\{\{(.+?)\}\}/g)].map((m) => m[1]))], note: d.note || null, license: d.type === 'code' ? 'MIT' : 'CC BY-NC 4.0', url: `https://tatweea.com/p/${d.id}/` };
   }
   throw new Error('أداة غير معروفة: ' + name);
 }
@@ -51,7 +51,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   try { req = JSON.parse(line); } catch { return send({ id: null, error: { code: -32700, message: 'Parse error' } }); }
   const { id, method, params = {} } = req;
   if (id === undefined) return; // إشعار لا يحتاج رداً
-  if (method === 'initialize') return send({ id, result: { protocolVersion: params.protocolVersion || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'suyaq', version: '1.0.0' } } });
+  if (method === 'initialize') return send({ id, result: { protocolVersion: params.protocolVersion || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'tatweea', version: '1.0.0' } } });
   if (method === 'ping') return send({ id, result: {} });
   if (method === 'tools/list') return send({ id, result: { tools: TOOLS } });
   if (method === 'tools/call') {

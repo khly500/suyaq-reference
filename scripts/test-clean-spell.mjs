@@ -2,7 +2,7 @@
 import '../public/clean.js';
 import '../public/spell.js';
 
-const C = globalThis.SuyaqClean, S = globalThis.SuyaqSpell;
+const C = globalThis.TatweeaClean, S = globalThis.TatweeaSpell;
 const bad = [];
 let n = 0;
 const eq = (name, a, b) => { n++; if (JSON.stringify(a) !== JSON.stringify(b)) bad.push(`${name}: ${JSON.stringify(a)} != ${JSON.stringify(b)}`); };

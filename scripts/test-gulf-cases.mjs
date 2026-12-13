@@ -1,5 +1,5 @@
-// سِياق (suyaq.com) · © 2026 خليل الشمردل
-// يشغّل حالات public/data/gulf-tests/cases.json على أدوات سِياق (scripts/live-tools.js). يفشل عند أي اختلاف.
+// تطويع (tatweea.com) · © 2026 خليل الشمردل
+// يشغّل حالات public/data/gulf-tests/cases.json على أدوات تطويع (scripts/live-tools.js). يفشل عند أي اختلاف.
 import fs from 'node:fs';
 import vm from 'node:vm';
 

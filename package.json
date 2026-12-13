@@ -1,10 +1,10 @@
 {
   "name": "suyaq-reference",
   "version": "2.1.0",
-  "description": "سِياق — مرجع المطوّر العربي للذكاء الاصطناعي: برومبتات وأكواد عربية جاهزة",
+  "description": "تطويع — نُطوّع الذكاء الاصطناعي للعربية: برومبتات وأكواد عربية جاهزة",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE-CONTENT.md",
-  "homepage": "https://suyaq.com",
+  "homepage": "https://tatweea.com",
   "repository": { "type": "git", "url": "git+https://github.com/khly500/suyaq-reference.git" },
   "scripts": {
     "validate": "node scripts/validate-prompts.mjs",

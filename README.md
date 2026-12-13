@@ -1,11 +1,11 @@
-# سِياق | Suyaq
+# تطويع | Tatweea
 
-**مرجع المطوّر العربي للذكاء الاصطناعي** — 190 برومبتاً و80 كوداً عربياً جاهزة للنسخ والتجربة.
+**نُطوّع الذكاء الاصطناعي للعربية** — 190 برومبتاً و80 كوداً عربياً جاهزة للنسخ والتجربة.
 *An Arabic developer reference: ready-to-use prompts and code snippets.*
 
-**الموقع:** https://suyaq.com · **الترخيص:** الأكواد [MIT](LICENSE) · البرومبتات والنصوص [CC BY-NC 4.0](LICENSE-CONTENT.md) · الاستخدام التجاري: https://suyaq.com/business/
+**الموقع:** https://tatweea.com · **الترخيص:** الأكواد [MIT](LICENSE) · البرومبتات والنصوص [CC BY-NC 4.0](LICENSE-CONTENT.md) · الاستخدام التجاري: https://tatweea.com/business/
 
-![سِياق](screenshot.png)
+![تطويع](screenshot.png)
 
 ## المحتوى
 - **برومبتات**: مراجعة كود، تلخيص، تصنيف، لهجات، SQL، استخراج JSON وغيرها، مع متغيرات `{{المدخل}}`.
@@ -27,4 +27,4 @@ npm run build      # توليد dist/
 ---
 
 ## English
-Suyaq is a static Arabic-first library of prompts and code snippets. `data.js` is the single source of truth; `npm run build` (Node ≥ 18, zero dependencies) generates one crawlable page per item, category pages, `sitemap.xml`, `robots.txt`, `rss.xml` and a 404 page into `dist/`. Deploy `dist/` to any static host. MIT licensed.
+Tatweea is a static Arabic-first library of prompts and code snippets. `data.js` is the single source of truth; `npm run build` (Node ≥ 18, zero dependencies) generates one crawlable page per item, category pages, `sitemap.xml`, `robots.txt`, `rss.xml` and a 404 page into `dist/`. Deploy `dist/` to any static host. MIT licensed.

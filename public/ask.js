@@ -1,4 +1,4 @@
-// زر «اسأل سِياق»
+// زر «اسأل تطويع»
 (function () {
   var css = document.createElement('style');
   css.textContent = 'body.lock .askb,body.lock .askp{display:none}@media(max-width:700px){.askl{display:none}.askb{padding:0!important;width:46px}}.askb{position:fixed;left:14px;bottom:14px;z-index:60;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;border:0;border-radius:999px;min-width:46px;height:46px;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:8px;background:#1d7655;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35)}' +
@@ -9,9 +9,9 @@
   document.head.appendChild(css);
 
   var el = function (t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
-  var btn = el('button', 'askb', ''); btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span class="askl">اسأل سِياق</span>'; btn.setAttribute('aria-label', 'اسأل سِياق'); btn.type = 'button'; btn.setAttribute('aria-expanded', 'false');
-  var panel = el('div', 'askp'); panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'اسأل سِياق');
-  var head = el('header'); head.appendChild(el('span', '', 'اسأل سِياق'));
+  var btn = el('button', 'askb', ''); btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span class="askl">اسأل تطويع</span>'; btn.setAttribute('aria-label', 'اسأل تطويع'); btn.type = 'button'; btn.setAttribute('aria-expanded', 'false');
+  var panel = el('div', 'askp'); panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'اسأل تطويع');
+  var head = el('header'); head.appendChild(el('span', '', 'اسأل تطويع'));
   var close = el('button', '', '×'); close.type = 'button'; close.setAttribute('aria-label', 'إغلاق'); head.appendChild(close);
   var log = el('div', 'log'); log.setAttribute('aria-live', 'polite');
   log.appendChild(el('div', 'bot', 'قل لي وش تبي، وأوصلك له. مثلاً: «أبي أرد على عميل زعلان».'));

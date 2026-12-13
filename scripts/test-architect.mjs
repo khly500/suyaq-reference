@@ -1,4 +1,4 @@
-// «معمار سِياق»: يفهم أمثلة بالعامية، ويولّد جداول سليمة لكل تركيبة، ورابط المشاركة يرجع نفس المواصفة.
+// «معمار تطويع»: يفهم أمثلة بالعامية، ويولّد جداول سليمة لكل تركيبة، ورابط المشاركة يرجع نفس المواصفة.
 // مع Python متاح: ننشئ الجداول في SQLite للتأكد من الأعمدة والروابط (بعد حذف ما يخص PostgreSQL).
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -101,5 +101,5 @@ print(json.dumps(bad[:5]))
 const cmd = (() => { try { execFileSync('python3', ['--version'], { stdio: 'ignore' }); return 'python3'; } catch { return 'python'; } })();
 for (const x of JSON.parse(execFileSync(cmd, ['-X', 'utf8', '-c', py], { input: JSON.stringify(scripts), encoding: 'utf8', maxBuffer: 1e8 }))) bad.push('SQL: ' + x);
 
-console.log(`معمار سِياق: ${combos} تركيبة · ${scripts.length} مخطط مجرّب · فشل ${bad.length}`);
+console.log(`معمار تطويع: ${combos} تركيبة · ${scripts.length} مخطط مجرّب · فشل ${bad.length}`);
 if (bad.length) { console.error([...new Set(bad)].slice(0, 12).join('\n')); process.exit(1); }

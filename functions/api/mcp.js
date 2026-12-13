@@ -1,10 +1,10 @@
-// خادم MCP عبر الإنترنت (Streamable HTTP، بدون جلسات): بحث في مكتبة سِياق + أدوات تنفّذ وتتحقق. لا يُخزَّن أي شيء.
+// خادم MCP عبر الإنترنت (Streamable HTTP، بدون جلسات): بحث في مكتبة تطويع + أدوات تنفّذ وتتحقق. لا يُخزَّن أي شيء.
 import '../../scripts/live-tools.js';
 const L = globalThis.SLive;
 const TOOLS = [
-  { name: 'search_suyaq', description: 'ابحث في مكتبة سِياق عن برومبتات عربية أو أكواد لمعالجة العربية. يعيد معرّفات تُستخدم مع get_suyaq_item.',
+  { name: 'search_tatweea', description: 'ابحث في مكتبة تطويع عن برومبتات عربية أو أكواد لمعالجة العربية. يعيد معرّفات تُستخدم مع get_tatweea_item.',
     inputSchema: { type: 'object', properties: { query: { type: 'string' }, type: { type: 'string', enum: ['prompt', 'code'] }, limit: { type: 'number' } }, required: ['query'] } },
-  { name: 'get_suyaq_item', description: 'اجلب نص برومبت أو كود بمعرّفه، مع متغيراته وملاحظاته.',
+  { name: 'get_tatweea_item', description: 'اجلب نص برومبت أو كود بمعرّفه، مع متغيراته وملاحظاته.',
     inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
   { name: 'validate_iban', description: 'تحقق من آيبان (السعودية والخليج والدول العربية): الطول والمجموع الاختباري mod-97. يعيد valid والدولة والصيغة المنظّفة.',
     inputSchema: { type: 'object', properties: { iban: { type: 'string' } }, required: ['iban'] } },
@@ -31,7 +31,7 @@ async function asset(env, url, path) {
 
 async function call(env, url, name, input) {
   const args = input && typeof input === 'object' ? input : {};
-  if (name === 'search_suyaq') {
+  if (name === 'search_tatweea') {
     const terms = norm(args.query).split(/\s+/).filter(Boolean).slice(0, 10);
     const all = await asset(env, url, '/api/v1/search.json');
     return all.filter((d) => !args.type || d.type === args.type)
@@ -44,7 +44,7 @@ async function call(env, url, name, input) {
       .slice(0, Math.max(1, Math.min(Number(args.limit) || 10, 30)))
       .map(([d]) => ({ ...d, url: `${url.origin}/p/${d.id}/` }));
   }
-  if (name === 'get_suyaq_item') {
+  if (name === 'get_tatweea_item') {
     const id = String(args.id || '');
     const item = /^[a-z0-9-]{1,80}$/.test(id) ? await asset(env, url, `/api/v1/snippets/${id}.json`) : null;
     if (!item) throw new Error('لا يوجد عنصر بهذا المعرّف: ' + id.slice(0, 80));
@@ -95,7 +95,7 @@ export async function onRequestPost({ request, env }) {
   const params = req.params && typeof req.params === 'object' ? req.params : {};
   if (id === undefined) return new Response(null, { status: 202, headers: HEAD }); // إشعار
   const ok = (result) => send({ jsonrpc: '2.0', id, result });
-  if (method === 'initialize') return ok({ protocolVersion: params.protocolVersion || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'suyaq', version: '1.0.0' } });
+  if (method === 'initialize') return ok({ protocolVersion: params.protocolVersion || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'tatweea', version: '1.0.0' } });
   if (method === 'ping') return ok({});
   if (method === 'tools/list') return ok({ tools: TOOLS });
   if (method === 'tools/call') {

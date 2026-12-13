@@ -1,4 +1,4 @@
-/* سِياق — بيانات المكتبة: 41 برومبت + 53 كود */
+/* تطويع — بيانات المكتبة: 41 برومبت + 53 كود */
 let _n=0;
 const P=(id,cat,title,body)=>({id,type:"prompt",cat,title,body});
 const C=(cat,lang,title,body)=>({id:"c"+(++_n),type:"code",cat,lang,title,file:"snippet."+(lang=="Python"?"py":"js"),body});

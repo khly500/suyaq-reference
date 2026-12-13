@@ -12,7 +12,7 @@ const ok = (name, cond) => { n++; if (!cond) bad.push(name); };
 const eq = (name, a, b) => ok(`${name}: ${JSON.stringify(a)} != ${JSON.stringify(b)}`, JSON.stringify(a) === JSON.stringify(b));
 
 // CRC32 يطابق Node
-const sample = new TextEncoder().encode('سِياق Suyaq 123');
+const sample = new TextEncoder().encode('تطويع Tatweea 123');
 eq('crc32', K.crc32(sample), zlib.crc32(sample));
 
 // ZIP: نقرأه من الدليل المركزي ونطابق المحتوى

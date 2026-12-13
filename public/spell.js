@@ -100,7 +100,7 @@
     });
   }
 
-  root.SuyaqSpell = { check: check, fix: fix, word: word };
+  root.TatweeaSpell = { check: check, fix: fix, word: word };
 
   if (typeof document === 'undefined') return;
   var box = document.querySelector('[data-spell]');

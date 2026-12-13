@@ -1,4 +1,4 @@
-// suyaq-arabic: أدوات النصوص العربية من سِياق (suyaq.com).
+// tatweea-arabic: أدوات النصوص العربية من تطويع (tatweea.com).
 // صنعها خليل الشمردل. الرخصة MIT.
 
 export { fixKeyboard, detectKeyboard } from './keyboard.js';

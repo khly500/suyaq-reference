@@ -140,7 +140,7 @@
     return { rows: head ? [head].concat(out) : out, kinds: kinds, stats: st, bad: bad };
   }
 
-  root.SuyaqClean = { parse: parse, toCsv: toCsv, phone: phone, email: email, name: name, guess: guess, clean: clean, latin: latin };
+  root.TatweeaClean = { parse: parse, toCsv: toCsv, phone: phone, email: email, name: name, guess: guess, clean: clean, latin: latin };
 
   if (typeof document === 'undefined') return;
   var box = document.querySelector('[data-clean]');

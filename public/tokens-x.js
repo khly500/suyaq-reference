@@ -1,4 +1,4 @@
-// حاسبة التوكنز: تلوين التوكنز ومُحسّن النص. يشتغل مع المُرمِّز اللي تحمّله الصفحة (window.SuyaqTok).
+// حاسبة التوكنز: تلوين التوكنز ومُحسّن النص. يشتغل مع المُرمِّز اللي تحمّله الصفحة (window.TatweeaTok).
 // كل شي في المتصفح، وما يطلع النص من جهازك. تختبره scripts/test-tokens-x.mjs
 (function (root) {
   'use strict';
@@ -38,7 +38,7 @@
     return { ids: ids, parts: out, cut: ids.length > n };
   }
 
-  root.SuyaqTokX = { optimize: optimize, steps: STEPS, pieces: pieces };
+  root.TatweeaTokX = { optimize: optimize, steps: STEPS, pieces: pieces };
 
   if (typeof document === 'undefined') return;
   var $ = function (i) { return document.getElementById(i); };
@@ -46,12 +46,12 @@
   if (!box) return;
   var COLORS = 6, MAX = 1500;
 
-  function est() { return window.SuyaqTokEst ? window.SuyaqTokEst : function () { return 0; }; }
-  function count(s) { return window.SuyaqTok ? window.SuyaqTok.o.encode(s).length : est()(s); }
+  function est() { return window.TatweeaTokEst ? window.TatweeaTokEst : function () { return 0; }; }
+  function count(s) { return window.TatweeaTok ? window.TatweeaTok.o.encode(s).length : est()(s); }
   var fmt = function (n) { return n.toLocaleString('ar-SA-u-nu-latn'); };
 
   function paint() {
-    var view = $('tview'), tok = window.SuyaqTok, s = $('t').value;
+    var view = $('tview'), tok = window.TatweeaTok, s = $('t').value;
     if (!tok) return;
     $('tload').hidden = true;
     view.textContent = '';
@@ -73,7 +73,7 @@
     var s = $('t').value, o = optimize(s, opts());
     $('topt').value = o;
     var a = count(s), b = count(o);
-    var how = window.SuyaqTok ? 'عدّ دقيق' : 'تقدير، اضغط «عدّ دقيق» فوق للرقم الحقيقي';
+    var how = window.TatweeaTok ? 'عدّ دقيق' : 'تقدير، اضغط «عدّ دقيق» فوق للرقم الحقيقي';
     $('tsave').textContent = !s ? '' : a === b ? 'ما فيه توفير: نصك نظيف (' + how + ').'
       : 'قبل: ' + fmt(a) + ' توكن · بعد: ' + fmt(b) + ' توكن · وفّرت ' + fmt(a - b) + ' (' + Math.round((a - b) / a * 100) + '٪) · ' + how;
   }
@@ -81,7 +81,7 @@
   function all() { paint(); improve(); }
   $('t').addEventListener('input', all);
   box.addEventListener('change', improve);
-  window.addEventListener('suyaq-tok', all);
+  window.addEventListener('tatweea-tok', all);
   $('tcopy').addEventListener('click', function () {
     var v = $('topt').value, b = $('tcopy');
     if (!v || !navigator.clipboard) return;

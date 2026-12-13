@@ -1,4 +1,4 @@
-// محتوى معاينة «معمار سِياق»: النموذج يكتب اسماً وعناوين وعناصر فقط، والشكل من قوالبنا. لا نخزّن الفكرة.
+// محتوى معاينة «معمار تطويع»: النموذج يكتب اسماً وعناوين وعناصر فقط، والشكل من قوالبنا. لا نخزّن الفكرة.
 const MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct';
 const DAY_ALL = 80; // معاينة في اليوم للموقع كله (ضمن الحصة المجانية)
 const DAY_ONE = 8; // لكل زائر
@@ -36,7 +36,7 @@ export async function onRequestPost({ request, env }) {
   if (idea.length < 3) return json({ content: null });
 
   const day = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
-  const raw = new TextEncoder().encode(`${day}|${request.headers.get('cf-connecting-ip') || 'local'}|${env.VISITS_KEY || 'suyaq'}`);
+  const raw = new TextEncoder().encode(`${day}|${request.headers.get('cf-connecting-ip') || 'local'}|${env.VISITS_KEY || 'tatweea'}`);
   const who = [...new Uint8Array(await crypto.subtle.digest('SHA-256', raw))].slice(0, 12).map((x) => x.toString(16).padStart(2, '0')).join('');
 
   try {

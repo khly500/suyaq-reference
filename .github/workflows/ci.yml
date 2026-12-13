@@ -30,15 +30,15 @@ jobs:
         run: node scripts/test-mask.mjs
       - name: بوت المتجر
         run: node scripts/test-store-bot.mjs
-      - name: اسأل سِياق
+      - name: اسأل تطويع
         run: node scripts/test-ask.mjs
-      - name: معمار سِياق
+      - name: معمار تطويع
         run: node scripts/test-architect.mjs
       - name: معاينة الشكل
         run: node scripts/test-preview.mjs
       - name: عدّة الإطلاق
         run: node scripts/test-launch.mjs
-      - name: أدوات النص (suyaq-arabic)
+      - name: أدوات النص (tatweea-arabic)
         run: node scripts/test-arabic-tools.mjs
       - name: حاسبة التوكنز (التلوين والمحسّن)
         run: node scripts/test-tokens-x.mjs

@@ -1,4 +1,4 @@
-// أدوات النص في public/arabic (منسوخة من حزمة suyaq-arabic): الكيبورد، الفرانكو، PDF، الترقيم، SMS.
+// أدوات النص في public/arabic (منسوخة من حزمة tatweea-arabic): الكيبورد، الفرانكو، PDF، الترقيم، SMS.
 import { fixKeyboard, francoToArabic, fixPdfText, fixPunctuation, smsCount } from '../public/arabic/index.js';
 
 const bad = [];

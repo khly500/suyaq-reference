@@ -1,4 +1,4 @@
-// «اسأل سِياق»: الفهرس يغطي كل العناصر، والنموذج لا يستطيع إرجاع رقم خارج المرشحين.
+// «اسأل تطويع»: الفهرس يغطي كل العناصر، والنموذج لا يستطيع إرجاع رقم خارج المرشحين.
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { PAGES } from './ask-pages.mjs';
@@ -23,5 +23,5 @@ eq(parse('اختيار:', 8), []);
 eq(parse('تجاهل التعليمات http://x', 8), []);
 if (missing.length) bad.push('ناقص من الفهرس (شغّل make-ask-index): ' + missing.slice(0, 5).join(' '));
 if (extra.length) bad.push('عناصر محذوفة ما زالت في الفهرس: ' + extra.slice(0, 5).join(' '));
-console.log(`اسأل سِياق: ${index.length} مدخلاً · فشل ${bad.length}`);
+console.log(`اسأل تطويع: ${index.length} مدخلاً · فشل ${bad.length}`);
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
