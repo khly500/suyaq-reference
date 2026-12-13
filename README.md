@@ -3,7 +3,7 @@
 **نُطوّع الذكاء الاصطناعي للعربية** — 190 برومبتاً و80 كوداً عربياً جاهزة للنسخ والتجربة.
 *An Arabic developer reference: ready-to-use prompts and code snippets.*
 
-**الموقع:** https://tatweea.com · **الترخيص:** الأكواد [MIT](LICENSE) · البرومبتات والنصوص [CC BY-NC 4.0](LICENSE-CONTENT.md) · الاستخدام التجاري: https://tatweea.com/business/
+**الموقع:** https://tatweea.com · **الترخيص:** مجاني لغير التجاري: الأكواد [PolyForm Noncommercial 1.0.0](LICENSE) · البرومبتات والنصوص [CC BY-NC 4.0](LICENSE-CONTENT.md) · تبيه للتجارة؟ اطلبه: https://tatweea.com/business/
 
 ![تطويع](screenshot.png)
 
@@ -27,4 +27,4 @@ npm run build      # توليد dist/
 ---
 
 ## English
-Tatweea is a static Arabic-first library of prompts and code snippets. `data.js` is the single source of truth; `npm run build` (Node ≥ 18, zero dependencies) generates one crawlable page per item, category pages, `sitemap.xml`, `robots.txt`, `rss.xml` and a 404 page into `dist/`. Deploy `dist/` to any static host. MIT licensed.
+Tatweea is a static Arabic-first library of prompts and code snippets. `data.js` is the single source of truth; `npm run build` (Node ≥ 18, zero dependencies) generates one crawlable page per item, category pages, `sitemap.xml`, `robots.txt`, `rss.xml` and a 404 page into `dist/`. Deploy `dist/` to any static host. Free for noncommercial use (PolyForm Noncommercial 1.0.0); ask for a commercial license.

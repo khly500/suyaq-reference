@@ -19,4 +19,4 @@
 
 ## الرخصة
 
-رخصة MIT: مسموح الاستخدام والنسخ والتعديل، بما فيه الاستخدام التجاري، مع الإبقاء على سطر النسبة «تطويع (tatweea.com)». الأكواد والاختبارات في هذا المجلد تتبع نص [LICENSE](https://github.com/khly500/suyaq-reference/blob/main/LICENSE).
+مجانية لغير التجاري (PolyForm Noncommercial 1.0.0) مع ذكر «تطويع (tatweea.com)». تبيها للتجارة؟ اطلبها: https://tatweea.com/business/
