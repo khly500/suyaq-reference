@@ -13,3 +13,21 @@
     fetch('/x/visit', { method: 'POST', body: JSON.stringify({ p: location.pathname, r: src, n: first }), keepalive: true }).catch(function () {});
   } catch (e) {}
 })();
+
+// زر «رجوع» في كل الصفحات الداخلية (هذا الملف محمّل في كلها).
+(function () {
+  if (location.pathname === '/' || location.pathname === '/index.html') return;
+  var main = document.querySelector('main');
+  if (!main || document.getElementById('goback')) return;
+  var b = document.createElement('button');
+  b.id = 'goback'; b.type = 'button'; b.textContent = '→ رجوع';
+  b.style.cssText = 'display:inline-flex;align-items:center;margin:14px 0 4px;padding:8px 18px;min-height:40px;font:600 15px inherit;font-family:inherit;color:inherit;background:transparent;border:1px solid var(--ln,#8886);border-radius:999px;cursor:pointer';
+  b.onclick = function () {
+    var inside = document.referrer.indexOf(location.origin + '/') === 0;
+    if (inside && history.length > 1) history.back(); else location.href = '/';
+  };
+  var row = document.createElement('div');
+  row.style.cssText = 'display:flex;justify-content:flex-start';
+  row.appendChild(b);
+  main.insertBefore(row, main.firstChild);
+})();
