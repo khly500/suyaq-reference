@@ -45,8 +45,8 @@
       fill(game, [p('الذكاء الاصطناعي يفكر…')]);
       post({ a: 'next', c: cc, skip: skipped }).then(show).catch(fail);
     };
-    var send = function (word, right, meaning, region) {
-      return post({ a: 'answer', c: cc, word: word, right: right, meaning: meaning, region: region }).then(function () {
+    var send = function (word, right, meaning, pick) {
+      return post({ a: 'answer', c: cc, word: word, right: right, meaning: meaning, pick: pick }).then(function () {
         if (!right) ls.setItem('lj-beat', beat() + 1);
         refresh();
         next();
@@ -54,16 +54,13 @@
     };
     var meaningForm = function (word) {
       var m = el('input', { type: 'text', maxlength: '90', placeholder: 'معناها عندنا…', 'aria-label': 'معنى الكلمة' });
-      var r = el('input', { type: 'text', maxlength: '30', placeholder: 'منطقتك (اختياري)', 'aria-label': 'المنطقة' });
-      r.value = ls.getItem('lj-region') || '';
       var err = p('', 'lj-err');
       m.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); m.parentNode.querySelector('.lj-send').click(); } });
       var go = btn('أرسل', function () {
-        ls.setItem('lj-region', r.value);
-        send(word, false, m.value, r.value).catch(function (e) { err.textContent = e.message; });
+        send(word, false, m.value).catch(function (e) { err.textContent = e.message; });
       });
       go.classList.add('lj-send');
-      return [m, r, go, err];
+      return [m, go, err];
     };
     var show = function (d) {
       if (d.check) {
@@ -86,14 +83,24 @@
       }
       var head = [p('غلبت الذكاء ' + beat() + ' مرة · جاوبت ' + d.count), el('div', { class: 'lj-word', text: d.word })];
       var skip = btn('ما أعرفها', function () { skipped.push(d.word); next(); });
-      if (!d.guess) { fill(game, head.concat([p('الذكاء ما قدر يخمّن. علّمه:', 'lj-guess')], meaningForm(d.word), [skip])); return; }
       var form = meaningForm(d.word);
-      fill(game, head.concat([
-        p('الذكاء الاصطناعي يقول: ' + d.guess, 'lj-guess'),
-        btn('صح', function () { send(d.word, true).catch(fail); }),
-        skip,
-        p('غلط؟ اكتب معناها عندكم:', 'lj-guess'),
-      ], form));
+      var crowd = [];
+      if (d.others && d.others.length) {
+        crowd.push(p('أهل بلدك قالوا:', 'lj-guess'));
+        d.others.forEach(function (m) {
+          var item = el('span', { class: 'lj-pick' }, [
+            btn(m, function () { send(d.word, false, m, true).catch(fail); }),
+            el('button', { type: 'button', class: 'lj-report', text: 'بلّغ', on: function () {
+              post({ a: 'report', c: cc, word: d.word, meaning: m }).then(function () { item.remove(); }).catch(fail);
+            } }),
+          ]);
+          crowd.push(item);
+        });
+      }
+      var intro = d.guess
+        ? [p('الذكاء الاصطناعي يقول: ' + d.guess, 'lj-guess'), btn('صح', function () { send(d.word, true).catch(fail); }), skip]
+        : [p('الذكاء ما قدر يخمّن. علّمه:', 'lj-guess'), skip];
+      fill(game, head.concat(intro, crowd, [p(d.guess || crowd.length ? 'غلط؟ اكتب معناها عندكم:' : 'اكتب معناها عندكم:', 'lj-guess')], form));
     };
     var start = document.getElementById('lj-start');
     start.addEventListener('click', next);
@@ -117,7 +124,7 @@
     var renderBoard = function (d) {
       var me = d.me;
       if (me) {
-        var lines = [el('p', { class: 'lj-guess', text: 'ترتيبك: رقم ' + me.rank + ' — ' + me.total + ' إجابة، منها ' + me.approved + ' معتمدة' })];
+        var lines = [el('p', { class: 'lj-guess', text: 'ترتيبك: رقم ' + me.rank + ' — ' + me.points + ' نقطة' })];
         if (me.nick) {
           lines.push(p('تظهر باسم «' + me.nick + '».'), btn('احذف اسمي وبريدي', function () {
             if (!window.confirm('نحذف اسمك وبريدك؟')) return;
@@ -135,7 +142,7 @@
         return el('div', { class: 'lj-row' + (r.me ? ' me' : '') }, [
           el('b', { text: String(i + 1) }),
           el('span', { class: 'n', text: r.nick || 'غير مسجل' }),
-          el('span', { class: 'lj-mut', text: r.total + ' إجابة · ' + r.approved + ' معتمدة' }),
+          el('span', { class: 'lj-mut', text: r.points + ' نقطة' }),
         ]);
       });
       if (!all && d.top.length > 10) rows.push(btn('أظهر أول 100', function () { all = true; renderBoard(d); }));
@@ -184,7 +191,7 @@
         return el('div', { class: 'lj-row' + (r.me ? ' me' : '') }, [
           el('b', { text: ['🥇', '🥈', '🥉'][i] || String(i + 1) }),
           el('span', { class: 'n', text: r.nick || 'غير مسجل' }),
-          el('span', { class: 'lj-mut', text: r.total + ' إجابة · ' + r.approved + ' معتمدة' }),
+          el('span', { class: 'lj-mut', text: r.points + ' نقطة' }),
         ]);
       });
       if (d.me) rows.unshift(p('ترتيبك: رقم ' + d.me.rank + ' من ' + d.players + (d.me.nick ? '' : ' (بدون اسم لأنك غير مسجل)'), 'lj-guess'));

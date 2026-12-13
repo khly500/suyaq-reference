@@ -6,6 +6,7 @@ import { COUNTRIES } from '../functions/x/_lahja-data.js';
 // رقم يتغير مع كل تعديل حتى لا يبقى الزائر على نسخة محفوظة قديمة
 const VER = crypto.createHash('sha1').update(fs.readFileSync(new URL('../public/lahja/app.js', import.meta.url))).digest('hex').slice(0, 8);
 const TITLE = 'علّم الذكاء الاصطناعي لهجتك';
+const NOTE = '<p class="lj-mut">💡 كل إجابة بنقطة. وإذا كتبت معنى ووافقك عليه ثلاثة من أهل بلدك تصير <b>ثلاث نقاط</b>.</p>';
 const CSS = `<style>
 .lj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:14px 0}
 .lj-grid a{display:flex;align-items:center;gap:10px;border:1px solid var(--bd);background:var(--p1);border-radius:12px;padding:12px;color:var(--tx);text-decoration:none!important;font-weight:600}
@@ -15,6 +16,8 @@ const CSS = `<style>
 .lj-word{font-size:44px;font-weight:700;line-height:1.5;margin:6px 0}
 .lj-guess{font-size:19px;margin:8px 0 4px}
 .lj-mut{color:var(--mut);font-size:14px}
+.lj-pick{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top}
+.lj-report{background:none;border:0;color:var(--mut);font:inherit;font-size:12px;cursor:pointer;padding:2px 8px}
 .lj-card input,.lj-card select{width:100%;max-width:420px;margin:8px auto 0;display:block;font:inherit;padding:12px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--p2);color:var(--tx)}
 .lj-card .btn{min-width:110px;justify-content:center;min-height:44px;background:var(--p2);color:var(--tx);border:1px solid var(--bd);margin:4px;transition:background .15s,color .15s}
 @media(hover:hover){.lj-card .btn:hover{background:var(--ac);border-color:var(--ac);color:var(--p1)}}
@@ -31,14 +34,14 @@ export default function ({ page, write, esc, NAME, SITE }) {
   const data = JSON.stringify(Object.fromEntries(Object.entries(COUNTRIES).map(([cc, c]) => [cc, { slug: c.slug, name: c.name, known: c.known }]))).replace(/</g, '\\u003c');
   const scripts = `<script type="application/json" id="lj-data">${data}</script><script src="/lahja/app.js?v=${VER}" defer></script>`;
   const urls = ['/lahja/', '/lahja/terms/'];
-  const quiz = `<h2 id="quiz">اختبر نفسك بلهجة غيرك</h2><div id="lj-quiz" class="lj-card"><p class="lj-mut">كلمة من بلد ثاني، وش معناها؟</p><button type="button" class="btn" id="lj-qstart">ابدأ الاختبار</button></div>`;
+  const quiz = `<h2 id="quiz">اختبر نفسك بلهجة دول غيرك</h2><div id="lj-quiz" class="lj-card"><p class="lj-mut">كلمة من بلد ثاني، وش معناها؟</p><button type="button" class="btn" id="lj-qstart">ابدأ الاختبار</button></div>`;
 
   write('lahja/index.html', page({
     title: `${TITLE} | ${NAME}`,
     description: 'الذكاء الاصطناعي يخمّن معنى كلمة من لهجتك، وأنت تصحّح له. اختر بلدك وابدأ، بدون تسجيل.',
     path: '/lahja/',
     body: `${CSS}<div class="crumb"><a href="/">${NAME}</a> / لهجتك</div><h1>${TITLE}</h1>
-<p class="lead">الذكاء الاصطناعي يخمّن معنى كلمة من لهجتك، وأنت تقول له: صح، أو تكتب معناها عندكم. اختر بلد لهجتك. أو <a href="#quiz">اختبر نفسك بلهجة غيرك</a>.</p>
+<p class="lead">الذكاء الاصطناعي يخمّن معنى كلمة من لهجتك، وأنت تقول له: صح، أو تكتب معناها عندكم. اختر بلد لهجتك. أو <a href="#quiz">اختبر نفسك بلهجة دول غيرك</a>.</p>
 <p><a class="btn" href="/lahja/top/">🏆 ترتيب الأوائل</a></p>
 ${grid()}
 ${quiz}
@@ -53,6 +56,7 @@ ${quiz}
       path: `/lahja/${c.slug}/`,
       body: `${CSS}<div class="crumb"><a href="/">${NAME}</a> / <a href="/lahja/">لهجتك</a> / ${esc(c.name)}</div>
 <h1>${flag(cc)} كلمات ${c.adj} ومعناها</h1><p class="lead">${c.call}: يخمّن معنى الكلمة، وأنت تصحّح له.</p>
+${NOTE}
 <p><a class="btn" href="/lahja/top/${c.slug}/">🏆 ترتيب أوائل ${esc(c.name)}</a></p>
 <div id="lj-game" class="lj-card" data-cc="${cc}">
 <p class="lj-mut">إجابتك تعلّم الذكاء الاصطناعي لهجتك، ونرخّصها لشركاته. <a href="/lahja/terms/">الشروط</a></p>
@@ -74,6 +78,7 @@ ${quiz}
     path: '/lahja/top/',
     body: `${CSS}<div class="crumb"><a href="/">${NAME}</a> / <a href="/lahja/">لهجتك</a> / ترتيب الأوائل</div><h1>🏆 ترتيب الأوائل</h1>
 <p class="lead">الدول مرتبة بعدد الإجابات. اضغط على دولتك وشوف أبطالها.</p>
+${NOTE}
 <div id="lj-ranks">${Object.entries(COUNTRIES).map(([cc, c]) => `<a class="lj-row" data-cc="${cc}" href="/lahja/top/${c.slug}/"><b></b>${flag(cc)}<span class="n">أبطال ${esc(c.name)}</span><span class="lj-mut"></span></a>`).join('')}</div>
 <p><a class="btn" href="/lahja/">شارك وارفع دولتك</a></p>${scripts}`,
   }));
@@ -85,6 +90,7 @@ ${quiz}
       path: `/lahja/top/${c.slug}/`,
       body: `${CSS}<div class="crumb"><a href="/">${NAME}</a> / <a href="/lahja/">لهجتك</a> / <a href="/lahja/top/">ترتيب الأوائل</a> / ${esc(c.name)}</div>
 <h1>${flag(cc)} أبطال ${esc(c.name)}</h1>
+${NOTE}
 <div id="lj-top" data-cc="${cc}"><p class="lj-mut">كن أول اسم في القائمة.</p></div>
 <p><a class="btn" href="/lahja/${c.slug}/">شارك وادخل القائمة</a></p>${scripts}`,
     }));
@@ -95,11 +101,11 @@ ${quiz}
     description: 'ماذا يحدث لإجاباتك واسمك وبريدك في صفحة علّم الذكاء الاصطناعي لهجتك.',
     path: '/lahja/terms/',
     body: `<div class="crumb"><a href="/">${NAME}</a> / <a href="/lahja/">لهجتك</a> / الشروط</div><h1>شروط المشاركة</h1>
-<h2>إجاباتك</h2><p class="lead">بمشاركتك تمنح تطويع حقاً دائماً وغير حصري في استخدام إجاباتك وكلماتك المقترحة ونشرها وتعديلها وترخيصها لجهات أخرى، ومنها شركات الذكاء الاصطناعي، تجارياً وبمقابل، دون مقابل لك. لا تكتب في الإجابة أي معلومة شخصية.</p>
+<h2>إجاباتك</h2><p class="lead">بمشاركتك تمنح تطويع حقاً دائماً وغير حصري في استخدام إجاباتك وكلماتك المقترحة ونشرها وتعديلها وترخيصها لجهات أخرى، ومنها شركات الذكاء الاصطناعي، تجارياً وبمقابل، دون مقابل لك. لا تكتب في الإجابة أي معلومة شخصية. المعنى الذي تكتبه قد يظهر لمشاركين من بلدك ليصوتوا عليه، بدون اسمك.</p>
 <h2>التسجيل اختياري</h2><p class="lead">تقدر تشارك بدون تسجيل. إذا سجّلت نحفظ الاسم الذي اخترته (يظهر في القائمة) وبريدك (لا يظهر لأحد ولا نبيعه ولا نعطيه لغيرنا). رتبتك مربوطة بمتصفحك الحالي.</p>
-<h2>ما نحفظه</h2><p class="lead">الإجابة والبلد والمنطقة إن كتبتها وتاريخها، ورمز البلد الذي تتصل منه، ومعرّف عشوائي يُحفظ في متصفحك حتى لا يتكرر عليك السؤال، وبصمة مشفّرة لاتصالك حتى لا يعتمد شخص واحد إجابته بنفسه. لا نحفظ عنوان IP نفسه.</p>
+<h2>ما نحفظه</h2><p class="lead">الإجابة والبلد وتاريخها، ورمز البلد الذي تتصل منه، ومعرّف عشوائي يُحفظ في متصفحك حتى لا يتكرر عليك السؤال، وبصمة مشفّرة لاتصالك حتى لا يعتمد شخص واحد إجابته بنفسه. لا نحفظ عنوان IP نفسه.</p>
 <h2>الحذف</h2><p class="lead">زر «احذف اسمي وبريدي» في صفحة بلدك يمسحهما، وتبقى الإجابات بدون اسم. وللمساعدة: <a href="mailto:info@skakh.com">info@skakh.com</a>.</p>
-<h2>الاعتماد والقوائم</h2><p class="lead">لا تُعتمد الإجابة حتى يتفق عليها أكثر من مشارك أو نراجعها. ولنا رفض أي إجابة أو اسم. القوائم ترتيب معنوي بلا جوائز.</p>`,
+<h2>الاعتماد والقوائم</h2><p class="lead">لا تُعتمد الإجابة حتى يتفق عليها أكثر من مشارك من البلد أو نراجعها. وما يبلغ عنه مشاركان يُخفى. ولنا رفض أي إجابة أو اسم. القوائم ترتيب معنوي بلا جوائز.</p>`,
   }));
   return urls;
 }
