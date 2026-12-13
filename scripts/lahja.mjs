@@ -59,8 +59,8 @@ ${quiz}
 ${NOTE}
 <p><a class="btn" href="/lahja/top/${c.slug}/">🏆 ترتيب أوائل ${esc(c.name)}</a></p>
 <div id="lj-game" class="lj-card" data-cc="${cc}">
-<p class="lj-mut">إجابتك تعلّم الذكاء الاصطناعي لهجتك، ونرخّصها لشركاته. <a href="/lahja/terms/">الشروط</a></p>
-<button type="button" class="btn" id="lj-start">يلا نبدأ</button></div>
+<button type="button" class="btn" id="lj-start">أوافق وأبدأ</button>
+<p class="lj-mut"><a href="/lahja/terms/">الشروط</a></p></div>
 <div id="lj-me"></div>
 <h2>أبطال ${esc(c.name)}</h2><div id="lj-board"><p class="lj-mut">كن أول اسم في القائمة.</p></div>
 <div id="lj-samples"></div>
