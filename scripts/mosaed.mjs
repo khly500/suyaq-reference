@@ -43,7 +43,7 @@ export default function ({ page, write }) {
     <form id="say"><input id="msg" maxlength="300" placeholder="اكتب له…" aria-label="رسالتك" autocomplete="off" enterkeyhint="send"><button>أرسل</button></form>
     <button type="button" id="again" class="quiet">ابدأ من جديد</button>
   </section>
-  <p class="ms-fine">تجربة: المحل والأسعار والطلبات وهمية، فلا تكتب اسمك الحقيقي ولا عنوانك. رسالتك تُرسل لنموذج ذكاء في Cloudflare عشان يرد، وما نحفظها. <a href="/privacy/">الخصوصية</a></p>
+  <p class="ms-fine">تجربة: المحل والأسعار وهمية، فلا تكتب بياناتك الحقيقية. <a href="/privacy/">الخصوصية</a></p>
 </div>
 <script src="/mosaed/app.js?v=${V}"></script>`;
   write('mosaed/index.html', page({ title: 'تبي بوت لمتجرك أو مطعمك؟ جرّبه بالسعودي | تطويع', description: DESC, path: '/mosaed/', body }));
