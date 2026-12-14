@@ -6,7 +6,8 @@ const TITLE = 'كيف يشوف الذكاء الاصطناعي صورتك؟';
 const DESC = 'صوّر أي شي وشف كيف يتعرف عليه الذكاء الاصطناعي طبقة طبقة، ووين ركّز. يشتغل داخل متصفحك وصورتك ما تطلع من جهازك.';
 
 const CSS = `<style>
-/*​‌‌‌​‌​​​‌‌​​​​‌​‌‌‌​‌​​​‌‌‌​‌‌‌​‌‌​​‌​‌​‌‌​​‌​‌​‌‌​​​​‌​​‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌‌‌‌​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌​‌​​‌‌​​​‌​​‌‌​​‌​​​‌​‌‌​‌​​‌‌​​​‌​​‌‌​‌​​*/
+
+/*​‌​​‌​‌‌​‌‌​‌​​​​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​‌‌​​​‌​‌‌‌‌‌​‌​‌​​‌‌​‌‌​‌​‌‌​‌‌​​​​‌​‌‌​‌​‌‌​‌‌​​​​‌​‌‌​‌​​​​‌‌‌‌‌​​​‌‌‌​‌​​​‌‌​​​​‌​‌‌‌​‌​​​‌‌‌​‌‌‌​‌‌​​‌​‌​‌‌​​‌​‌​‌‌​​​​‌​​‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌‌‌‌​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌​‌​​‌‌​​​‌​​‌‌​​‌​​​‌​‌‌​‌​​‌‌​​​‌​​‌‌​‌​​*/
 .see{--ink:#f4f2ff;--dim:#a9a4d0;--line:#2c2752;background:radial-gradient(120% 60% at 50% 0,#231b55 0,#0b0920 70%);color:var(--ink);border-radius:22px;padding:22px 16px;margin:16px 0;overflow:hidden}
 .see h2,.see h3{color:var(--ink);margin:0 0 6px}
 .see p{color:var(--dim);margin:4px 0 12px}
@@ -17,10 +18,8 @@ const CSS = `<style>
 .see-btn.alt{background:none;border:1px solid var(--line);color:var(--ink)}
 .see-btn:focus-within{outline:3px solid #ffd166}
 .see-btn input{position:absolute;width:1px;height:1px;opacity:0}
-.see-samples{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px}
-.see-samples button{background:none;border:1px solid var(--line);border-radius:14px;padding:8px;color:var(--dim);font:inherit;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
-.see-samples button:hover{border-color:#7c4dff;color:var(--ink)}
-.see-samples canvas{width:74px;height:74px;border-radius:9px}
+.see-progress{height:8px;border-radius:99px;background:#ffffff14;overflow:hidden;max-width:360px;margin:0 auto 16px}
+.see-progress em{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd166,#e84393,#7c4dff);transition:width .3s}
 .see-status{text-align:center;min-height:1.6em;color:#ffd166!important;font-weight:600}
 .see-top{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:center;margin-bottom:18px}
 .see-top>canvas{width:min(240px,70vw);height:auto;border-radius:16px;box-shadow:0 0 40px #7c4dff66}
@@ -54,19 +53,18 @@ const CSS = `<style>
 export default function see({ page, write, NAME }) {
   const body = `${CSS}<div class="crumb"><a href="/">${NAME}</a> / شوف الذكاء يشوف</div>
 <h1>${TITLE}</h1>
-<p class="lead">صوّر برتقالة أو سيارة، وشف الشبكة العصبية تشتغل عليها قدامك: أربعين «عيناً» صغيرة، طبقة فوق طبقة، لين تقرر. كل الحساب داخل متصفحك، وصورتك ما تنرسل لأي مكان.</p>
+<p class="lead">صوّر كوبك أو مفتاحك أو قطك، وشف شبكة عصبية تعرف ألف شي تشتغل عليها قدامك، مرحلة ورا مرحلة، لين تقرر. كل الحساب داخل متصفحك، وصورتك ما تنرسل لأي مكان.</p>
 <div class="see">
   <div class="see-hero" id="see-hero">
     <h2>ورّه أي شي</h2>
-    <p>يعرف: 🍊 برتقالة · 🐞 دعسوقة · 🚌 باص مدرسي · 🏎️ سيارة رياضية · ☕ إسبريسو · 🍕 بيتزا · 🫑 فلفل رومي · 🐨 كوالا · 🦊 باندا حمراء · 🛟 قارب نجاة</p>
+    <p>يعرف ألف شي: أكواب وأجهزة وأثاث وأكل وحيوانات وسيارات… خلّ الشي لحاله في النص.</p>
     <div class="see-btns">
       <label class="see-btn">📷 صوّر الحين<input type="file" id="see-camera" accept="image/*" capture="environment"></label>
       <label class="see-btn alt">🖼️ اختر صورة<input type="file" id="see-file" accept="image/*"></label>
     </div>
-    <p style="margin-top:14px">ما عندك شي؟ جرّب رسمة:</p>
-    <div class="see-samples">${['برتقالة', 'دعسوقة', 'باص مدرسي'].map((n) => `<button type="button" data-sample="${n}">${n}</button>`).join('')}</div>
   </div>
   <p class="see-status" id="see-status" role="status" aria-live="polite"></p>
+  <div class="see-progress" id="see-progress" hidden><em id="see-fill"></em></div>
   <div id="see-stage" hidden>
     <div class="see-top"><canvas id="see-photo" aria-label="صورتك"></canvas><div><p>هو ما يشوف صورة، يشوف ثلاث شبكات أرقام:</p><div class="see-channels" id="see-channels"></div></div></div>
     <div id="see-layers"></div>
@@ -82,8 +80,8 @@ export default function see({ page, write, NAME }) {
   </dialog>
 </div>
 <h2>وش اللي يصير بالضبط؟</h2>
-<p>هذي «شبكة التفافية» صغيرة. ما أحد علّمها شكل العجلة أو قشرة البرتقال: شافت صوراً كثيرة وتعلّمت وحدها وش تدوّر عليه. النماذج الكبيرة اليوم تشتغل بأفكار أكبر من هذي بكثير، لكن هذي تورّيك الفكرة بعينك.</p>
-<p class="cp">النموذج وأوزانه من <a href="https://github.com/poloclub/cnn-explainer" rel="noopener" target="_blank">CNN Explainer</a> (Polo Club of Data Science)، <a href="/see/LICENSE-cnn-explainer.txt">رخصة MIT</a>. المحرك والواجهة العربية من تطويع.</p>
+<p>هذي «شبكة التفافية». ما أحد علّمها شكل العجلة أو قشرة البرتقال: شافت أكثر من مليون صورة وتعلّمت وحدها وش تدوّر عليه. كل مربع تشوفه «عين» من عيونها، وعرضنا لك أقوى عشر في كل مرحلة.</p>
+<p class="cp">النموذج EfficientNetV2-B3 وأوزانه من <a href="https://keras.io/api/applications/efficientnet_v2/" rel="noopener" target="_blank">Keras Applications</a> (<a href="https://www.apache.org/licenses/LICENSE-2.0" rel="noopener" target="_blank">رخصة Apache 2.0</a>)، وقد ضغطنا حجمه. المحرك والواجهة والأسماء العربية من تطويع.</p>
 <script type="module" src="/see/app.js?v=${V}"></script>`;
   write('see/index.html', page({ title: `${TITLE} | ${NAME}`, description: DESC, path: '/see/', body }));
   return ['/see/'];

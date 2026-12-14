@@ -1,116 +1,184 @@
-// محرك صغير يشغّل شبكة Tiny VGG داخل المتصفح بدون مكتبات. الأوزان من CNN Explainer (رخصة MIT).​‌‌‌​‌​​​‌‌​​​​‌​‌‌‌​‌​​​‌‌‌​‌‌‌​‌‌​​‌​‌​‌‌​​‌​‌​‌‌​​​​‌​​‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌‌‌‌​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌​‌​​‌‌​​​‌​​‌‌​​‌​​​‌​‌‌​‌​​‌‌​​​‌​​‌‌​‌​​
-export const SIZE = 64;
+// محرك يشغّل شبكة EfficientNetV2-B3 داخل المتصفح بدون مكتبات. الأوزان من Keras Applications (رخصة Apache 2.0).​‌​​‌​‌‌​‌‌​‌​​​​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​‌‌​​​‌​‌‌‌‌‌​‌​‌​​‌‌​‌‌​‌​‌‌​‌‌​​​​‌​‌‌​‌​‌‌​‌‌​​​​‌​‌‌​‌​​​​‌‌‌‌‌​​​‌‌‌​‌​​​‌‌​​​​‌​‌‌‌​‌​​​‌‌‌​‌‌‌​‌‌​​‌​‌​‌‌​​‌​‌​‌‌​​​​‌​​‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌‌‌‌​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌​‌​​‌‌​​​‌​​‌‌​​‌​​​‌​‌‌​‌​​‌‌​​​‌​​‌‌​‌​​
+export const SIZE = 300;
 export const PALETTE_SEED = 0x5c4b48; // بذرة ألوان الخرائط
-export const CLASSES = ['قارب نجاة', 'دعسوقة', 'بيتزا', 'فلفل رومي', 'باص مدرسي', 'كوالا', 'قهوة إسبريسو', 'باندا حمراء', 'برتقالة', 'سيارة رياضية'];
-export const ICONS = ['🛟', '🐞', '🍕', '🫑', '🚌', '🐨', '☕', '🦊', '🍊', '🏎️'];
+const MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225];
 
-const CONVS = [['conv1', 3], ['conv2', 10], ['conv3', 10], ['conv4', 10]];
-
-export function readWeights(buf) {
-  const f = new Float32Array(buf);
-  let at = 0;
-  const take = (n) => f.subarray(at, (at += n));
-  const w = {};
-  for (const [name, inCh] of CONVS) w[name] = { k: take(3 * 3 * inCh * 10), b: take(10), inCh };
-  w.out = { k: take(1690 * 10), b: take(10) };
-  if (at !== f.length) throw new Error('ملف الأوزان غير مطابق');
-  return w;
+export function readModel(buf) {
+  const len = new DataView(buf).getUint32(0, true);
+  const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len)));
+  const base = 4 + len;
+  const load = (op, count, outs) => {
+    const q = new Int8Array(buf, base + op.w, count);
+    const sc = new Float32Array(buf, base + op.sc, outs);
+    const w = new Float32Array(count);
+    for (let i = 0; i < count; i++) w[i] = q[i] * sc[i % outs];
+    op.w = w;
+    op.b = new Float32Array(buf, base + op.b, outs);
+    delete op.sc;
+  };
+  const prep = (op) => {
+    if (op.t === 'se') {
+      load(op.reduce, op.reduce.in * op.reduce.out, op.reduce.out);
+      load(op.expand, op.expand.in * op.expand.out, op.expand.out);
+    } else if (op.t === 'dw') load(op, op.k * op.k * op.in, op.in);
+    else load(op, op.k * op.k * op.in * op.out, op.out);
+  };
+  prep(head.stem);
+  for (const b of head.blocks) b.ops.forEach(prep);
+  prep(head.top);
+  load(head.dense, head.dense.in * head.dense.out, head.dense.out);
+  return head;
 }
 
-// كل خريطة ميزات مصفوفة مسطحة طولها side×side
-function conv(maps, side, { k, b, inCh }) {
-  const s = side - 2;
-  const out = [];
-  for (let o = 0; o < 10; o++) {
-    const m = new Float32Array(s * s).fill(b[o]);
-    for (let c = 0; c < inCh; c++) {
-      const src = maps[c];
-      for (let dy = 0; dy < 3; dy++) {
-        for (let dx = 0; dx < 3; dx++) {
-          const weight = k[((dy * 3 + dx) * inCh + c) * 10 + o];
-          for (let y = 0; y < s; y++) {
-            const row = (y + dy) * side + dx;
-            for (let x = 0; x < s; x++) m[y * s + x] += weight * src[row + x];
-          }
+const tensor = (h, w, c) => ({ h, w, c, d: new Float32Array(h * w * c) });
+
+function activate(d, act) {
+  if (act !== 'swish') return;
+  for (let i = 0; i < d.length; i++) d[i] = d[i] / (1 + Math.exp(-d[i]));
+}
+
+// حشو «same» كما في TensorFlow
+function same(n, k, s) {
+  const out = Math.ceil(n / s);
+  return [out, Math.max((out - 1) * s + k - n, 0) >> 1];
+}
+
+// y[o] += x[c] * w[c][o] لكل قناة دخل، أربع قنوات معاً
+function mix(x, xi, w, wi, cin, cout, y, yi) {
+  let c = 0;
+  for (; c + 3 < cin; c += 4) {
+    const a = x[xi + c], b = x[xi + c + 1], e = x[xi + c + 2], f = x[xi + c + 3];
+    const p = wi + c * cout, q = p + cout, r = q + cout, s = r + cout;
+    for (let o = 0; o < cout; o++) y[yi + o] += a * w[p + o] + b * w[q + o] + e * w[r + o] + f * w[s + o];
+  }
+  for (; c < cin; c++) {
+    const a = x[xi + c], p = wi + c * cout;
+    for (let o = 0; o < cout; o++) y[yi + o] += a * w[p + o];
+  }
+}
+
+function conv(x, op) {
+  const { k, s, out: cout, w, b } = op;
+  const [oh, ph] = same(x.h, k, s), [ow, pw] = same(x.w, k, s);
+  const y = tensor(oh, ow, cout);
+  for (let i = 0; i < oh; i++) {
+    for (let j = 0; j < ow; j++) {
+      const at = (i * ow + j) * cout;
+      y.d.set(b, at);
+      for (let dy = 0; dy < k; dy++) {
+        const r = i * s - ph + dy;
+        if (r < 0 || r >= x.h) continue;
+        for (let dx = 0; dx < k; dx++) {
+          const col = j * s - pw + dx;
+          if (col < 0 || col >= x.w) continue;
+          mix(x.d, (r * x.w + col) * x.c, w, (dy * k + dx) * x.c * cout, x.c, cout, y.d, at);
         }
       }
     }
-    out.push(m);
   }
+  activate(y.d, op.act);
+  return y;
+}
+
+function depthwise(x, op) {
+  const { k, s, w, b } = op, c = x.c;
+  const [oh, ph] = same(x.h, k, s), [ow, pw] = same(x.w, k, s);
+  const y = tensor(oh, ow, c);
+  for (let i = 0; i < oh; i++) {
+    for (let j = 0; j < ow; j++) {
+      const at = (i * ow + j) * c;
+      y.d.set(b, at);
+      for (let dy = 0; dy < k; dy++) {
+        const r = i * s - ph + dy;
+        if (r < 0 || r >= x.h) continue;
+        for (let dx = 0; dx < k; dx++) {
+          const col = j * s - pw + dx;
+          if (col < 0 || col >= x.w) continue;
+          const src = (r * x.w + col) * c, wi = (dy * k + dx) * c;
+          for (let n = 0; n < c; n++) y.d[at + n] += x.d[src + n] * w[wi + n];
+        }
+      }
+    }
+  }
+  activate(y.d, op.act);
+  return y;
+}
+
+function pooled(x) {
+  const m = new Float32Array(x.c);
+  for (let i = 0; i < x.d.length; i++) m[i % x.c] += x.d[i];
+  for (let n = 0; n < x.c; n++) m[n] /= x.h * x.w;
+  return m;
+}
+
+function linear(v, op) {
+  const out = Float32Array.from(op.b);
+  mix(v, 0, op.w, 0, op.in, op.out, out, 0);
   return out;
 }
 
-const relu = (maps) => maps.map((m) => m.map((v) => (v > 0 ? v : 0)));
-
-function pool(maps, side) {
-  const s = side >> 1;
-  return maps.map((m) => {
-    const out = new Float32Array(s * s);
-    for (let y = 0; y < s; y++) {
-      for (let x = 0; x < s; x++) {
-        const i = 2 * y * side + 2 * x;
-        out[y * s + x] = Math.max(m[i], m[i + 1], m[i + side], m[i + side + 1]);
-      }
-    }
-    return out;
-  });
+// «انتباه القنوات»: الشبكة تقرر أي العيون أهم لهذي الصورة
+function squeeze(x, op) {
+  const mid = linear(pooled(x), op.reduce);
+  activate(mid, 'swish');
+  const gate = linear(mid, op.expand).map((v) => 1 / (1 + Math.exp(-v)));
+  for (let i = 0; i < x.d.length; i++) x.d[i] *= gate[i % x.c];
+  return x;
 }
 
-function dense(maps, { k, b }) {
-  const logits = Float32Array.from(b);
-  const n = maps[0].length;
-  for (let p = 0; p < n; p++) {
-    for (let c = 0; c < 10; c++) {
-      const v = maps[c][p];
-      if (!v) continue;
-      const base = (p * 10 + c) * 10;
-      for (let j = 0; j < 10; j++) logits[j] += v * k[base + j];
-    }
+// rgba: بكسلات صورة SIZE×SIZE كما يعطيها canvas
+export function prepare(rgba) {
+  const x = tensor(SIZE, SIZE, 3);
+  for (let p = 0; p < SIZE * SIZE; p++) {
+    for (let c = 0; c < 3; c++) x.d[p * 3 + c] = (rgba[p * 4 + c] / 255 - MEAN[c]) / STD[c];
   }
-  const max = Math.max(...logits);
+  return x;
+}
+
+// onStage(رقم المرحلة، المخرج) بعد كل مرحلة؛ onStep(نسبة) لشريط التقدم
+export function run(model, input, onStage, onStep) {
+  let x = conv(input, model.stem);
+  const total = model.blocks.length;
+  model.blocks.forEach((block, i) => {
+    let y = x;
+    for (const op of block.ops) y = op.t === 'se' ? squeeze(y, op) : op.t === 'dw' ? depthwise(y, op) : conv(y, op);
+    if (block.res) for (let n = 0; n < y.d.length; n++) y.d[n] += x.d[n];
+    x = y;
+    if (onStep) onStep((i + 1) / total);
+    if (onStage && model.blocks[i + 1]?.stage !== block.stage) onStage(block.stage, x);
+  });
+  const feat = conv(x, model.top);
+  const logits = linear(pooled(feat), model.dense);
+  let max = -Infinity;
+  for (const v of logits) if (v > max) max = v;
   const exp = Array.from(logits, (v) => Math.exp(v - max));
   const sum = exp.reduce((a, v) => a + v, 0);
-  return exp.map((v) => v / sum);
+  return { probs: exp.map((v) => v / sum), feat };
 }
 
-// rgba: بكسلات صورة 64×64 كما يعطيها canvas
-export function channels(rgba) {
-  const rgb = [0, 1, 2].map(() => new Float32Array(SIZE * SIZE));
-  for (let p = 0; p < SIZE * SIZE; p++) for (let c = 0; c < 3; c++) rgb[c][p] = rgba[p * 4 + c] / 255;
-  return rgb;
-}
-
-export function run(w, input) {
-  const layers = [];
-  const push = (id, maps, side) => { layers.push({ id, maps, side }); return maps; };
-  let m = push('conv1', relu(conv(input, 64, w.conv1)), 62);
-  m = push('conv2', relu(conv(m, 62, w.conv2)), 60);
-  m = push('pool1', pool(m, 60), 30);
-  m = push('conv3', relu(conv(m, 30, w.conv3)), 28);
-  m = push('conv4', relu(conv(m, 28, w.conv4)), 26);
-  m = push('pool2', pool(m, 26), 13);
-  return { layers, probs: dense(m, w.out) };
-}
-
-// «وين ركّز؟»: نغطي مربعاً من الصورة ونقيس كم نقصت ثقة الشبكة، لكل موضع.
-export async function focusMap(w, input, target, base, onStep) {
-  const patch = 16, stride = 4, n = (SIZE - patch) / stride + 1;
-  const heat = new Float32Array(SIZE * SIZE), count = new Float32Array(SIZE * SIZE);
-  for (let gy = 0; gy < n; gy++) {
-    for (let gx = 0; gx < n; gx++) {
-      const hidden = input.map((ch) => {
-        const copy = ch.slice();
-        for (let y = gy * stride; y < gy * stride + patch; y++) copy.fill(0.5, y * SIZE + gx * stride, y * SIZE + gx * stride + patch);
-        return copy;
-      });
-      const drop = base - run(w, hidden).probs[target];
-      for (let y = gy * stride; y < gy * stride + patch; y++) {
-        for (let x = gx * stride; x < gx * stride + patch; x++) { heat[y * SIZE + x] += drop; count[y * SIZE + x]++; }
-      }
-    }
-    if (onStep) await onStep((gy + 1) / n);
+// «وين ركّز؟»: نجمع خرائط الطبقة الأخيرة بحسب وزنها في الجواب (Class Activation Map)
+export function focusMap(model, feat, cls) {
+  const { w, out } = model.dense;
+  const heat = new Float32Array(feat.h * feat.w);
+  for (let p = 0; p < heat.length; p++) {
+    let v = 0;
+    for (let c = 0; c < feat.c; c++) v += feat.d[p * feat.c + c] * w[c * out + cls];
+    heat[p] = Math.max(0, v);
   }
   let max = 0;
-  for (let p = 0; p < heat.length; p++) { heat[p] = Math.max(0, heat[p] / count[p]); max = Math.max(max, heat[p]); }
-  return { heat: max > 0 ? heat.map((v) => v / max) : heat, strength: max };
+  for (const v of heat) if (v > max) max = v;
+  return { heat: max ? heat.map((v) => v / max) : heat, side: feat.w };
+}
+
+// أقوى عشر خرائط في مرحلة، كل وحدة مطبّعة من 0 إلى 255
+export function strongest(x, count = 10) {
+  const mean = pooled(x);
+  const order = Array.from(mean.keys()).sort((a, b) => mean[b] - mean[a]).slice(0, count);
+  return order.map((c) => {
+    let lo = Infinity, hi = -Infinity;
+    for (let p = c; p < x.d.length; p += x.c) { lo = Math.min(lo, x.d[p]); hi = Math.max(hi, x.d[p]); }
+    const map = new Uint8Array(x.h * x.w);
+    for (let p = 0; p < map.length; p++) map[p] = hi > lo ? ((x.d[p * x.c + c] - lo) / (hi - lo)) * 255 : 0;
+    return map;
+  });
 }

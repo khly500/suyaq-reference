@@ -10,10 +10,10 @@ const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'pu
 export function assetVersion(rel) {
   const full = path.join(PUBLIC, rel);
   const files = fs.statSync(full).isDirectory()
-    ? fs.readdirSync(full).filter((f) => f.endsWith('.js')).sort().map((f) => path.join(full, f))
+    ? fs.readdirSync(full).filter((f) => /\.(js|json|bin)$/.test(f)).sort().map((f) => path.join(full, f))
     : [full];
   const h = crypto.createHash('sha256');
-  for (const f of files) h.update(fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'));
+  for (const f of files) h.update(f.endsWith('.bin') ? fs.readFileSync(f) : fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'));
   return h.digest('hex').slice(0, 10);
 }
 
