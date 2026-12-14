@@ -71,8 +71,8 @@ const head = ({ title, description, path: p, type = 'website', ld = [] }) => `<m
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${SITE}${p}">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
-<meta name="theme-color" content="#0F1714" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F5F7F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121022" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
@@ -101,7 +101,7 @@ let app = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/^\uFEF
 app = app.replace('__SEARCHV__', assetVersion('search.js'));
 const homeTitle = `${NAME} | الذكاء الاصطناعي بالعربي للمطورين`;
 const nPrompts = DATA.filter((d) => d.type === 'prompt').length;
-const homeDesc = `أنشئ موقعك أو تطبيقك مجاناً وشوف كيف شكله. ومعه ${nPrompts} برومبتاً و${DATA.length - nPrompts} كوداً بالعربية، وأدوات مجانية لإطلاق تطبيقك.`;
+const homeDesc = `طوّعها للعربي: أدوات وأكواد وبرومبتات جاهزة تفهم العربي، جرّبها أو انسخها مباشرة.`;
 const homeLd = [
 { '@context': 'https://schema.org', '@type': 'Organization', name: NAME, alternateName: ['تطويع', 'Tatweea', 'Tatwee3'], url: SITE + '/', logo: SITE + '/icon-512.png', sameAs: [REPO] },
 { '@context': 'https://schema.org', '@type': 'WebSite', author: ORG, name: NAME, alternateName: ['Tatweea', 'Tatwee3', 'تطويع AI', 'تطويع للذكاء الاصطناعي'], url: SITE + '/', inLanguage: 'ar', description: homeDesc, publisher: ORG },
@@ -132,13 +132,19 @@ ul.l{list-style:none;padding:0}.cp{font-size:12px;color:var(--mut);text-align:ce
 @media(max-width:600px){footer{position:static;transform:none;max-width:none;margin:0 10px 84px;border-radius:16px}footer nav{flex-wrap:wrap;justify-content:center;white-space:normal}footer a{padding:8px 12px}}footer,.foot{position:static!important;transform:none!important;max-width:880px;margin:8px auto 24px!important;border-radius:14px;padding:10px 12px;box-shadow:none;background:transparent!important;backdrop-filter:none;border:0;border-top:1px solid var(--bd,var(--ln));border-radius:0}footer nav,.foot-in{display:flex;flex-wrap:wrap;justify-content:center;white-space:normal;overflow:visible;gap:2px 6px}footer a,.foot-in a{padding:6px 10px}body{padding-bottom:0!important}main{padding-bottom:28px}.hn{display:flex;flex-wrap:wrap;gap:16px;align-items:center}@media(max-width:700px){.hn{display:none}.mm{display:block!important}header{flex-wrap:nowrap}}.mm{display:none;position:relative}.mm summary{list-style:none;cursor:pointer;width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--bd,var(--ln));border-radius:10px;color:inherit}.mm summary::-webkit-details-marker{display:none}.mm nav{position:fixed;inset-inline:10px;top:62px;z-index:60;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:10px;background:var(--p1,var(--s1));border:1px solid var(--bd,var(--ln));border-radius:14px;box-shadow:0 18px 40px -20px rgba(0,0,0,.7)}.mm nav a{padding:11px 12px;border-radius:10px;text-decoration:none;color:var(--tx);font-size:15px}.mm nav a:hover{background:var(--p2,var(--s2))}.mm .mgo{grid-column:1/-1;background:#f5a524;color:#1a1204!important;text-align:center;font-weight:700}`;
 
 const FONT = '<link rel="preload" href="/fonts/plex-400.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:\'IBM Plex Sans Arabic\';font-weight:400;font-display:swap;src:url(/fonts/plex-400.woff2) format(\'woff2\')}@font-face{font-family:\'IBM Plex Sans Arabic\';font-weight:500 600;font-display:swap;src:url(/fonts/plex-600.woff2) format(\'woff2\')}@font-face{font-family:\'IBM Plex Sans Arabic\';font-weight:700;font-display:swap;src:url(/fonts/plex-700.woff2) format(\'woff2\')}@font-face{font-family:\'Reem Kufi\';font-weight:400 700;font-display:swap;src:url(/fonts/reemkufi.woff2) format(\'woff2\')}</style>';
+// ألوان قوس قزح لكل الصفحات الداخلية: الفاتح هو الأساس
+const RAIN = `:root:not([data-theme=dark]){--bg:#FFFFFF;--p1:#FFFFFF;--p2:#F4F3FB;--bd:#E4E2F2;--tx:#1A1638;--mut:#4C4870;--ac:#5B3DF5;--acink:#FFFFFF;--gold:#9A5200;color-scheme:light}
+:root[data-theme=dark]{--bg:#121022;--p1:#1B1832;--p2:#232042;--bd:#322D58;--tx:#F1EFFF;--mut:#B9B4DD;--ac:#A996FF;--acink:#14102A;--gold:#FFC15E;color-scheme:dark}
+header{border-bottom:5px solid transparent;border-image:linear-gradient(90deg,#E5484D,#F76B15,#FFB224,#2EAD5B,#0EA5A4,#2F6BFF,#7C4DFF,#E93D82) 1}
+body .askb{--k4d74cc7068:0;background:var(--ac)!important;color:var(--acink)!important;border-color:var(--ac)!important}`;
 const page = ({ title, description, path: p, type, ld, body }) => `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 ${head({ title, description, path: p, type, ld: ld || (p === '/404.html' ? [] : [{ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: SITE + p, inLanguage: 'ar', isPartOf: { '@type': 'WebSite', name: NAME, url: SITE + '/' } }]) })}
 <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 ${FONT}
-<style>${CSS}</style>
+<style>${CSS}
+${RAIN}</style>
 </head>
 <body>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
