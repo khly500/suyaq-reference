@@ -80,7 +80,7 @@
     return s;
   }
 
-  var STYLE = 'body{font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.9;max-width:760px;margin:0 auto;padding:24px 18px 60px;color:#17211d;background:#fff}h1{font-size:26px;line-height:1.5;margin:0 0 4px}h2{font-size:18px;margin:26px 0 6px}ul{padding-inline-start:22px}a{color:#17694a}.d{color:#5b6b64;font-size:14px}nav{margin:14px 0}section+section{border-top:2px solid #e3e9e6;margin-top:36px;padding-top:12px}@media (prefers-color-scheme:dark){body{background:#0f1714;color:#e9eeea}a{color:#46b98e}.d{color:#a3b3ac}section+section{border-color:#283731}}';
+  var STYLE = 'body{font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.9;max-width:760px;margin:0 auto;padding:24px 18px 60px;color:#1A1638;background:#fff}h1{font-size:26px;line-height:1.5;margin:0 0 4px}h2{font-size:18px;margin:26px 0 6px}ul{padding-inline-start:22px}a{color:#5B3DF5}.d{color:#66628A;font-size:14px}nav{margin:14px 0}section+section{border-top:2px solid #e3e9e6;margin-top:36px;padding-top:12px}@media (prefers-color-scheme:dark){body{background:#121022;color:#F1EFFF}a{color:#A996FF}.d{color:#B9B4DD}section+section{border-color:#322D58}}';
 
   function page(f) {
     var date = esc(f.date);

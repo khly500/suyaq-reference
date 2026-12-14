@@ -67,7 +67,7 @@
     g.save(); round(g, fx + border, fy + border, sw, sh, radius); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, fx + border, fy + border, sw, sh); g.restore();
   }
   function text(g, o, title, sub, cx, top, max, titleSize, subSize) {
-    var color = light(o.bg) ? '#10201a' : '#ffffff';
+    var color = light(o.bg) ? '#1A1638' : '#ffffff';
     g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'top';
     g.direction = /[؀-ۿ]/.test(title + sub) ? 'rtl' : 'ltr';
     var y = top;

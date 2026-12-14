@@ -4,7 +4,7 @@
   var mem = function (id, v) { try { if (v) localStorage.setItem('vote:' + id, v); else return localStorage.getItem('vote:' + id); } catch (e) {} };
   var send = function (id, k) { return fetch(API, { method: 'POST', body: JSON.stringify({ id: id, k: k }), keepalive: true }).then(function (r) { return r.ok ? r.json() : Promise.reject(); }); };
   var css = document.createElement('style');
-  css.textContent = '.stats{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0;font-size:14px}.stats button{font:inherit;cursor:pointer;background:transparent;color:inherit;border:1px solid rgba(128,128,128,.45);border-radius:999px;padding:6px 16px;min-height:40px}.stats button[aria-pressed="true"]{border-color:#2f9e74;background:rgba(47,158,116,.18)}.stats button:disabled{cursor:default}.stats small{opacity:.7;font-size:13px}';
+  css.textContent = '.stats{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0;font-size:14px}.stats button{font:inherit;cursor:pointer;background:transparent;color:inherit;border:1px solid rgba(128,128,128,.45);border-radius:999px;padding:6px 16px;min-height:40px}.stats button[aria-pressed="true"]{border-color:var(--em,var(--ac,#5B3DF5));background:rgba(124,77,255,.16);color:var(--em,var(--ac,#5B3DF5));font-weight:700}.stats button:disabled{cursor:default}.stats small{opacity:.7;font-size:13px}';
   document.head.appendChild(css);
   function box(id) {
     var el = document.createElement('div'); el.className = 'stats';
