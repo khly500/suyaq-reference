@@ -149,7 +149,7 @@ ${RAIN}</style>
 ${body}
 <p class="cp">© 2026 <a href="/about/">تطويع</a>.</p>
 </main>
-<footer aria-label="روابط الموقع"><nav><a href="/">المكتبة</a><a href="/launch/">عدّة الإطلاق</a><a href="/how/">كيف أسوي</a><a href="/lahja/">لهجتك</a><a href="/architect/">المعمار</a><a href="/tools/">الأدوات</a><a href="/tawwiha/">طوّعها</a><a href="/learn/">تعلّم</a><a href="/pitfalls/">أخطاء شائعة</a><a href="/datasets/">بيانات وتقييم</a><a href="/faq/">الأسئلة</a><a href="/api/">API</a><a href="/mcp/">MCP</a><a href="/business/">للشركات</a><a href="/about/" rel="author">من نحن</a><a href="/privacy/">الخصوصية</a><a href="/models/">النماذج</a><a href="/blog/">مقالات</a><a href="/updates/">الجديد</a><a href="/suggest/">اقترح برومبت</a></nav></footer>
+<footer aria-label="روابط الموقع"><nav><a href="/">المكتبة</a><a href="/launch/">عدّة الإطلاق</a><a href="/how/">كيف أسوي</a><a href="/lahja/">لهجتك</a><a href="/architect/">المعمار</a><a href="/tools/">الأدوات</a><a href="/tawwiha/">طوّعها</a><a href="/learn/">تعلّم</a><a href="/pitfalls/">أخطاء شائعة</a><a href="/datasets/">بيانات وتقييم</a><a href="/faq/">الأسئلة</a><a href="/api/">API</a><a href="/mcp/">MCP</a><a href="/business/">للشركات</a><a href="/about/" rel="author">من نحن</a><a href="/privacy/">الخصوصية</a><a href="/models/">النماذج</a><a href="/blog/">مقالات</a><a href="/updates/">الجديد</a><a href="/suggest/">اقترح برومبت</a><a href="/en/" lang="en">English</a></nav></footer>
 <script src="/v.js" defer></script>
 <script src="/ask.js" defer></script>
 </body>
@@ -273,11 +273,12 @@ const lahjaUrls = (await import('./lahja.mjs')).default({ page, write, esc, NAME
 const seeUrls = (await import('./see.mjs')).default({ page, write, NAME });
 const ekhdaUrls = (await import('./ekhda.mjs')).default({ page, write });
 const mosaedUrls = (await import('./mosaed.mjs')).default({ page, write });
+const enUrls = (await import('./en.mjs')).default({ page, write });
 const extraUrls = (await import('./extra-pages.mjs')).default({ page, write, esc, NAME, SITE, SUGGEST, DATA, ROOT });
 
 // ---------- ملفات الزواحف ----------
 const tawwihaUrls = (await import('./tawwiha.mjs')).default({ page, write });
-const urls = ['/', '/api/', '/guide/', '/about/', '/privacy/', '/business/', '/suggest/', '/updates/', ...lahjaUrls, ...seeUrls, ...ekhdaUrls, ...mosaedUrls, ...tawwihaUrls, ...extraUrls, ...catNames.map((c) => `/c/${slugOf(c)}/`), ...DATA.map((d) => d.url)];
+const urls = ['/', '/api/', '/guide/', '/about/', '/privacy/', '/business/', '/suggest/', '/updates/', ...lahjaUrls, ...seeUrls, ...ekhdaUrls, ...mosaedUrls, ...enUrls, ...tawwihaUrls, ...extraUrls, ...catNames.map((c) => `/c/${slugOf(c)}/`), ...DATA.map((d) => d.url)];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE}${u}</loc><lastmod>${NOW}</lastmod><priority>${u === '/' ? '1.0' : u.startsWith('/c/') ? '0.7' : '0.6'}</priority></url>`).join('\n')}\n</urlset>\n`);
 const md = (d) => `# ${d.title}\n\n${d.en ? d.en + '\n\n' : ''}${d.desc}\n\n- النوع: ${d.kind}\n- التصنيف: ${d.cat}\n- الرابط: ${SITE}${d.url}\n\n## ${d.type === 'code' ? 'الكود' : 'البرومبت'}\n\n\`\`\`${d.type === 'code' ? d.lang.toLowerCase() : 'text'}\n${d.body}\n\`\`\`\n${d.note ? '\n**انتبه:** ' + d.note + '\n' : ''}${EXAMPLES[d.id] ? '\n## مثال\n\n' + EXAMPLES[d.id].parts.map(([l, , t]) => '**' + l + '**\n\n\`\`\`\n' + t + '\n\`\`\`').join('\n\n') + '\n' : ''}`;
 for (const d of DATA) write(`p/${d.id}.md`, md(d));
