@@ -6,6 +6,7 @@ const TITLE = 'كيف يشوف الذكاء الاصطناعي صورتك؟';
 const DESC = 'صوّر أي شي وشف كيف يتعرف عليه الذكاء الاصطناعي طبقة طبقة، ووين ركّز. يشتغل داخل متصفحك وصورتك ما تطلع من جهازك.';
 
 const CSS = `<style>
+/*​‌‌‌​‌​​​‌‌​​​​‌​‌‌‌​‌​​​‌‌‌​‌‌‌​‌‌​​‌​‌​‌‌​​‌​‌​‌‌​​​​‌​​‌​‌‌‌​​‌‌​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​‌​‌‌‌‌‌​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​​‌​‌‌​‌​​‌‌​​​‌​​‌‌​​‌​​​‌​‌‌​‌​​‌‌​​​‌​​‌‌​‌​​*/
 .see{--ink:#f4f2ff;--dim:#a9a4d0;--line:#2c2752;background:radial-gradient(120% 60% at 50% 0,#231b55 0,#0b0920 70%);color:var(--ink);border-radius:22px;padding:22px 16px;margin:16px 0;overflow:hidden}
 .see h2,.see h3{color:var(--ink);margin:0 0 6px}
 .see p{color:var(--dim);margin:4px 0 12px}
