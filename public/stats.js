@@ -28,7 +28,7 @@
         mem(id, v);
         thanks = 'شكراً';
         show(s);
-        if (v === 'down') { var a = document.createElement('a'); a.href = 'mailto:info@skakh.com?subject=' + encodeURIComponent('تطويع: ' + id); a.textContent = ' قل لنا وش الناقص'; info.appendChild(a); }
+        if (v === 'down') { var a = document.createElement('a'); a.href = 'mailto:info@tatweea.com?subject=' + encodeURIComponent('تطويع: ' + id); a.textContent = ' قل لنا وش الناقص'; info.appendChild(a); }
       }, function () { mark(null); info.textContent = 'تعذّر الإرسال'; });
     }
     up.onclick = function () { vote('up'); };

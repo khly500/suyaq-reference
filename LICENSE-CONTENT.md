@@ -5,7 +5,7 @@
   https://creativecommons.org/licenses/by-nc/4.0/deed.ar
   - مسموح: الاستخدام الشخصي والدراسي وغير التجاري، والتعديل، مع ذكر تطويع ورابطه.
   - غير مسموح بدون رخصة: النشر أو البيع أو الاستخدام في منتج أو خدمة أو موقع تجاري.
-- **الاستخدام التجاري:** https://tatweea.com/business/ أو info@skakh.com
+- **الاستخدام التجاري:** https://tatweea.com/business/ أو info@tatweea.com
 
 © 2026 تطويع
 
