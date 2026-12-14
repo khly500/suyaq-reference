@@ -22,9 +22,7 @@ export default function ({ page, write }) {
   <h2>كيف انحسبت</h2>
   <p class="lead">20 سؤالاً، كل سؤال مرتين. اكتملت 35 محادثة من 40، والخمس الباقية تعطلت تقنياً فما حسبناها. النموذج نفسه مثّل الزبون والموظف والمصحح، فالدرجة أولية.</p>
   <h2>أمثلة من الأسئلة</h2>
-  ${SAMPLES.map((s) => `<p class="im-q">${s}</p>`).join('')}
-  <p class="lead">مبني على اختبار <ahref="https://github.com/sierra-research/tau2-bench" rel="noopener" target="_blank">τ-bench</a> لخدمة العملاء.</p>
-</div>`;
-  write('imtihan/index.html', page({ title: 'الامتحان السعودي لموظف الذكاء الاصطناعي | تطويع', description: 'اختبار خدمة عملاء باللهجة السعودية مبني على τ-bench: الدرجة وأمثلة من الأسئلة.', path: '/imtihan/', body }));
+  ${SAMPLES.map((s) => `<p class="im-q">${s}</p>`).join('')}</div>`;
+  write('imtihan/index.html', page({ title: 'الامتحان السعودي لموظف الذكاء الاصطناعي | تطويع', description: 'اختبار خدمة عملاء باللهجة السعودية: الدرجة وأمثلة من الأسئلة.', path: '/imtihan/', body }));
   return ['/imtihan/'];
 }
