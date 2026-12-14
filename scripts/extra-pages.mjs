@@ -103,7 +103,7 @@ print(cidar)</code></pre>
 <div class="arch" data-prices="${esc(JSON.stringify(PRICES.map((p) => [p[0].replace(' (حتى 100 ألف توكن)', ''), p[1], p[2]]).concat(HOSTED)))}">
 <label for="ai">فكرتك</label><textarea id="ai" maxlength="1500" dir="auto" placeholder="أبي تطبيق لغسيل السيارات بالبيت مع دفع مدى ورسائل واتساب"></textarea>
 <div class="ex">${examples.map((x) => `<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-<p><button class="btn pri" type="button" id="ago">ورّني الشكل</button></p><p style="font-size:13px;color:var(--mut);margin:0">عند الضغط تُرسل فكرتك لنموذج على Cloudflare ليكتب محتوى المعاينة، ولا نحفظها. لا تكتب بيانات شخصية.</p><p class="st" role="status"></p>
+<p><button class="btn pri" type="button" id="ago">ورّني الشكل</button></p><p class="st" role="status"></p>
 <div class="res" hidden>
 <section class="pv" aria-label="شكل مشروعك"><h2>شكل مشروعك</h2><p id="pstat" role="status"></p><div class="row"><div><label for="pname">اسم المشروع</label><input id="pname" type="text" maxlength="30" placeholder="يُكتب تلقائياً"></div><div><label for="pcolor">اللون</label><select id="pcolor">${Object.entries(COLORS).map(([k, v]) => `<option value="${k}">${v[1]}</option>`).join('')}</select></div></div><div class="phone"><iframe id="pframe" title="معاينة شكل المشروع" sandbox=""></iframe></div><p><button class="btn pri" type="button" id="pcode">خذ الكود (index.html)</button> <button class="btn" type="button" id="pbolt">كمّل البناء في Bolt</button></p><p style="font-size:13px;color:var(--mut)">هذه واجهة أولى للبداية: لا تحفظ بيانات ولا تستقبل دفعاً. للتطبيق الكامل اضغط «كمّل البناء».</p></section>
 <h2>تفاصيل الخطة</h2>
@@ -117,7 +117,7 @@ print(cidar)</code></pre>
 <p class="lead" style="font-size:13.5px">رابط المشاركة يحمل فكرتك واختياراتك داخله، ولا نحفظه عندنا. لا تكتب أسراراً أو بيانات شخصية.</p>
 </div></div>
 <noscript><p class="lead">هذه الأداة تحتاج تفعيل جافاسكربت.</p></noscript>
-<h2>كيف يعمل؟</h2><p class="lead">يقرأ كلماتك ليعرف النوع والمجال والمزايا، ثم يركّب الخطة من قوالب كتبناها واختبرنا جداولها داخل متصفحك. أما «شكل مشروعك» فقالبه منا، ويكتب محتواه نموذج ذكاء اصطناعي على Cloudflare من فكرتك. هو نقطة بداية: راجعه قبل أن تبني عليه، وعدّل الاختيارات إن فهم فكرتك خطأ.</p>
+<h2>كيف يعمل؟</h2><p class="lead">يقرأ كلماتك ليعرف النوع والمجال والمزايا، ثم يركّب الخطة من قوالب كتبناها واختبرنا جداولها داخل متصفحك. أما «شكل مشروعك» فقالبه منا، ويكتب محتواه نموذج ذكاء اصطناعي من فكرتك. هو نقطة بداية: راجعه قبل أن تبني عليه، وعدّل الاختيارات إن فهم فكرتك خطأ.</p>
 <p class="lead">بعده: ${link('zatca-qr-tlv', 'رمز الفاتورة الإلكترونية')} · <a href="/blog/store-bot/">بوت لمتجرك</a> · <a href="/rag/">دليل RAG بالعربي</a> · <a href="/compare/">مقارنة النماذج</a></p><script>${prevJs}</script><script>${archJs}</script>`;
     add('/architect/', {
       title: `أنشئ موقعك أو تطبيقك مجاناً وشوف شكله | ${NAME}`,
