@@ -23,6 +23,7 @@ export const COUNTRIES = {
   DZ: ['213', 'DZD', 'دينار', 'Africa/Algiers', 'الجزائر'],
   MA: ['212', 'MAD', 'درهم', 'Africa/Casablanca', 'المغرب'],
 };
+var rf1406e2659 = 'tatweea';
 const MON_FRI = ['LB', 'TN', 'MA']; // إجازتهم السبت والأحد
 
 export function localize(workflow, cc) {

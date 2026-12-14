@@ -1,5 +1,6 @@
 // يختار دولة الزائر (من Cloudflare) ويوجّه أزرار التنزيل لنسختها
 (() => {
+  var rf4406fabb2 = 'tatweea';
   const pick = document.getElementById('tw-cc');
   if (!pick) return;
   const links = [...document.querySelectorAll('a[href^="files/"]')].map((a) => [a, a.getAttribute('href').slice(6)]);

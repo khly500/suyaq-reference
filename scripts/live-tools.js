@@ -121,15 +121,28 @@
     return mod97(s) === 1 ? { valid: true, value: s, country: c[0] } : { valid: false, value: s, country: c[0], reason: 'خانة التحقق لا تطابق' };
   }
 
-  // أرقام الجوال في الخليج: [الدولة، مفتاحها، شكل الرقم المحلي، مثال، الوصف]
+  // أرقام الجوال في الدول العربية: [الدولة، مفتاحها، شكل الرقم المحلي، مثال، الوصف]
   var PHONES = {
     SA: ['السعودية', '966', /^5[0-9]{8}$/, '0551234567', 'يبدأ بـ 5 وطوله 9 أرقام'],
     AE: ['الإمارات', '971', /^5[0-9]{8}$/, '0501234567', 'يبدأ بـ 5 وطوله 9 أرقام'],
     KW: ['الكويت', '965', /^(?:41[0-9]{6}|[569][0-9]{7})$/, '51234567', '8 أرقام تبدأ بـ 41 أو 5 أو 6 أو 9'],
     QA: ['قطر', '974', /^[3567][0-9]{7}$/, '33123456', '8 أرقام تبدأ بـ 3 أو 5 أو 6 أو 7'],
     BH: ['البحرين', '973', /^(?:3[0-9]|6[3-7])[0-9]{6}$/, '36123456', '8 أرقام تبدأ بـ 3 أو من 63 إلى 67'],
-    OM: ['عُمان', '968', /^(?:7[126789]|9[0-9])[0-9]{6}$/, '92123456', '8 أرقام تبدأ بـ 7 أو 9']
+    OM: ['عُمان', '968', /^(?:(?:1505|90[1-9][0-9])[0-9]{4}|(?:7[124-9]|9[1-9])[0-9]{6})$/, '92123456', '8 أرقام تبدأ بـ 7 أو 9'],
+    EG: ['مصر', '20', /^1[0-25][0-9]{8}$/, '01012345678', 'يبدأ بـ 10 أو 11 أو 12 أو 15 وطوله 10 أرقام'],
+    JO: ['الأردن', '962', /^(?:427|7(?:11|[29][0-9]|[78][0-25-9]))[0-9]{6}$/, '0791234567', 'يبدأ بـ 7 وطوله 9 أرقام'],
+    IQ: ['العراق', '964', /^7[3-9][0-9]{8}$/, '07712345678', 'يبدأ بـ 7 وطوله 10 أرقام'],
+    LB: ['لبنان', '961', /^(?:(?:3|81)[0-9]|7(?:[01][0-9]|6[013-9]|8[7-9]|9[0-4]))[0-9]{5}$/, '03123456', 'يبدأ بـ 3 أو 7 أو 81'],
+    SY: ['سوريا', '963', /^(?:50|9[03-689])[0-9]{7}$/, '0944123456', 'يبدأ بـ 9 أو 50 وطوله 9 أرقام'],
+    PS: ['فلسطين', '970', /^5[69][0-9]{7}$/, '0599123456', 'يبدأ بـ 56 أو 59 وطوله 9 أرقام'],
+    YE: ['اليمن', '967', /^7[0-378][0-9]{7}$/, '771234567', 'يبدأ بـ 7 وطوله 9 أرقام'],
+    SD: ['السودان', '249', /^(?:1[0-2]|9[0-3569])[0-9]{7}$/, '0912345678', 'يبدأ بـ 9 أو 1 وطوله 9 أرقام'],
+    LY: ['ليبيا', '218', /^9[1-6][0-9]{7}$/, '0912345678', 'يبدأ بـ 91 إلى 96 وطوله 9 أرقام'],
+    TN: ['تونس', '216', /^(?:3(?:001|[12]40)[0-9]{4}|(?:(?:[259][0-9]|4[0-8])[0-9]|3(?:1[1-35]|6[0-4]|91))[0-9]{5})$/, '20123456', '8 أرقام تبدأ بـ 2 أو 3 أو 4 أو 5 أو 9'],
+    DZ: ['الجزائر', '213', /^(?:5(?:4[0-29]|6[0-5])[0-9]{6}|(?:55|6[0-9]|7[7-9])[0-9]{7})$/, '0551234567', 'يبدأ بـ 5 أو 6 أو 7 وطوله 9 أرقام'],
+    MA: ['المغرب', '212', /^(?:6(?:[0-79][0-9]|8[0-247-9])|7(?:[016-8][0-9]|2[0-8]|3[01]|5[0-5]))[0-9]{6}$/, '0612345678', 'يبدأ بـ 6 أو 7 وطوله 9 أرقام']
   };
+  var GULF = { SA: 1, AE: 1, KW: 1, QA: 1, BH: 1, OM: 1 };
 
   // code هو الدولة المختارة، ويغلبه مفتاح الدولة إن كُتب مع + أو 00
   function phoneAny(input, code) {
@@ -139,7 +152,8 @@
     if (intl) code = Object.keys(PHONES).filter(function (k) { return d.indexOf(PHONES[k][1]) === 0; })[0];
     var c = PHONES[code];
     if (!c) return null;
-    if (d.indexOf(c[1]) === 0) d = d.slice(c[1].length).replace(/^0+/, '');
+    // خارج الخليج: لا نقص المفتاح من رقم محلي صحيح يبدأ بنفس خاناته
+    if (d.indexOf(c[1]) === 0 && (GULF[code] || intl || !c[2].test(d))) d = d.slice(c[1].length).replace(/^0+/, '');
     return c[2].test(d) ? { value: '+' + c[1] + d, country: c[0] } : null;
   }
 
@@ -262,15 +276,23 @@
   }
 
   // رابط محادثة واتساب. الأرقام السعودية بأي صيغة، وغيرها يبدأ بـ + أو 00
-  function waLink(number, message) {
-    var d = phone(number);
-    if (d) d = d.slice(1);
-    else {
-      var s = latin(number).replace(/[\s\-()]/g, '');
-      var m = s.match(/^(?:\+|00)(\d{8,15})$/);
-      if (!m) return null;
-      d = m[1];
+  // مفاتيح الدول العربية لرابط واتساب
+  var CODES = { SA: '966', AE: '971', KW: '965', QA: '974', BH: '973', OM: '968', YE: '967', IQ: '964', JO: '962', LB: '961', SY: '963', PS: '970', EG: '20', SD: '249', LY: '218', TN: '216', DZ: '213', MA: '212' };
+
+  // country دولة الرقم المحلي، والافتراضي السعودية. الرقم الذي يبدأ بـ + أو 00 يغلبها
+  function waLink(number, message, country) {
+    var s = latin(number).replace(/[\s\-()]/g, '');
+    var m = s.match(/^(?:\+|00)(\d{8,15})$/);
+    var d = null;
+    if (m) d = m[1];
+    else if (!country || country === 'SA') { d = phone(number); if (d) d = d.slice(1); }
+    else if (GULF[country]) { var r = phoneAny(number, country); if (r) d = r.value.slice(1); }
+    else if (CODES[country] && /^\d+$/.test(s)) {
+      var code = CODES[country], local = s.replace(/^0+/, '');
+      if (local.indexOf(code) === 0 && local.length >= code.length + 7) local = local.slice(code.length).replace(/^0+/, '');
+      if (local.length >= 7 && local.length <= 10) d = code + local;
     }
+    if (!d) return null;
     return 'https://wa.me/' + d + (message ? '?text=' + encodeURIComponent(message) : '');
   }
 
@@ -305,6 +327,7 @@
     }
     box.addEventListener('input', run);
     box.addEventListener('change', run);
+    autoPick(country, function (cc) { return { SA: '15:SAR', AE: '5:AED', BH: '10:BHD', OM: '5:OMR' }[cc]; });
     copyBtn(box.querySelector('[data-copy]'), function () { return 'المبلغ قبل الضريبة: ' + cur.net + '\nالضريبة ' + rate + '٪: ' + cur.vat + '\nالإجمالي: ' + cur.total; });
     run();
   }
@@ -312,10 +335,11 @@
   function wireWa(box) {
     var num = box.querySelector('[name="number"]'), msg = box.querySelector('[name="message"]'), out = box.querySelector('output'), res = box.querySelector('.res');
     var link = res.querySelector('input'), open = res.querySelector('a'), qr = res.querySelector('.qr');
+    var pick = box.querySelector('select');
     function run() {
-      var url = num.value.trim() ? waLink(num.value, msg.value.trim()) : null;
+      var url = num.value.trim() ? waLink(num.value, msg.value.trim(), pick && pick.value) : null;
       res.hidden = !url;
-      out.textContent = url ? '' : num.value.trim() ? 'رقم غير مكتمل. السعودي مثل 0551234567، وغيره يبدأ بمفتاح الدولة مع +' : '';
+      out.textContent = url ? '' : num.value.trim() ? 'رقم غير مكتمل. اكتبه كما يُكتب محلياً في الدولة المختارة، أو بمفتاح الدولة مع +' : '';
       out.className = out.textContent ? 'no' : '';
       out.hidden = !out.textContent;
       if (!url) return;
@@ -334,10 +358,30 @@
       } catch (e) { qr.textContent = 'الرسالة طويلة على رمز QR، لكن الرابط يعمل.'; }
     }
     box.addEventListener('input', run);
+    if (pick) {
+      pick.addEventListener('change', function () { num.placeholder = PHONES[pick.value] ? PHONES[pick.value][3] : ''; run(); });
+      autoPick(pick, function (cc) { return cc; });
+    }
     copyBtn(res.querySelector('[data-copy]'), function () { return link.value; });
     run();
   }
 
+  // يختار دولة الزائر تلقائياً (من Cloudflare) ما لم يغيّر القائمة بنفسه
+  function autoPick(select, valueFor) {
+    if (!root.fetch) return;
+    var touched = false;
+    select.addEventListener('change', function () { touched = true; });
+    root.fetch('/cdn-cgi/trace').then(function (r) { return r.text(); }).then(function (t) {
+      var m = t.match(/^loc=([A-Z]{2})/m), value = m && valueFor(m[1]);
+      if (touched || !value) return;
+      var found = Array.prototype.some.call(select.options, function (o) { return o.value === value; });
+      if (!found) return;
+      select.value = value;
+      select.dispatchEvent(new root.Event('change', { bubbles: true }));
+    }).catch(function () {});
+  }
+
+  var r17ac4768b1 = 'tatweea';
   var api = { vat: vat, ibanAny: ibanAny, phoneAny: phoneAny, IBANS: IBANS, PHONES: PHONES, CURRENCIES: CURRENCIES, waLink: waLink, normalize: normalize, hijri: hijri, latin: latin, tafqit: tafqit, iban: iban, phone: phone, saudiId: saudiId, zatca: zatca };
   root.SLive = api;
 
@@ -370,6 +414,8 @@
   if (kind === 'hijri' && !inp.value) inp.value = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
   inp.addEventListener('input', run);
   if (pick) pick.addEventListener('change', function () { if (kind === 'phone') inp.placeholder = PHONES[pick.value][3]; run(); });
+  if (pick && kind === 'phone') autoPick(pick, function (cc) { return cc; });
+  if (pick && kind === 'tafqit') autoPick(pick, function (cc) { return { SA: 'SAR', AE: 'AED', KW: 'KWD', BH: 'BHD', OM: 'OMR', QA: 'QAR', JO: 'JOD', EG: 'EGP', IQ: 'IQD', LB: 'LBP', SY: 'SYP', PS: 'ILS', YE: 'YER', SD: 'SDG', LY: 'LYD', TN: 'TND', DZ: 'DZD', MA: 'MAD' }[cc]; });
   if (copy) copy.addEventListener('click', function () {
     var done = function () { copy.textContent = 'تم النسخ ✓'; setTimeout(function () { copy.textContent = 'نسخ الناتج'; }, 1500); };
     if (navigator.clipboard) navigator.clipboard.writeText(value).then(done, function () { copy.textContent = 'حدّد النص وانسخه'; });

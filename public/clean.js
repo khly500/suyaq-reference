@@ -44,10 +44,11 @@
     }).join('\r\n');
   }
 
-  // الجوالات: السعودية والخليج، بأي صيغة (05، 5، 966، +966، 00966، أرقام عربية، مسافات وشرطات)
+  // الجوالات: الدول العربية، بأي صيغة (05، 5، 966، +966، 00966، أرقام عربية، مسافات وشرطات)
   var PHONES = {
     SA: ['966', /^5[0-9]{8}$/], AE: ['971', /^5[0-9]{8}$/], KW: ['965', /^[569][0-9]{7}$/],
-    QA: ['974', /^[3567][0-9]{7}$/], BH: ['973', /^(?:3[0-9]|6[3-7])[0-9]{6}$/], OM: ['968', /^(?:7[126789]|9[0-9])[0-9]{6}$/]
+    QA: ['974', /^[3567][0-9]{7}$/], BH: ['973', /^(?:3[0-9]|6[3-7])[0-9]{6}$/], OM: ['968', /^(?:(?:1505|90[1-9][0-9])[0-9]{4}|(?:7[124-9]|9[1-9])[0-9]{6})$/],
+    EG: ['20', /^1[0-25][0-9]{8}$/], JO: ['962', /^(?:427|7(?:11|[29][0-9]|[78][0-25-9]))[0-9]{6}$/], IQ: ['964', /^7[3-9][0-9]{8}$/], LB: ['961', /^(?:(?:3|81)[0-9]|7(?:[01][0-9]|6[013-9]|8[7-9]|9[0-4]))[0-9]{5}$/], SY: ['963', /^(?:50|9[03-689])[0-9]{7}$/], PS: ['970', /^5[69][0-9]{7}$/], YE: ['967', /^7[0-378][0-9]{7}$/], SD: ['249', /^(?:1[0-2]|9[0-3569])[0-9]{7}$/], LY: ['218', /^9[1-6][0-9]{7}$/], TN: ['216', /^(?:3(?:001|[12]40)[0-9]{4}|(?:(?:[259][0-9]|4[0-8])[0-9]|3(?:1[1-35]|6[0-4]|91))[0-9]{5})$/], DZ: ['213', /^(?:5(?:4[0-29]|6[0-5])[0-9]{6}|(?:55|6[0-9]|7[7-9])[0-9]{7})$/], MA: ['212', /^(?:6(?:[0-79][0-9]|8[0-247-9])|7(?:[016-8][0-9]|2[0-8]|3[01]|5[0-5]))[0-9]{6}$/]
   };
   function phone(input, home) {
     var raw = latin(input).replace(/[^0-9+]/g, '');
@@ -140,6 +141,7 @@
     return { rows: head ? [head].concat(out) : out, kinds: kinds, stats: st, bad: bad };
   }
 
+  var rcc50d134bf = 'tatweea';
   root.TatweeaClean = { parse: parse, toCsv: toCsv, phone: phone, email: email, name: name, guess: guess, clean: clean, latin: latin };
 
   if (typeof document === 'undefined') return;
@@ -196,6 +198,16 @@
   });
   $('#paste').addEventListener('input', function () { src = this.value; $('#cols').setAttribute('data-n', ''); go(); });
   box.addEventListener('change', function (e) { if (e.target.id !== 'file') go(); });
+
+  // يختار دولة الزائر تلقائياً (من Cloudflare) ما لم يغيّر القائمة بنفسه
+  var cc = $('#cc'), touched = false;
+  cc.addEventListener('change', function () { touched = true; });
+  if (window.fetch) window.fetch('/cdn-cgi/trace').then(function (r) { return r.text(); }).then(function (t) {
+    var m = t.match(/^loc=([A-Z]{2})/m);
+    if (touched || !m || !PHONES[m[1]]) return;
+    cc.value = m[1];
+    cc.dispatchEvent(new Event('change', { bubbles: true }));
+  }).catch(function () {});
   $('#dl').addEventListener('click', function () {
     if (!last) return;
     var a = document.createElement('a');
