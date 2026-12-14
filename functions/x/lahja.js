@@ -60,14 +60,32 @@ async function cached(key, seconds, make) {
 // كم «ما أعرفها» تكفي لرفع الكلمة إليه: ثلاثة في البداية، وترتفع مع كثرة مشاركي البلد
 const skipsNeeded = (players) => (players < 100 ? 3 : players < 1000 ? 5 : 10);
 
+// الكلمات والمعاني خاصة: في قاعدة البيانات، ولا تظهر إلا سؤالاً بسؤال
+async function seed(env, cc) {
+  const row = await env.DB.prepare('SELECT data FROM lj_seed WHERE country = ?').bind(cc).first();
+  return { words: [], known: {}, ex: {}, also: {}, ...(row ? JSON.parse(row.data) : {}) };
+}
+
+const PER_PLAYER = 5; // كم سؤالاً من أسئلة اللهجة يطلع لكل لاعب
+const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+
+// سؤال لم يجبه اللاعب، ونقدّم الأقل إجابةً حتى تتوزع الأسئلة على الناس
+async function question(env, cc, pid, skip) {
+  const rows = (await env.DB.prepare(
+    `SELECT q.*, (SELECT COUNT(*) FROM lj_qa a WHERE a.qid = q.id) n FROM lj_q q
+     WHERE q.country = ? AND q.id NOT IN (SELECT qid FROM lj_qa WHERE pid = ?) ORDER BY n, RANDOM() LIMIT 40`).bind(cc, pid).all()).results;
+  const q = rows.find((r) => !skip.has('q:' + r.id));
+  return q && { id: q.id, context: q.context, question: q.question, options: shuffle([q.correct, q.w1, q.w2, q.w3]) };
+}
+
 async function words(env, cc) {
   const rows = (await env.DB.prepare("SELECT word, status FROM lj_w WHERE country = ? AND status IN ('approved', 'hidden')").bind(cc).all()).results;
   const hidden = new Set(rows.filter((r) => r.status === 'hidden').map((r) => r.word));
   const extra = rows.filter((r) => r.status === 'approved').map((r) => r.word);
-  return [...new Set([...COUNTRIES[cc].words, ...extra])].filter((w) => !hidden.has(w));
+  return [...new Set([...(await seed(env, cc)).words, ...extra])].filter((w) => !hidden.has(w));
 }
 
-async function guess(env, cc, word) {
+async function guess(env, cc, word, example) {
   const row = await env.DB.prepare('SELECT guess FROM lj_g WHERE country = ? AND word = ?').bind(cc, word).first();
   if (row) return row.guess;
   try {
@@ -76,7 +94,7 @@ async function guess(env, cc, word) {
     const r = await Promise.race([slow, env.AI.run(MODEL, {
       messages: [
         { role: 'system', content: 'أنت تشرح مفردات اللهجات العربية. أجب بالمعنى فقط في خمس كلمات أو أقل بالعربية الفصحى، بدون مقدمات ولا علامات تنصيص.' },
-        { role: 'user', content: `ما معنى الكلمة «${word}» وحدها في اللهجة ال${COUNTRIES[cc].adj}؟${COUNTRIES[cc].ex?.[word] ? ` (مثال على استعمالها: «${COUNTRIES[cc].ex[word]}». اشرح الكلمة «${word}» فقط، لا تشرح الجملة.)` : ''}` },
+        { role: 'user', content: `ما معنى الكلمة «${word}» وحدها في اللهجة ال${COUNTRIES[cc].adj}؟${example ? ` (مثال على استعمالها: «${example}». اشرح الكلمة «${word}» فقط، لا تشرح الجملة.)` : ''}` },
       ],
       max_tokens: 40,
       temperature: 0.2,
@@ -161,8 +179,7 @@ export async function onRequestGet({ request, env }) {
   if (a === 'board') {
     const t = q.get('t') || '';
     const pid = t ? await hex(t) : '';
-    const samples = (await env.DB.prepare("SELECT word, meaning FROM lj_a WHERE country = ? AND status = 'approved' AND right = 0 GROUP BY word ORDER BY MAX(id) DESC LIMIT 5").bind(cc).all()).results;
-    return out({ ...(await board(env, cc, pid)), samples });
+    return out(await board(env, cc, pid));
   }
   return out({ error: 'action' }, 400);
 }
@@ -211,13 +228,19 @@ export async function onRequestPost({ request, env }) {
   }
 
   const cc = b.c;
-  if (!Object.hasOwn(COUNTRIES, cc)) return out({ error: 'country' }, 400);
-  const country = COUNTRIES[cc];
+  if (!Object.hasOwn(COUNTRIES, cc) && !(cc === '' && String(b.a).startsWith('quiz'))) return out({ error: 'country' }, 400);
+  const country = await seed(env, cc);
 
   if (b.a === 'next') {
     const done = new Set((await env.DB.prepare('SELECT word FROM lj_a WHERE pid = ? AND country = ?').bind(pid, cc).all()).results.map((r) => r.word));
-    const skip = new Set(Array.isArray(b.skip) ? b.skip.slice(0, 50).map(String) : []);
+    const skip = new Set(Array.isArray(b.skip) ? b.skip.slice(0, 80).map(String) : []);
     const left = (await words(env, cc)).filter((w) => !done.has(w) && !skip.has(w));
+    // أسئلة اللهجة تدخل بين الكلمات: سؤال بعد كل إجابة، خمسة لكل لاعب
+    const asked = (await env.DB.prepare('SELECT COUNT(*) n FROM lj_qa a JOIN lj_q q ON q.id = a.qid WHERE a.pid = ? AND q.country = ?').bind(pid, cc).first()).n;
+    if (asked < PER_PLAYER && (!left.length || done.size > asked)) {
+      const q = await question(env, cc, pid, skip);
+      if (q) return out({ q, count: done.size });
+    }
     // سؤال تأكد مرة واحدة بعد ثالث إجابة
     const p = await env.DB.prepare('SELECT ok FROM lj_c WHERE pid = ? AND country = ?').bind(pid, cc).first();
     if (done.size >= 3 && !p) {
@@ -229,10 +252,42 @@ export async function onRequestPost({ request, env }) {
     if (!left.length) return out({ done: true, count: done.size });
     const word = left[Math.floor(Math.random() * left.length)];
     const mine = (await others(env, cc, word)).map((o) => o.meaning);
-    const base = { word, example: country.ex?.[word] || '', count: done.size, left: left.length };
+    const base = { word, example: country.ex[word] || '', count: done.size, left: left.length };
     const options = mine.length ? await choices(env, cc, word, mine) : [];
     if (options.length > 1) return out({ ...base, options });
-    return out({ ...base, also: country.also?.[word] || '', guess: await guess(env, cc, word), others: mine });
+    return out({ ...base, also: country.also[word] || '', guess: await guess(env, cc, word, country.ex[word]), others: mine });
+  }
+
+  // جواب سؤال لهجة: خيار من الأربعة، أو تصحيح يكتبه. لا نكشف الجواب
+  if (b.a === 'q') {
+    const q = await env.DB.prepare('SELECT * FROM lj_q WHERE id = ? AND country = ?').bind(Number(b.id) || 0, cc).first();
+    if (!q) return out({ error: 'question' }, 400);
+    const choice = clean(b.choice, 90);
+    if (![q.correct, q.w1, q.w2, q.w3].includes(choice)) {
+      if (!okText(choice, 2) || (await decent(env, choice)) === false) return out({ error: 'اكتب المعنى بكلمات واضحة، بدون روابط.' }, 400);
+    }
+    await env.DB.prepare('INSERT OR IGNORE INTO lj_qa (qid, pid, choice, ok, ipc, created) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(q.id, pid, choice, choice === q.correct ? 1 : 0, from(request), today()).run();
+    return out({ ok: true });
+  }
+
+  // اختبر نفسك بلهجة غيرك: سؤال واحد من الخادم، والجواب بعد الاختيار
+  if (b.a === 'quiz') {
+    const codes = Object.keys(COUNTRIES).filter((x) => x !== cc);
+    const other = codes[Math.floor(Math.random() * codes.length)];
+    const known = (await seed(env, other)).known;
+    const skip = new Set(Array.isArray(b.skip) ? b.skip.slice(0, 20).map(String) : []);
+    const pool = Object.keys(known).filter((w) => !skip.has(w));
+    if (!pool.length) return out({ error: 'word' }, 400);
+    const word = pool[Math.floor(Math.random() * pool.length)];
+    const more = (await env.DB.prepare('SELECT data FROM lj_seed WHERE country != ? ORDER BY RANDOM() LIMIT 4').bind(other).all()).results
+      .flatMap((r) => Object.values(JSON.parse(r.data).known || {})).filter((m) => m !== known[word]);
+    return out({ cc: other, word, options: shuffle([...shuffle([...new Set(more)]).slice(0, 3), known[word]]) });
+  }
+  if (b.a === 'quizcheck') {
+    const right = Object.hasOwn(COUNTRIES, String(b.from)) && (await seed(env, String(b.from))).known[String(b.word)];
+    if (!right) return out({ error: 'word' }, 400);
+    return out({ ok: b.choice === right, meaning: right });
   }
 
   if (b.a === 'check') {

@@ -5,5 +5,4 @@
 - `results.json`: الأسئلة كما أُرسلت، ورد كل نموذج، وهل طابق إجابة مقبولة.
 - `experiment.py`: السكربت الكامل (الأسئلة وطرق التشويش والتصحيح).
 
-الرخصة: CC BY-NC 4.0 بنسبتها إلى «تطويع (tatweea.com)».
 الصفحة وشرح الحدود: https://tatweea.com/experiments/arabic-spelling-robustness/

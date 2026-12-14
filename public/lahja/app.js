@@ -1,7 +1,7 @@
 // «علّم الذكاء الاصطناعي لهجتك» — واجهة اللعب والقوائم والاختبار.
 (function () {
   var API = '/x/lahja';
-  var data = JSON.parse(document.getElementById('lj-data').textContent);
+  var data = JSON.parse(document.getElementById('lj-data').textContent); // أسماء الدول فقط
   var ls = window.localStorage;
 
   function token() {
@@ -69,6 +69,15 @@
       return [first].concat(more).join('، ');
     };
     var show = function (d) {
+      if (d.q) {
+        var q = d.q, err = p('', 'lj-err');
+        var reply = function (v) { post({ a: 'q', c: cc, id: q.id, choice: v }).then(next).catch(function (e) { err.textContent = e.message; }); };
+        var own = el('input', { type: 'text', maxlength: '90', placeholder: 'المعنى الصح عندنا…', 'aria-label': 'تصحيحك' });
+        fill(game, [p('وش رأيك في هذا؟'), p(q.context, 'lj-guess'), p(q.question, 'lj-guess')]
+          .concat(q.options.map(function (o) { return btn(o, function () { reply(o); }); }))
+          .concat([p('كلها غلط؟ صححها:', 'lj-guess'), own, btn('أرسل', function () { reply(own.value); }), btn('ما أعرفها', function () { skipped.push('q:' + q.id); next(); }), err]));
+        return;
+      }
       if (d.check) {
         fill(game, [p('سؤال تأكد إنك من أهلها'), el('div', { class: 'lj-word', text: d.check.word }), p('وش معناها؟', 'lj-guess')].concat(
           d.check.options.map(function (o) {
@@ -116,6 +125,19 @@
         : [p('الذكاء ما قدر يخمّن. علّمه:', 'lj-guess'), skip];
       fill(game, head.concat(intro, crowd, [p(d.guess || crowd.length ? 'غلط؟ اكتب معناها عندكم:' : 'اكتب معناها عندكم:', 'lj-guess')], form));
     };
+    // خانة دائمة لجمع كلمات جديدة من أي دولة
+    (function () {
+      var w = el('input', { type: 'text', maxlength: '25', placeholder: 'الكلمة', 'aria-label': 'كلمة من لهجتك' });
+      var m = el('input', { type: 'text', maxlength: '90', placeholder: 'ومعناها', 'aria-label': 'معنى الكلمة' });
+      var msg = p('', 'lj-err');
+      var send = btn('أضف الكلمة', function () {
+        post({ a: 'suggest', c: cc, word: w.value, meaning: m.value }).then(function () {
+          w.value = ''; m.value = ''; msg.textContent = 'وصلت، شكراً. عندك غيرها؟';
+        }).catch(function (e) { msg.textContent = e.message; });
+      });
+      game.parentNode.insertBefore(el('div', { class: 'lj-card' }, [p('عندك كلمة من لهجتك؟ علّمنا إياها', 'lj-guess'), w, m, send, msg]), game.nextSibling);
+    })();
+
     var start = document.getElementById('lj-start');
     start.addEventListener('click', next);
 
@@ -168,11 +190,6 @@
       get('a=board&c=' + cc + '&t=' + encodeURIComponent(t)).then(function (d) {
         if (d.error) return;
         renderBoard(d);
-        if (d.samples.length) {
-          fill(document.getElementById('lj-samples'), [el('h2', { text: 'كلمات غلبنا فيها الذكاء' })].concat(d.samples.map(function (s) {
-            return el('div', { class: 'lj-row' }, [el('b', { text: s.word }), el('span', { class: 'n', text: s.meaning })]);
-          })));
-        }
       }).catch(function () {});
     };
     refresh();
@@ -216,29 +233,27 @@
   // ---------- اختبر نفسك بلهجة غيرك ----------
   var quiz = document.getElementById('lj-quiz');
   if (quiz) {
-    var shuffle = function (a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; };
-    var pool = [];
     var own = game ? game.getAttribute('data-cc') : '';
-    Object.keys(data).filter(function (cc) { return cc !== own; }).forEach(function (cc) { Object.keys(data[cc].known).forEach(function (w) { pool.push({ cc: cc, word: w, meaning: data[cc].known[w] }); }); });
-    var meanings = pool.map(function (q) { return q.meaning; }).filter(function (m, i, a) { return a.indexOf(m) === i; });
-    var round, i, score;
+    var seen = [], i = 0, score = 0;
     var ask = function () {
-      if (i >= round.length) {
-        fill(quiz, [el('p', { class: 'lj-word', text: score + ' / ' + round.length }), p(score >= 4 ? 'ممتاز، تفهم لهجات غيرك!' : 'اللهجات واسعة، جرّب مرة ثانية.', 'lj-guess'), btn('اختبار جديد', startQuiz)]);
+      if (i >= 6) {
+        fill(quiz, [el('p', { class: 'lj-word', text: score + ' / 6' }), p(score >= 4 ? 'ممتاز، تفهم لهجات غيرك!' : 'اللهجات واسعة، جرّب مرة ثانية.', 'lj-guess'), btn('اختبار جديد', startQuiz)]);
         return;
       }
-      var q = round[i];
-      var options = shuffle(shuffle(meanings.filter(function (m) { return m !== q.meaning; })).slice(0, 3).concat([q.meaning]));
-      fill(quiz, [p('سؤال ' + (i + 1) + ' من ' + round.length + ' · من ' + data[q.cc].name), flag(q.cc), el('div', { class: 'lj-word', text: q.word })].concat(options.map(function (o) {
-        return btn(o, function () {
-          var ok = o === q.meaning;
-          if (ok) score++;
-          i++;
-          fill(quiz, [p(ok ? 'صح' : 'غلط', 'lj-word'), p(q.word + ' = ' + q.meaning, 'lj-guess'), btn('التالي', ask)]);
-        });
-      })));
+      post({ a: 'quiz', c: own, skip: seen }).then(function (q) {
+        seen.push(q.word);
+        fill(quiz, [p('سؤال ' + (i + 1) + ' من 6 · من ' + data[q.cc].name), flag(q.cc), el('div', { class: 'lj-word', text: q.word })].concat(q.options.map(function (o) {
+          return btn(o, function () {
+            post({ a: 'quizcheck', c: own, from: q.cc, word: q.word, choice: o }).then(function (r) {
+              if (r.ok) score++;
+              i++;
+              fill(quiz, [p(r.ok ? 'صح' : 'غلط', 'lj-word'), p(q.word + ' = ' + r.meaning, 'lj-guess'), btn('التالي', ask)]);
+            }).catch(function () {});
+          });
+        })));
+      }).catch(function () { fill(quiz, [p('ما وصلنا للخادم.', 'lj-err'), btn('إعادة', ask)]); });
     };
-    var startQuiz = function () { round = shuffle(pool.slice()).slice(0, 6); i = 0; score = 0; ask(); };
+    var startQuiz = function () { seen = []; i = 0; score = 0; ask(); };
     document.getElementById('lj-qstart').addEventListener('click', startQuiz);
   }
 })();

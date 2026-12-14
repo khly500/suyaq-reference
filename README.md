@@ -3,7 +3,7 @@
 **نُطوّع الذكاء الاصطناعي للعربية** — 190 برومبتاً و80 كوداً عربياً جاهزة للنسخ والتجربة.
 *An Arabic developer reference: ready-to-use prompts and code snippets.*
 
-**الموقع:** https://tatweea.com · **الترخيص:** مجاني لغير التجاري: الأكواد [PolyForm Noncommercial 1.0.0](LICENSE) · البرومبتات والنصوص [CC BY-NC 4.0](LICENSE-CONTENT.md) · تبيه للتجارة؟ اطلبه: https://tatweea.com/business/
+**الموقع:** https://tatweea.com
 
 ![تطويع](screenshot.png)
 

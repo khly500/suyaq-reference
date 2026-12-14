@@ -41,7 +41,7 @@ const CSS = `<style>
 export default function ({ page, write, esc, NAME, SITE }) {
   const flag = (cc) => `<img class="lj-flag" src="/lahja/flags/${cc}.svg" alt="" width="32" height="24" loading="lazy">`;
   const grid = (skip) => `<div class="lj-grid">${Object.entries(COUNTRIES).filter(([cc]) => cc !== skip).map(([cc, c]) => `<a href="/lahja/${c.slug}/">${flag(cc)}<span>${esc(c.name)}</span></a>`).join('')}</div>`;
-  const data = JSON.stringify(Object.fromEntries(Object.entries(COUNTRIES).map(([cc, c]) => [cc, { slug: c.slug, name: c.name, known: c.known }]))).replace(/</g, '\\u003c');
+  const data = JSON.stringify(Object.fromEntries(Object.entries(COUNTRIES).map(([cc, c]) => [cc, { slug: c.slug, name: c.name }]))).replace(/</g, '\\u003c');
   const scripts = `<script type="application/json" id="lj-data">${data}</script><script src="/lahja/app.js?v=${VER}" defer></script>`;
   const urls = ['/lahja/', '/lahja/terms/'];
   const quiz = `<h2 id="quiz">اختبر نفسك بلهجة دول غيرك</h2><div id="lj-quiz" class="lj-card"><p class="lj-mut">كلمة من بلد ثاني، وش معناها؟</p><button type="button" class="btn" id="lj-qstart">ابدأ الاختبار</button></div>`;
@@ -62,7 +62,7 @@ ${quiz}
     urls.push(`/lahja/${c.slug}/`);
     write(`lahja/${c.slug}/index.html`, page({
       title: `كلمات ${c.adj} ومعناها | ${TITLE}`,
-      description: `كلمات من اللهجة ال${c.adj} مثل ${c.words.slice(0, 4).join('، ')}. الذكاء الاصطناعي يخمّن معناها وأنت تصحّح له.`,
+      description: `العب وعلّم الذكاء الاصطناعي اللهجة ال${c.adj}: يخمّن المعنى وأنت تصحّح له.`,
       path: `/lahja/${c.slug}/`,
       body: `${CSS}<div class="crumb"><a href="/">${NAME}</a> / <a href="/lahja/">لهجتك</a> / ${esc(c.name)}</div>
 <h1>${flag(cc)} كلمات ${c.adj} ومعناها</h1><p class="lead">${c.call}: يخمّن معنى الكلمة، وأنت تصحّح له.</p>
@@ -73,9 +73,7 @@ ${NOTE}
 <p class="lj-mut"><a href="/lahja/terms/">الشروط</a></p></div>
 <div id="lj-me"></div>
 <h2>أبطال ${esc(c.name)}</h2><div id="lj-board"><p class="lj-mut">كن أول اسم في القائمة.</p></div>
-<div id="lj-samples"></div>
 ${quiz}
-<h2>من كلمات اللهجة ال${c.adj}</h2><p class="lead">${c.words.map(esc).join('، ')}.</p>
 <h2>لهجات ثانية</h2>${grid(cc)}${scripts}`,
     }));
   }
