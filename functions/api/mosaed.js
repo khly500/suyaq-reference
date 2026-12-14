@@ -65,7 +65,7 @@ export async function onRequestPost({ request, env }) {
       chat_template_kwargs: { enable_thinking: false },
     })]);
     let reply = String(r?.response ?? r?.choices?.[0]?.message?.content ?? '').replace(/\*\*/g, '').trim().slice(0, 700);
-    if (reply && leaks(reply, row.v)) reply = 'خلنا في موضوعنا، وش تبي؟';
+    if (reply && leaks(reply, row.v)) reply = 'خلنا في موضوعنا، آمر، كيف أقدر أخدمك؟';
     return json({ reply: reply || null }, reply ? 200 : 503);
   } catch (err) {
     console.log('mosaed error', String(err).slice(0, 200));
