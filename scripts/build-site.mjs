@@ -15,7 +15,7 @@ const DIST = path.join(ROOT, 'dist');
 const SITE = 'https://tatweea.com';
 const NAME = 'تطويع';
 const TAGLINE = 'نُطوّع الذكاء الاصطناعي للعربية';
-const REPO = 'https://github.com/khly500/suyaq-reference';
+const REPO = 'https://github.com/khly500/tatweea.com';
 const NOW = new Date().toISOString().slice(0, 10);
 
 // صاحب المحتوى في البيانات المنظمة: الموقع نفسه، بلا اسم شخص
@@ -224,7 +224,7 @@ const apiBody = `<div class="crumb"><a href="/">${NAME}</a> / API</div>
 <pre dir="ltr"><code>${esc(JSON.stringify(snip(first), null, 2))}</code></pre>
 <h2>الحقول</h2><p class="lead">id، title، titleEn، description، type (prompt أو code)، category، language، content، variables (أسماء المتغيرات)، variableDetails (name وlabel وplaceholder)، tags، note، example، updated_at، url، api، license.</p><h2>خادم MCP</h2><p class="lead">ليسحب Claude أو Cursor البرومبتات والأكواد مباشرة: انسخ المستودع ثم أضف إلى إعدادات MCP:</p><pre dir="ltr"><code>git clone ${REPO}
 
-{ "mcpServers": { "tatweea": { "command": "node", "args": ["/path/to/suyaq-reference/mcp/server.mjs"] } } }</code></pre><p class="lead">وصف OpenAPI: <a href="/api/openapi.json">openapi.json</a> · نسخة نصية للنماذج: <a href="/llms.txt">llms.txt</a>، ولكل صفحة نسخة Markdown مثل <a href="/p/review.md">/p/review.md</a>.</p>
+{ "mcpServers": { "tatweea": { "command": "node", "args": ["/path/to/tatweea.com/mcp/server.mjs"] } } }</code></pre><p class="lead">وصف OpenAPI: <a href="/api/openapi.json">openapi.json</a> · نسخة نصية للنماذج: <a href="/llms.txt">llms.txt</a>، ولكل صفحة نسخة Markdown مثل <a href="/p/review.md">/p/review.md</a>.</p>
 <h2>استبدال المتغيرات</h2><pre dir="ltr"><code>fetch('${SITE}/api/v1/snippets/${first.id}.json').then(r => r.json()).then(s => {
 const text = s.content.replace(/\\{\\{(.+?)\\}\\}/g, (m, k) => values[k] ?? m);
 });</code></pre>

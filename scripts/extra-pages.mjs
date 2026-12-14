@@ -619,9 +619,9 @@ $('m').onchange=function(){var m=PR[this.value];if(!m){$('p').value='';$('po').v
     title: `كيف تربط مكتبة تطويع بـ Claude وCursor | ${NAME}`,
     description: 'درس خطوة بخطوة: تشغيل خادم MCP لمكتبة تطويع وربطه بتطبيق Claude للكمبيوتر أو Claude Code أو Cursor.',
     body: `${crumb('<a href="/blog/">مقالات</a> / ربط Claude')}<h1>كيف تربط مكتبة تطويع بـ Claude</h1><p class="lead">تحتاج: <bdi>Git</bdi> و<bdi>Node.js 18</bdi> أو أحدث. الوقت: خمس دقائق تقريباً.</p>
-<h2>1. انسخ المكتبة</h2>${pre('git clone https://github.com/khly500/suyaq-reference.git')}<p class="lead">احفظ المسار الكامل للملف <code>mcp/server.mjs</code> داخل المجلد.</p>
-<h2>2. اختر تطبيقك</h2><h3>Claude للكمبيوتر</h3><p class="lead">من الإعدادات ← Developer ← Edit Config، ثم أضف (وغيّر المسار لمسارك):</p>${pre('{\n  "mcpServers": {\n    "suyaq": {\n      "command": "node",\n      "args": ["C:/Users/NAME/suyaq-reference/mcp/server.mjs"]\n    }\n  }\n}')}<p class="lead">أغلق التطبيق تماماً وافتحه من جديد.</p>
-<h3>Claude Code</h3>${pre('claude mcp add suyaq -- node /full/path/suyaq-reference/mcp/server.mjs')}
+<h2>1. انسخ المكتبة</h2>${pre('git clone https://github.com/khly500/tatweea.com.git')}<p class="lead">احفظ المسار الكامل للملف <code>mcp/server.mjs</code> داخل المجلد.</p>
+<h2>2. اختر تطبيقك</h2><h3>Claude للكمبيوتر</h3><p class="lead">من الإعدادات ← Developer ← Edit Config، ثم أضف (وغيّر المسار لمسارك):</p>${pre('{\n  "mcpServers": {\n    "tatweea": {\n      "command": "node",\n      "args": ["C:/Users/NAME/tatweea.com/mcp/server.mjs"]\n    }\n  }\n}')}<p class="lead">أغلق التطبيق تماماً وافتحه من جديد.</p>
+<h3>Claude Code</h3>${pre('claude mcp add tatweea -- node /full/path/tatweea.com/mcp/server.mjs')}
 <h3>Cursor</h3><p class="lead">أنشئ الملف <code>.cursor/mcp.json</code> في مشروعك بالمحتوى نفسه الذي في إعداد Claude للكمبيوتر.</p>
 <h2>3. جرّب</h2><p class="lead">اكتب: «ابحث في تطويع عن كود التفقيط». سيطلب المساعد إذنك لاستخدام الأداة أول مرة.</p>
 <h2>إذا ما اشتغل</h2><ul class="l"><li>تأكد أن المسار كامل وصحيح<small>على ويندوز استخدم / بدل \\ داخل ملف الإعداد.</small></li><li>تأكد من Node<small>الأمر <bdi dir="ltr">node -v</bdi> يجب أن يعطي 18 أو أعلى.</small></li><li>جرّب الخادم وحده<small>الأمر <bdi dir="ltr">node mcp/server.mjs</bdi> يبقى منتظراً دون رسائل خطأ، وهذا طبيعي.</small></li></ul>
