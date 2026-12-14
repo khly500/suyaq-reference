@@ -1,11 +1,11 @@
 {
-  "name": "تطويع | نُطوّع الذكاء الاصطناعي للعربية",
+  "name": "تطويع | الذكاء الاصطناعي والإنترنت أسهل بالعربي",
   "short_name": "تطويع",
   "description": "برومبتات وأكواد عربية جاهزة للـ API",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0F1714",
-  "theme_color": "#0F1714",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
   "icons": [
     {
       "src": "/favicon.svg",
