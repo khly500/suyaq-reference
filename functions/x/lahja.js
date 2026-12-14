@@ -69,11 +69,13 @@ async function seed(env, cc) {
 const PER_PLAYER = 5; // كم سؤالاً من أسئلة اللهجة يطلع لكل لاعب
 const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
 
-// سؤال لم يجبه اللاعب، ونقدّم الأقل إجابةً حتى تتوزع الأسئلة على الناس
+const AGREE = 3; // كم شخصاً من أهل البلد يتفقون حتى يُعتمد المعنى
+
+// سؤال لم يجبه اللاعب: غير المعتمد أولاً، وما اقترب من الاتفاق قبل غيره
 async function question(env, cc, pid, skip) {
   const rows = (await env.DB.prepare(
-    `SELECT q.*, (SELECT COUNT(*) FROM lj_qa a WHERE a.qid = q.id) n FROM lj_q q
-     WHERE q.country = ? AND q.id NOT IN (SELECT qid FROM lj_qa WHERE pid = ?) ORDER BY n, RANDOM() LIMIT 40`).bind(cc, pid).all()).results;
+    `SELECT q.*, (SELECT COUNT(*) FROM lj_qa a WHERE a.qid = q.id) n, EXISTS (SELECT 1 FROM lj_ok k WHERE k.qid = q.id) done FROM lj_q q
+     WHERE q.country = ? AND q.id NOT IN (SELECT qid FROM lj_qa WHERE pid = ?) ORDER BY done, n >= 8, n DESC, RANDOM() LIMIT 90`).bind(cc, pid).all()).results;
   const q = rows.find((r) => !skip.has('q:' + r.id));
   return q && { id: q.id, context: q.context, question: q.question, options: shuffle([q.correct, q.w1, q.w2, q.w3]) };
 }
@@ -266,8 +268,16 @@ export async function onRequestPost({ request, env }) {
     if (![q.correct, q.w1, q.w2, q.w3].includes(choice)) {
       if (!okText(choice, 2) || (await decent(env, choice)) === false) return out({ error: 'اكتب المعنى بكلمات واضحة، بدون روابط.' }, 400);
     }
-    await env.DB.prepare('INSERT OR IGNORE INTO lj_qa (qid, pid, choice, ok, ipc, created) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind(q.id, pid, choice, choice === q.correct ? 1 : 0, from(request), today()).run();
+    const iph = (await hex((env.VISITS_KEY || 'lj') + ':' + (request.headers.get('cf-connecting-ip') || pid))).slice(0, 24);
+    await env.DB.prepare('INSERT OR IGNORE INTO lj_qa (qid, pid, choice, ok, ipc, created, norm, iph) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(q.id, pid, choice, choice === q.correct ? 1 : 0, from(request), today(), norm(choice), iph).run();
+    // ثلاثة من أهل البلد على نفس المعنى: يُحفظ معتمداً
+    const agree = (await env.DB.prepare('SELECT COUNT(DISTINCT a.iph) n FROM lj_qa a LEFT JOIN lj_p p ON p.pid = a.pid WHERE a.qid = ? AND a.norm = ? AND a.ipc = ? AND COALESCE(p.suspect, 0) = 0')
+      .bind(q.id, norm(choice), cc.toUpperCase()).first()).n;
+    if (agree >= AGREE) {
+      await env.DB.prepare('INSERT OR IGNORE INTO lj_ok (qid, country, context, meaning, listed, n, created) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .bind(q.id, cc, q.context, choice, choice === q.correct ? 1 : 0, agree, today()).run();
+    }
     return out({ ok: true });
   }
 
