@@ -1,0 +1,207 @@
+{
+  "id": "tw9a58bf58d5ea11",
+  "name": "تنبيه انتهاء عقد الإيجار | تطويع",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## تنبيه انتهاء العقد\nقبل الانتهاء بـ 60 و30 يوماً، للمستأجر ولك.\nاكتب التاريخ **ميلادياً** `date: '2027-03-01'` أو **هجرياً** `hijri: '1448-09-23'`.\n\n**قبل التشغيل**\n1. حساب **WhatsApp Business Cloud API** من Meta.\n2. في عقدة «أرسل واتساب» أنشئ Credential من نوع **Header Auth**: الاسم `Authorization` والقيمة `Bearer ثم التوكن`. لا تكتب التوكن داخل القالب.\n3. في عقدة «الإعدادات» ضع معرف رقمك.\n4. قالب رسالة معتمد اسمه `lease_expiry`:\n> تنبيه: عقد إيجار {{1}} ({{2}}) ينتهي يوم {{3}} الموافق {{4}} (باقي {{5}} يوم).\n5. ضع جوالك في `notify_phone`.\n\n---\nقالب من **تطويع** · tatweea.com © 2026⁣‌​‌‌​​‌‌​‌​‌‌‌​​‌​​‌‌​​​‌​‌‌​‌‌‌⁣\nمجاني للاستخدام الشخصي ولمتجرك مع ذكر المصدر. إعادة نشره أو بيعه تحتاج إذناً.",
+        "width": 620,
+        "height": 380,
+        "color": 5
+      },
+      "id": "8543026f-40da-4fcd-820d-8064b338d412",
+      "name": "اقرأني",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "17b351d1-b8b4-445f-877d-149d59b56013",
+      "name": "كل يوم",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a2fcf74d-c2f4-4bde-8906-6c030dc20166",
+      "name": "جرّب الآن",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1b1b6d6-8a0a-4025-8406-15236f16a0f8",
+              "name": "api_url",
+              "value": "https://graph.facebook.com/v23.0",
+              "type": "string"
+            },
+            {
+              "id": "900c79f4-4c85-45b7-8067-fd6174d6d74b",
+              "name": "phone_number_id",
+              "value": "ضع-معرف-رقم-الواتساب",
+              "type": "string"
+            },
+            {
+              "id": "5de99b98-e988-4720-89a8-a535007585e1",
+              "name": "template_name",
+              "value": "lease_expiry",
+              "type": "string"
+            },
+            {
+              "id": "426a9771-2c5a-4fe9-81cb-2ef352af5c05",
+              "name": "notify_phone",
+              "value": "0500000000",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "7632600a-e61e-419d-84b4-343ef9b73b5c",
+      "name": "الإعدادات",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r3e1b3b37a7 = 'tatweea';\n// مثال: بدّلها بجدولك\nconst after = (n) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date(Date.now() + n * 864e5));\nreturn [{ json: { tenant: 'أبو تركي', phone: '0500000019', unit: 'محل 2', date: after(60) } }];"
+      },
+      "id": "7c202649-c2dd-4ba8-8d48-4395467d24f3",
+      "name": "القائمة",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r3e1b3b37a7 = 'tatweea';\nconst hijri = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\nconst greg = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\n// يحوّل الجوال للصيغة الدولية بدون + (الافتراضي السعودية)\nconst phone = (v, code = '966') => {\n  let d = String(v ?? '').replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 0x660).replace(/\\D/g, '').replace(/^00/, '');\n  if (d.startsWith('0')) d = code + d.slice(1);\n  else if (d.length <= 9) d = code + d;\n  return d.length >= 11 && d.length <= 15 ? d : null;\n};\nconst ymd = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' });\nconst um = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { timeZone: 'Asia/Riyadh', year: 'numeric', month: 'numeric', day: 'numeric' });\nconst asHijri = (d) => { const p = Object.fromEntries(um.formatToParts(d).map((x) => [x.type, x.value])); return `${parseInt(p.year, 10)}-${p.month.padStart(2, '0')}-${p.day.padStart(2, '0')}`; };\nconst today = new Date(ymd.format(new Date()) + 'T12:00:00+03:00');\nconst plus = (n) => new Date(today.getTime() + n * 864e5);\nconst cfg = $('الإعدادات').first().json;\nconst out = [];\nfor (const { json: r } of $input.all()) {\n  const ALERT = [60, 30];\n  for (const days of ALERT) {\n    const d = plus(days);\n    if (r.hijri ? asHijri(d) !== r.hijri : ymd.format(d) !== r.date) continue;\n    for (const who of [r.phone, cfg.notify_phone]) {\n  const to = phone(who);\n  if (to) out.push({ json: { message: { messaging_product: 'whatsapp', to: to, type: 'template',\n      template: { name: cfg.template_name, language: { code: 'ar' }, components: [ { type: 'body', parameters: [r.unit, r.tenant, greg(d), hijri(d), days].map((x) => ({ type: 'text', text: String(x) })) } ] } } } });\n    }\n  }\n}\nreturn out;"
+      },
+      "id": "7cad6d5e-9da6-4e0a-8342-809eb2dbc66f",
+      "name": "جهّز الرسائل",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('الإعدادات').first().json.api_url }}/{{ $('الإعدادات').first().json.phone_number_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.message) }}",
+        "options": {}
+      },
+      "id": "a75cb68f-62de-466c-89a1-b4283b7a66f4",
+      "name": "أرسل واتساب",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "كل يوم": {
+      "main": [
+        [
+          {
+            "node": "الإعدادات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "الإعدادات": {
+      "main": [
+        [
+          {
+            "node": "القائمة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "القائمة": {
+      "main": [
+        [
+          {
+            "node": "جهّز الرسائل",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "جهّز الرسائل": {
+      "main": [
+        [
+          {
+            "node": "أرسل واتساب",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "جرّب الآن": {
+      "main": [
+        [
+          {
+            "node": "الإعدادات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Riyadh"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "tatweea-9a58bf58d5ea"
+  }
+}

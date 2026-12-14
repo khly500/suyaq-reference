@@ -1,0 +1,182 @@
+{
+  "id": "tw06ef7c687f1290",
+  "name": "ملخص مبيعات اليوم على تيليجرام | تطويع",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## ملخص مبيعات اليوم على تيليجرام\nيجمع طلبات سلة أولاً بأول، وكل يوم 10 الليل يرسل لك العدد والمبلغ.\n\n**قبل التشغيل**\n1. أنشئ بوت من @BotFather وأضف Credential في عقدة «أرسل تيليجرام».\n2. ضع `chat_id` في «الإعدادات».\n3. في Webhooks بسلة اختر `order.created` وطريقة الحماية **Token**.\n4. **فعّل** القالب: العدّ لا يُحفظ في التجربة اليدوية.\nالأرقام للمتابعة السريعة، وليست تقريراً محاسبياً.\n\n---\nقالب من **تطويع** · tatweea.com © 2026⁣‌‌‌‌‌​‌​‌​​​‌‌​​​‌‌​​‌​‌‌​‌‌‌‌​‌⁣\nمجاني للاستخدام الشخصي ولمتجرك مع ذكر المصدر. إعادة نشره أو بيعه تحتاج إذناً.",
+        "width": 620,
+        "height": 380,
+        "color": 5
+      },
+      "id": "99c1da6b-34f4-4dd3-843d-9f2874e371d6",
+      "name": "اقرأني",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tatweea-summary",
+        "responseMode": "onReceived",
+        "options": {},
+        "authentication": "headerAuth"
+      },
+      "id": "fab19f8a-3201-459a-8ff5-6e051ea7d52c",
+      "name": "طلب جديد",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -20
+      ],
+      "webhookId": "e0aa297e-5949-4abc-888a-c434b64a1a50"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rea5e2969e7 = 'tatweea';\nconst body = $input.first().json.body ?? {};\nif (body.event !== 'order.created') return [];\nconst o = body.data ?? {};\nconst st = $getWorkflowStaticData('global');\nconst list = (st.orders ??= {});\nlist[String(o.id ?? o.reference_id)] = { amount: Number(o.amounts?.total?.amount) || 0, currency: o.amounts?.total?.currency ?? 'SAR' };\nreturn [];"
+      },
+      "id": "8dad7a47-a5a1-47d1-86d4-1d0d9dea390a",
+      "name": "سجّل الطلب",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 22
+            }
+          ]
+        }
+      },
+      "id": "52030522-d24d-4468-884b-580460ce6f61",
+      "name": "كل يوم ١٠ الليل",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7e3d31bc-62e0-4b8c-8abd-376c6ff1d331",
+              "name": "chat_id",
+              "value": "ضع-رقم-المحادثة",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "46d0489f-1a73-4d13-8fee-905fb48b8ec5",
+      "name": "الإعدادات",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rea5e2969e7 = 'tatweea';\nconst hijri = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\nconst greg = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\nconst st = $getWorkflowStaticData('global');\nconst list = Object.values(st.orders ?? {});\nst.orders = {};\nconst sums = {};\nfor (const o of list) sums[o.currency] = (sums[o.currency] || 0) + o.amount;\nconst money = Object.entries(sums).map(([c, v]) => v.toFixed(2) + ' ' + (c === 'SAR' ? 'ريال' : c)).join(' + ') || '0 ريال';\nconst now = new Date();\nreturn [{ json: { chat_id: $('الإعدادات').first().json.chat_id, text: `📊 ملخص ${greg(now)}\\n${hijri(now)}\\nالطلبات: ${list.length}\\nالمبلغ: ${money}` } }];"
+      },
+      "id": "bc833a16-579f-47ef-8684-c10eab6f5119",
+      "name": "الملخص",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "53ec4f8d-b65e-4e39-81e2-90cdd7312014",
+      "name": "أرسل تيليجرام",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "طلب جديد": {
+      "main": [
+        [
+          {
+            "node": "سجّل الطلب",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "كل يوم ١٠ الليل": {
+      "main": [
+        [
+          {
+            "node": "الإعدادات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "الإعدادات": {
+      "main": [
+        [
+          {
+            "node": "الملخص",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "الملخص": {
+      "main": [
+        [
+          {
+            "node": "أرسل تيليجرام",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Riyadh"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "tatweea-06ef7c687f12"
+  }
+}

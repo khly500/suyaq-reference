@@ -1,0 +1,170 @@
+{
+  "id": "twb8d3efdee394ae",
+  "name": "شكاوى واقتراحات برقم متابعة | تطويع",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## شكاوى واقتراحات\nكل رسالة لها رقم متابعة وتوصلك على تيليجرام. انشر رابط النموذج أو اطبعه QR.\n\n**قبل التشغيل**\n1. أنشئ بوت من @BotFather وأضف Credential في عقدة تيليجرام.\n2. ضع `chat_id` في «الإعدادات».\n\n---\nقالب من **تطويع** · tatweea.com © 2026⁣​‌‌‌‌‌‌​​‌​​​​‌‌‌‌​‌‌‌‌​​​‌​‌‌​​⁣\nمجاني للاستخدام الشخصي ولمتجرك مع ذكر المصدر. إعادة نشره أو بيعه تحتاج إذناً.",
+        "width": 620,
+        "height": 380,
+        "color": 5
+      },
+      "id": "d4f98274-68b2-40d7-808e-a7b75394b277",
+      "name": "اقرأني",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "شكوى أو اقتراح",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "النوع",
+              "requiredField": true,
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "شكوى"
+                  },
+                  {
+                    "option": "اقتراح"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "الرسالة",
+              "requiredField": true,
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "الجوال (اختياري)"
+            }
+          ]
+        },
+        "options": {
+          "path": "tatweea-feedback",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "وصلتنا، شكراً لك."
+            }
+          }
+        }
+      },
+      "id": "de24feff-ed20-4fa7-8471-fc33b39862cf",
+      "name": "النموذج",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "b317ca61-f008-44cd-8171-d71cc1c2966b"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f7a48156-8889-4f77-82d0-ed89fbbe0b58",
+              "name": "chat_id",
+              "value": "ضع-رقم-المحادثة",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a6d985ed-2085-4405-8a00-a100ce972c5a",
+      "name": "الإعدادات",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r50f9d85c83 = 'tatweea';\nconst hijri = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\nconst greg = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\nconst esc = (s) => String(s ?? '').slice(0, 300).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst f = $('النموذج').first().json;\nconst st = $getWorkflowStaticData('global');\nst.n = (st.n || 0) + 1;\nreturn [{ json: { note: '📮 ' + esc(f['النوع']) + ' رقم ' + st.n + '\\n' + hijri(new Date()) + '\\n' + esc(f['الرسالة']) + (f['الجوال (اختياري)'] ? '\\nالجوال: ' + esc(f['الجوال (اختياري)']) : '') } }];"
+      },
+      "id": "8e5ef63a-06ca-4ad8-8acd-a95138f4fa06",
+      "name": "رتّب الرسالة",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('الإعدادات').first().json.chat_id }}",
+        "text": "={{ $json.note }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "a0803fbb-20b7-45e4-8a04-642082e17196",
+      "name": "أرسل تيليجرام",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "النموذج": {
+      "main": [
+        [
+          {
+            "node": "الإعدادات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "الإعدادات": {
+      "main": [
+        [
+          {
+            "node": "رتّب الرسالة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "رتّب الرسالة": {
+      "main": [
+        [
+          {
+            "node": "أرسل تيليجرام",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Riyadh"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "tatweea-b8d3efdee394"
+  }
+}

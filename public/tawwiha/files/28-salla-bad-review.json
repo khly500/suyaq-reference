@@ -1,0 +1,139 @@
+{
+  "id": "tw336dc7b9397a30",
+  "name": "تنبيه التقييم المنخفض من سلة | تطويع",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## تنبيه التقييم المنخفض\nأي تقييم 3 نجوم أو أقل يوصلك فوراً تعالجه.\n\n**قبل التشغيل**\n1. أنشئ بوت من @BotFather وأضف Credential في عقدة تيليجرام.\n2. ضع `chat_id` في «الإعدادات».\n3. أنشئ Header Auth في عقدة الاستقبال، وفي Webhooks بسلة اختر `review.added` وطريقة الحماية **Token**.\n\n---\nقالب من **تطويع** · tatweea.com © 2026⁣‌​‌‌‌​‌‌​‌‌‌‌​​​‌‌‌‌‌‌​​​‌‌​‌​‌‌⁣\nمجاني للاستخدام الشخصي ولمتجرك مع ذكر المصدر. إعادة نشره أو بيعه تحتاج إذناً.",
+        "width": 620,
+        "height": 380,
+        "color": 5
+      },
+      "id": "35432be5-ee91-424a-8faf-3a6b4e420b2f",
+      "name": "اقرأني",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tatweea-review",
+        "responseMode": "onReceived",
+        "options": {},
+        "authentication": "headerAuth"
+      },
+      "id": "98d10e38-ba38-4729-86d1-16093b6148ce",
+      "name": "من سلة",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "3398ba7a-8554-4db6-8d07-01122dd00b87"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b6447b58-8a10-4815-8f76-9a8f3d6e2337",
+              "name": "chat_id",
+              "value": "ضع-رقم-المحادثة",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "f09dfceb-41b7-4b66-81fe-ccc124bd61ec",
+      "name": "الإعدادات",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rd75d8c3265 = 'tatweea';\nconst esc = (s) => String(s ?? '').slice(0, 300).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst body = $('من سلة').first().json.body ?? {};\nif (body.event !== 'review.added') return [];\nconst o = body.data ?? {};\nconst stars = Number(o.rating);\nif (!stars || stars > 3) return [];\nreturn [{ json: { note: '⚠️ تقييم ' + stars + ' من 5\\nالعميل: ' + esc(o.customer?.name) + '\\nالطلب: ' + esc(o.order?.reference_id) + '\\n' + esc(o.content) } }];"
+      },
+      "id": "b235e618-3d0c-4e30-888b-a2bab093a0a1",
+      "name": "جهّز التنبيه",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('الإعدادات').first().json.chat_id }}",
+        "text": "={{ $json.note }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "5ae25f5a-8a64-4103-8440-81b63df9ac09",
+      "name": "أرسل تيليجرام",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "من سلة": {
+      "main": [
+        [
+          {
+            "node": "الإعدادات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "الإعدادات": {
+      "main": [
+        [
+          {
+            "node": "جهّز التنبيه",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "جهّز التنبيه": {
+      "main": [
+        [
+          {
+            "node": "أرسل تيليجرام",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Riyadh"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "tatweea-336dc7b9397a"
+  }
+}

@@ -1,0 +1,262 @@
+{
+  "id": "tw19d7485cfad0d5",
+  "name": "رد خارج الدوام مع دوام رمضان | تطويع",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## رد خارج الدوام\nيرد فقط إذا وصلت الرسالة خارج دوامك، ويعرف **رمضان** من التقويم الهجري.\nعدّل الساعات في «الإعدادات» (نظام 24 ساعة) وأيام الإجازة `off_days` (الجمعة = Fri).\n\n**قبل التشغيل**\n1. حساب **WhatsApp Business Cloud API** من Meta.\n2. في عقدة «أرسل واتساب» أنشئ Credential من نوع **Header Auth**: الاسم `Authorization` والقيمة `Bearer ثم التوكن`. لا تكتب التوكن داخل القالب.\n3. في عقدة «الإعدادات» ضع معرف رقمك.\nMeta تقبل **رابط Webhook واحداً** لكل تطبيق: فعّل قالب واتساب وارد واحداً فقط على نفس الرقم.\nضع `verify_token` كلمة سرية من عندك، والصق الرابط في إعدادات Meta.\n\n---\nقالب من **تطويع** · tatweea.com © 2026⁣​‌‌​‌​‌​‌​​​‌​‌​‌‌‌​‌​​​‌​​‌‌​​​⁣\nمجاني للاستخدام الشخصي ولمتجرك مع ذكر المصدر. إعادة نشره أو بيعه تحتاج إذناً.",
+        "width": 620,
+        "height": 380,
+        "color": 5
+      },
+      "id": "e457e712-fee2-4e29-8f13-529dce06a19a",
+      "name": "اقرأني",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "tatweea-hours",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "7a80a9a6-ef40-4e7a-8f11-65ff80838c1f",
+      "name": "تحقق Meta",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "eb7f9cd4-2884-45ee-866e-a0611073fa3c"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7774c468-25c2-4a94-8db2-af2d68889d28",
+              "name": "verify_token",
+              "value": "غيّرني-لكلمة-سرية",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "ac41d4ef-7935-49a1-80fe-d9a7795a7eb7",
+      "name": "إعدادات التحقق",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.verify_token'] === $json.verify_token ? $json.query['hub.challenge'] : 'no' }}",
+        "options": {
+          "responseCode": "={{ $json.query['hub.verify_token'] === $json.verify_token ? 200 : 403 }}"
+        }
+      },
+      "id": "66c196fc-bcb8-40f1-8f79-69f2ac40bce1",
+      "name": "رد التحقق",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tatweea-hours",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "a08e8b0c-0f5c-4cb9-8cde-b8c752dba461",
+      "name": "رسالة واردة",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        220
+      ],
+      "webhookId": "721a6e94-0c6f-4f47-8a83-b687868e3564"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "67e59c5c-6830-4a91-8416-cada808c84bb",
+              "name": "api_url",
+              "value": "https://graph.facebook.com/v23.0",
+              "type": "string"
+            },
+            {
+              "id": "6557a82e-4416-4381-88e8-4d80fb4c9ca3",
+              "name": "phone_number_id",
+              "value": "ضع-معرف-رقم-الواتساب",
+              "type": "string"
+            },
+            {
+              "id": "30de03f2-0811-48a8-8a1f-6c12d2888bf7",
+              "name": "verify_token",
+              "value": "غيّرني-لكلمة-سرية",
+              "type": "string"
+            },
+            {
+              "id": "f17a0141-43e9-4556-810b-c6fb3988d5dd",
+              "name": "open",
+              "value": "9",
+              "type": "string"
+            },
+            {
+              "id": "7d45f118-6e72-4141-8afd-730ed7071121",
+              "name": "close",
+              "value": "22",
+              "type": "string"
+            },
+            {
+              "id": "0a202bc4-2ded-47d2-8dc8-21005375bbc9",
+              "name": "ramadan_open",
+              "value": "20",
+              "type": "string"
+            },
+            {
+              "id": "4b6b1652-9809-4686-88b5-3a312215fadc",
+              "name": "ramadan_close",
+              "value": "2",
+              "type": "string"
+            },
+            {
+              "id": "2e658802-0eca-466c-8a70-c6f25d9ff96a",
+              "name": "off_days",
+              "value": "Fri",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "602a4836-3ca5-41be-890e-0ba18f0ddfb1",
+      "name": "الإعدادات",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r9877c80a88 = 'tatweea';\nconst hijri = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\nconst greg = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\nconst esc = (s) => String(s ?? '').slice(0, 300).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst cfg = $('الإعدادات').first().json;\nconst value = $input.first().json.body?.entry?.[0]?.changes?.[0]?.value;\nconst m = value?.messages?.[0];\nif (!m || m.type !== 'text') return [];\nconst raw = String(m.text?.body ?? '').trim();\nconst plain = raw.replace(/[إأآ]/g, 'ا').replace(/ى/g, 'ي').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));\nconst who = value.contacts?.[0]?.profile?.name ?? '';\nconst reply = (body) => ({ messaging_product: 'whatsapp', to: m.from, type: 'text', text: { body } });\nconst now = new Date();\nconst hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Riyadh', hour: '2-digit', hourCycle: 'h23' }).format(now));\nconst day = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Riyadh', weekday: 'short' }).format(now);\nconst month = Number(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { timeZone: 'Asia/Riyadh', month: 'numeric' }).format(now));\nconst ramadan = month === 9;\nconst from = Number(ramadan ? cfg.ramadan_open : cfg.open);\nconst to = Number(ramadan ? cfg.ramadan_close : cfg.close);\nconst within = from < to ? hour >= from && hour < to : hour >= from || hour < to;\nconst off = cfg.off_days.split(',').map((d) => d.trim()).includes(day);\nif (within && !off) return [];\nconst seen = ($getWorkflowStaticData('global').seen ??= {});\nif (seen[m.from] && Date.now() - seen[m.from] < 6 * 36e5) return [];\nseen[m.from] = Date.now();\nreturn [{ json: { message: reply('حياك الله 🌙 وصلتنا رسالتك خارج الدوام. ' + (ramadan ? 'دوامنا في رمضان' : 'دوامنا') + ' من الساعة ' + from + ':00 إلى ' + to + ':00، ونرد عليك أول ما نفتح.') } }];"
+      },
+      "id": "e1fd2026-b46c-4b81-8b19-872694daed21",
+      "name": "افهم الرسالة",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('الإعدادات').first().json.api_url }}/{{ $('الإعدادات').first().json.phone_number_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.message) }}",
+        "options": {}
+      },
+      "id": "5228c26d-d77d-40ea-88f0-25aaf6c678c2",
+      "name": "رد واتساب",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        180
+      ]
+    }
+  ],
+  "connections": {
+    "تحقق Meta": {
+      "main": [
+        [
+          {
+            "node": "إعدادات التحقق",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "إعدادات التحقق": {
+      "main": [
+        [
+          {
+            "node": "رد التحقق",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "رسالة واردة": {
+      "main": [
+        [
+          {
+            "node": "الإعدادات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "الإعدادات": {
+      "main": [
+        [
+          {
+            "node": "افهم الرسالة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "افهم الرسالة": {
+      "main": [
+        [
+          {
+            "node": "رد واتساب",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Riyadh"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "tatweea-19d7485cfad0"
+  }
+}

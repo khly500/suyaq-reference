@@ -1,0 +1,139 @@
+{
+  "id": "tw11621434c309b3",
+  "name": "تنبيه المخزون القليل من سلة | تطويع",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## تنبيه المخزون القليل\nيوصلك تنبيه لما يقل مخزون منتج.\n\n**قبل التشغيل**\n1. أنشئ بوت من @BotFather وأضف Credential في عقدة تيليجرام.\n2. ضع `chat_id` في «الإعدادات».\n3. أنشئ Header Auth في عقدة الاستقبال، وفي Webhooks بسلة اختر `product.quantity.low` وطريقة الحماية **Token**.\n\n---\nقالب من **تطويع** · tatweea.com © 2026⁣‌​​​‌‌‌​​‌​‌​‌​‌​​‌​​‌‌‌‌‌​‌‌​​​⁣\nمجاني للاستخدام الشخصي ولمتجرك مع ذكر المصدر. إعادة نشره أو بيعه تحتاج إذناً.",
+        "width": 620,
+        "height": 380,
+        "color": 5
+      },
+      "id": "30f6dcc1-4c3d-49ba-86cb-a3bfe540cb7c",
+      "name": "اقرأني",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tatweea-stock",
+        "responseMode": "onReceived",
+        "options": {},
+        "authentication": "headerAuth"
+      },
+      "id": "4ea65dcc-f939-403f-887f-493996badc5e",
+      "name": "من سلة",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "aa7d7d60-c7c7-4aad-88ea-520a1afe4299"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "73b29659-7937-4478-8686-e2fffd430c1e",
+              "name": "chat_id",
+              "value": "ضع-رقم-المحادثة",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "fa548825-6bd9-4aa7-8964-d9cd92c20035",
+      "name": "الإعدادات",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rbc2401540a = 'tatweea';\nconst esc = (s) => String(s ?? '').slice(0, 300).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst body = $('من سلة').first().json.body ?? {};\nif (body.event !== 'product.quantity.low') return [];\nconst o = body.data ?? {};\nreturn [{ json: { note: '📦 المخزون قليل: ' + esc(o.name) + '\\nالباقي: ' + esc(o.quantity) + (o.sku ? '\\nSKU: ' + esc(o.sku) : '') } }];"
+      },
+      "id": "ecd78d0b-fffb-4d53-8bc9-d7c1f443f427",
+      "name": "جهّز التنبيه",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('الإعدادات').first().json.chat_id }}",
+        "text": "={{ $json.note }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "de455e40-51dd-453d-8fe5-af582ffba859",
+      "name": "أرسل تيليجرام",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "من سلة": {
+      "main": [
+        [
+          {
+            "node": "الإعدادات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "الإعدادات": {
+      "main": [
+        [
+          {
+            "node": "جهّز التنبيه",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "جهّز التنبيه": {
+      "main": [
+        [
+          {
+            "node": "أرسل تيليجرام",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Riyadh"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "tatweea-11621434c309"
+  }
+}

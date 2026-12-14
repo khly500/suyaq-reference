@@ -1,0 +1,201 @@
+{
+  "id": "tw852798d74e351f",
+  "name": "تذكير المواعيد بالهجري | تطويع",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## تذكير المواعيد بالهجري والميلادي\nكل يوم الساعة 6 مساءً يرسل تذكيراً لمن موعده بكرة.\n\n**قبل التشغيل**\n1. حساب **WhatsApp Business Cloud API** من Meta.\n2. في عقدة «أرسل واتساب» أنشئ Credential من نوع **Header Auth**: الاسم `Authorization` والقيمة `Bearer ثم التوكن`. لا تكتب التوكن داخل القالب.\n3. في عقدة «الإعدادات» ضع معرف رقمك.\n4. رسالة التذكير تبدأ منك، فواتساب يطلب **قالب رسالة معتمداً** (اسمه `appointment_reminder`) بهذا النص:\n> مرحباً {{1}}، نذكرك بموعدك يوم {{2}} الموافق {{3}} الساعة {{4}}.\n5. بدّل عقدة «المواعيد» بجدولك (Google Sheets مثلاً) بنفس الأعمدة: name, phone, date, time.\n\n---\nقالب من **تطويع** · tatweea.com © 2026⁣​‌‌​​​​‌‌‌​‌​​‌​‌‌​​‌​​​​​​‌‌‌​​⁣\nمجاني للاستخدام الشخصي ولمتجرك مع ذكر المصدر. إعادة نشره أو بيعه تحتاج إذناً.",
+        "width": 620,
+        "height": 380,
+        "color": 5
+      },
+      "id": "209a351c-3b3b-4a13-829f-9a37661e9b14",
+      "name": "اقرأني",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 18
+            }
+          ]
+        }
+      },
+      "id": "a2e74f59-b947-4c66-82a2-e78317e09895",
+      "name": "كل يوم ٦ مساءً",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "64f020dc-7dc7-45a5-8036-35585ca79034",
+      "name": "جرّب الآن",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d851d654-3ed5-4edf-8eaa-ffe141ca0d18",
+              "name": "api_url",
+              "value": "https://graph.facebook.com/v23.0",
+              "type": "string"
+            },
+            {
+              "id": "8acfc8f3-ae91-419b-8ad6-65659d1589ac",
+              "name": "phone_number_id",
+              "value": "ضع-معرف-رقم-الواتساب",
+              "type": "string"
+            },
+            {
+              "id": "b8a3caf6-2129-4850-8c19-16bdd7aa0932",
+              "name": "template_name",
+              "value": "appointment_reminder",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "067deb9f-9a61-4b45-88fb-8a8f38070c79",
+      "name": "الإعدادات",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r471c7e12cc = 'tatweea';\n// مثال: بدّل هذه العقدة بمصدر مواعيدك\nconst tomorrow = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date(Date.now() + 864e5));\nreturn [\n  { json: { name: 'أبو محمد', phone: '0500000001', date: tomorrow, time: '5:00 العصر' } },\n  { json: { name: 'أم سارة', phone: '+966500000002', date: tomorrow, time: '8:30 الليل' } },\n  { json: { name: 'موعد بعيد', phone: '0500000003', date: '2030-01-01', time: '1:00' } },\n];"
+      },
+      "id": "c28f5a5e-ef48-41f8-88fe-99d21365cbfd",
+      "name": "المواعيد",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r471c7e12cc = 'tatweea';\nconst hijri = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\nconst greg = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\n// يحوّل الجوال للصيغة الدولية بدون + (الافتراضي السعودية)\nconst phone = (v, code = '966') => {\n  let d = String(v ?? '').replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 0x660).replace(/\\D/g, '').replace(/^00/, '');\n  if (d.startsWith('0')) d = code + d.slice(1);\n  else if (d.length <= 9) d = code + d;\n  return d.length >= 11 && d.length <= 15 ? d : null;\n};\nconst cfg = $('الإعدادات').first().json;\nconst tomorrow = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date(Date.now() + 864e5));\nreturn $input.all().map((i) => i.json)\n  .filter((a) => a.date === tomorrow && phone(a.phone))\n  .map((a) => {\n    const d = new Date(a.date + 'T12:00:00+03:00');\n    return { json: { message: { messaging_product: 'whatsapp', to: phone(a.phone), type: 'template',\n      template: { name: cfg.template_name, language: { code: 'ar' }, components: [ { type: 'body', parameters: [a.name, greg(d), hijri(d), a.time].map((x) => ({ type: 'text', text: String(x) })) } ] } } } };\n  });"
+      },
+      "id": "88c16ae1-876f-4d02-8aa7-cd2c85ec472f",
+      "name": "جهّز تذكير بكرة",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('الإعدادات').first().json.api_url }}/{{ $('الإعدادات').first().json.phone_number_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.message) }}",
+        "options": {}
+      },
+      "id": "3eeb51fd-0271-4905-8f19-bf89be881415",
+      "name": "أرسل واتساب",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "كل يوم ٦ مساءً": {
+      "main": [
+        [
+          {
+            "node": "الإعدادات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "الإعدادات": {
+      "main": [
+        [
+          {
+            "node": "المواعيد",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "المواعيد": {
+      "main": [
+        [
+          {
+            "node": "جهّز تذكير بكرة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "جهّز تذكير بكرة": {
+      "main": [
+        [
+          {
+            "node": "أرسل واتساب",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "جرّب الآن": {
+      "main": [
+        [
+          {
+            "node": "الإعدادات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Riyadh"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "tatweea-852798d74e35"
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "id": "tw951e78e2f39e01",
+  "name": "تذكير تجديد اشتراك النادي | تطويع",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## تجديد الاشتراك\nللنوادي والمعاهد: يذكّر قبل الانتهاء بـ 7 أيام، وبيوم.\n\n**قبل التشغيل**\n1. حساب **WhatsApp Business Cloud API** من Meta.\n2. في عقدة «أرسل واتساب» أنشئ Credential من نوع **Header Auth**: الاسم `Authorization` والقيمة `Bearer ثم التوكن`. لا تكتب التوكن داخل القالب.\n3. في عقدة «الإعدادات» ضع معرف رقمك.\n4. قالب رسالة معتمد اسمه `renewal_reminder`:\n> هلا {{1}}، اشتراكك ينتهي يوم {{2}} الموافق {{3}}. جدده ولا تقطع 💪\n5. أرسل فقط لمن وافق على رسائلك.\n\n---\nقالب من **تطويع** · tatweea.com © 2026⁣​​​​​​‌​‌‌‌​‌​‌‌​‌​​​​​‌‌​‌‌‌‌​‌⁣\nمجاني للاستخدام الشخصي ولمتجرك مع ذكر المصدر. إعادة نشره أو بيعه تحتاج إذناً.",
+        "width": 620,
+        "height": 380,
+        "color": 5
+      },
+      "id": "3577d95d-0857-41e9-8c6b-03496c90ea8d",
+      "name": "اقرأني",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 16
+            }
+          ]
+        }
+      },
+      "id": "86400754-8ac8-459c-8122-f0985ea6c0a1",
+      "name": "كل يوم",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "9a6ced36-679c-41e4-8048-400a3d01ecf0",
+      "name": "جرّب الآن",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a16b69fe-b0d6-41dc-8bb0-6e72556d1aac",
+              "name": "api_url",
+              "value": "https://graph.facebook.com/v23.0",
+              "type": "string"
+            },
+            {
+              "id": "741f36a0-25bc-4c62-802b-481e74605b9e",
+              "name": "phone_number_id",
+              "value": "ضع-معرف-رقم-الواتساب",
+              "type": "string"
+            },
+            {
+              "id": "29988497-85d3-487d-8c03-4d740e6c7b02",
+              "name": "template_name",
+              "value": "renewal_reminder",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "b2c3ee64-2f41-4907-8b41-0873de4de5cb",
+      "name": "الإعدادات",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const refd9229d71 = 'tatweea';\n// مثال: بدّلها بجدولك\nconst after = (n) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date(Date.now() + n * 864e5));\nreturn [{ json: { name: 'سلمان', phone: '0500000022', ends: after(7) } }, { json: { name: 'بعيد', phone: '0500000023', ends: after(40) } }];"
+      },
+      "id": "418928a0-c7cb-48eb-840d-cd166dee777f",
+      "name": "القائمة",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const refd9229d71 = 'tatweea';\nconst hijri = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\nconst greg = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\n// يحوّل الجوال للصيغة الدولية بدون + (الافتراضي السعودية)\nconst phone = (v, code = '966') => {\n  let d = String(v ?? '').replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 0x660).replace(/\\D/g, '').replace(/^00/, '');\n  if (d.startsWith('0')) d = code + d.slice(1);\n  else if (d.length <= 9) d = code + d;\n  return d.length >= 11 && d.length <= 15 ? d : null;\n};\nconst ymd = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' });\nconst um = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { timeZone: 'Asia/Riyadh', year: 'numeric', month: 'numeric', day: 'numeric' });\nconst asHijri = (d) => { const p = Object.fromEntries(um.formatToParts(d).map((x) => [x.type, x.value])); return `${parseInt(p.year, 10)}-${p.month.padStart(2, '0')}-${p.day.padStart(2, '0')}`; };\nconst today = new Date(ymd.format(new Date()) + 'T12:00:00+03:00');\nconst plus = (n) => new Date(today.getTime() + n * 864e5);\nconst cfg = $('الإعدادات').first().json;\nconst out = [];\nfor (const { json: r } of $input.all()) {\n  if (![plus(7), plus(1)].some((d) => ymd.format(d) === r.ends)) continue;\n  const d = new Date(r.ends + 'T12:00:00+03:00');\n  const to = phone(r.phone);\n  if (to) out.push({ json: { message: { messaging_product: 'whatsapp', to: to, type: 'template',\n      template: { name: cfg.template_name, language: { code: 'ar' }, components: [ { type: 'body', parameters: [r.name, greg(d), hijri(d)].map((x) => ({ type: 'text', text: String(x) })) } ] } } } });\n}\nreturn out;"
+      },
+      "id": "57d0e18d-a17f-4c51-8a25-4bd8b7a2c4de",
+      "name": "جهّز الرسائل",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('الإعدادات').first().json.api_url }}/{{ $('الإعدادات').first().json.phone_number_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.message) }}",
+        "options": {}
+      },
+      "id": "537b9328-bea0-4e10-8572-72582921641b",
+      "name": "أرسل واتساب",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "كل يوم": {
+      "main": [
+        [
+          {
+            "node": "الإعدادات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "الإعدادات": {
+      "main": [
+        [
+          {
+            "node": "القائمة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "القائمة": {
+      "main": [
+        [
+          {
+            "node": "جهّز الرسائل",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "جهّز الرسائل": {
+      "main": [
+        [
+          {
+            "node": "أرسل واتساب",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "جرّب الآن": {
+      "main": [
+        [
+          {
+            "node": "الإعدادات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Riyadh"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "tatweea-951e78e2f39e"
+  }
+}

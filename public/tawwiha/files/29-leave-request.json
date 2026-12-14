@@ -1,0 +1,166 @@
+{
+  "id": "tw168067e3cdacaf",
+  "name": "طلب إجازة يوصل المدير | تطويع",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## طلب إجازة\nالموظف يعبي النموذج، والمدير يوصله الطلب بالتاريخين وعدد الأيام. أنشئ **Basic Auth** للنموذج.\n\n**قبل التشغيل**\n1. أنشئ بوت من @BotFather وأضف Credential في عقدة تيليجرام.\n2. ضع `chat_id` في «الإعدادات».\n\n---\nقالب من **تطويع** · tatweea.com © 2026⁣‌‌​‌​​‌‌‌‌‌‌‌​‌‌​​‌‌‌​​​​​​​‌‌​‌⁣\nمجاني للاستخدام الشخصي ولمتجرك مع ذكر المصدر. إعادة نشره أو بيعه تحتاج إذناً.",
+        "width": 620,
+        "height": 380,
+        "color": 5
+      },
+      "id": "7e646021-3be6-4487-8b9f-d7cbe96f3a17",
+      "name": "اقرأني",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "طلب إجازة",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "اسم الموظف",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "من",
+              "requiredField": true,
+              "fieldType": "date"
+            },
+            {
+              "fieldLabel": "إلى",
+              "requiredField": true,
+              "fieldType": "date"
+            },
+            {
+              "fieldLabel": "السبب",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "path": "tatweea-leave",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "وصل طلبك للمدير."
+            }
+          }
+        },
+        "authentication": "basicAuth"
+      },
+      "id": "aef0485f-1bcf-4fc0-8aea-defed3acd6f9",
+      "name": "النموذج",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "17b9f89c-ecb4-4802-8e62-d4d40f7a66c6"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cf478189-98e7-4973-85aa-3c208b514e34",
+              "name": "chat_id",
+              "value": "ضع-رقم-المحادثة",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "15f95f18-4c8d-45df-841d-1ab205bc9cb9",
+      "name": "الإعدادات",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r34644ec7b3 = 'tatweea';\nconst hijri = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\nconst greg = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\nconst esc = (s) => String(s ?? '').slice(0, 300).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst f = $('النموذج').first().json;\nconst a = new Date(f['من'] + 'T12:00:00+03:00');\nconst b = new Date(f['إلى'] + 'T12:00:00+03:00');\nconst days = Math.round((b - a) / 864e5) + 1;\nconst range = days > 0 ? days + (days >= 3 && days <= 10 ? ' أيام' : ' يوم') : '⚠️ تاريخ النهاية قبل البداية';\nreturn [{ json: { note: '🗓️ طلب إجازة: ' + esc(f['اسم الموظف']) + '\\nمن ' + greg(a) + ' (' + hijri(a) + ')\\nإلى ' + greg(b) + ' (' + hijri(b) + ')\\nالمدة: ' + range + '\\nالسبب: ' + esc(f['السبب']) } }];"
+      },
+      "id": "0eb098c8-1b9a-46e5-8132-85b1d63692d4",
+      "name": "رتّب الرسالة",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('الإعدادات').first().json.chat_id }}",
+        "text": "={{ $json.note }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "a7b76e98-b718-4eea-8a99-9625da12dab1",
+      "name": "أرسل تيليجرام",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "النموذج": {
+      "main": [
+        [
+          {
+            "node": "الإعدادات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "الإعدادات": {
+      "main": [
+        [
+          {
+            "node": "رتّب الرسالة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "رتّب الرسالة": {
+      "main": [
+        [
+          {
+            "node": "أرسل تيليجرام",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Riyadh"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "tatweea-168067e3cdac"
+  }
+}

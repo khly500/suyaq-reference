@@ -1,0 +1,153 @@
+{
+  "id": "tw209fa09893ace1",
+  "name": "طلب جديد في زد ← واتساب | تطويع",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## طلب جديد في زد ← واتساب\nيوصل العميل رسالة بالعامية.\n\n**قبل التشغيل**\n1. حساب **WhatsApp Business Cloud API** من Meta.\n2. في عقدة «أرسل واتساب» أنشئ Credential من نوع **Header Auth**: الاسم `Authorization` والقيمة `Bearer ثم التوكن`. لا تكتب التوكن داخل القالب.\n3. في عقدة «الإعدادات» ضع معرف رقمك.\n4. أنشئ قالب رسالة معتمداً في واتساب اسمه `order_received` بهذا النص:\n> هلا {{1}} 🌷 وصلنا طلبك رقم {{2}} بمبلغ {{3}}، ونبشرك إذا انشحن.\n5. سجّل Webhook للحدث `order.create` في زد على رابط هذا القالب، وأضف رأس حماية بنفس قيمة Header Auth.\n\n---\nقالب من **تطويع** · tatweea.com © 2026⁣‌‌​​​​​​​​‌​​‌‌​​‌​​​‌​‌​‌​‌​​​​⁣\nمجاني للاستخدام الشخصي ولمتجرك مع ذكر المصدر. إعادة نشره أو بيعه تحتاج إذناً.",
+        "width": 620,
+        "height": 380,
+        "color": 5
+      },
+      "id": "ea7f99f1-a78f-44e0-86f7-a34e0a405e49",
+      "name": "اقرأني",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tatweea-zid",
+        "responseMode": "onReceived",
+        "options": {},
+        "authentication": "headerAuth"
+      },
+      "id": "4d770ec7-7159-49c7-83e4-244e06ebadc3",
+      "name": "طلب جديد",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "cf327abc-809d-4b2b-8cbf-d4069ff5be7b"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cc485747-1b82-4316-8029-f3c5004f23dc",
+              "name": "api_url",
+              "value": "https://graph.facebook.com/v23.0",
+              "type": "string"
+            },
+            {
+              "id": "56025beb-7006-41e2-8224-0b4e89f92bc4",
+              "name": "phone_number_id",
+              "value": "ضع-معرف-رقم-الواتساب",
+              "type": "string"
+            },
+            {
+              "id": "14c572af-83d4-456b-8c18-7fd3ba3c90f5",
+              "name": "template_name",
+              "value": "order_received",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "f352512d-1938-40b0-8c7c-31d2e110ce05",
+      "name": "الإعدادات",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rb1944af505 = 'tatweea';\n// يحوّل الجوال للصيغة الدولية بدون + (الافتراضي السعودية)\nconst phone = (v, code = '966') => {\n  let d = String(v ?? '').replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 0x660).replace(/\\D/g, '').replace(/^00/, '');\n  if (d.startsWith('0')) d = code + d.slice(1);\n  else if (d.length <= 9) d = code + d;\n  return d.length >= 11 && d.length <= 15 ? d : null;\n};\nconst cfg = $('الإعدادات').first().json;\nconst body = $input.first().json.body ?? {};\nconst o = body.id ? body : (body.data ?? {});\nconst name = String(o.customer?.name ?? '').split(' ')[0];\nconst code = '966';\nconst mobile = o.customer?.mobile;\nconst ref_no = o.code ?? o.id;\nconst amount = o.order_total;\nconst currency = o.currency_code;\n\nconst to = phone(mobile, code);\nif (!to || !ref_no) return [];\nconst money = Number(amount).toFixed(2) + ' ' + (currency === 'SAR' ? 'ريال' : currency);\nreturn [{ json: { message: { messaging_product: 'whatsapp', to: to, type: 'template',\n      template: { name: cfg.template_name, language: { code: 'ar' }, components: [ { type: 'body', parameters: [name || 'عميلنا', ref_no, money].map((x) => ({ type: 'text', text: String(x) })) } ] } } } }];"
+      },
+      "id": "e56b908b-515b-4147-8aee-2cf56b0673be",
+      "name": "جهّز الرسالة",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('الإعدادات').first().json.api_url }}/{{ $('الإعدادات').first().json.phone_number_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.message) }}",
+        "options": {}
+      },
+      "id": "70a5d5ba-181b-425c-868a-9a095f96f4c9",
+      "name": "أرسل واتساب",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "طلب جديد": {
+      "main": [
+        [
+          {
+            "node": "الإعدادات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "الإعدادات": {
+      "main": [
+        [
+          {
+            "node": "جهّز الرسالة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "جهّز الرسالة": {
+      "main": [
+        [
+          {
+            "node": "أرسل واتساب",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Riyadh"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "tatweea-209fa09893ac"
+  }
+}

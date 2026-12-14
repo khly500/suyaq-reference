@@ -1,0 +1,158 @@
+{
+  "id": "tw7069f61ab1b6b5",
+  "name": "فاتورة مبسطة بالتفقيط ورمز QR | تطويع",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## فاتورة ضريبية مبسطة: تفقيط + تاريخ هجري + رمز QR\nأرسل طلب POST إلى رابط الـ Webhook بهذا الشكل، ويرجع لك صفحة فاتورة جاهزة للطباعة:\n`{\"number\":\"1001\",\"customer\":\"عميل\",\"items\":[{\"name\":\"قص شعر\",\"qty\":1,\"price\":50}]}`\nالأسعار **شاملة الضريبة**.\n\n**قبل التشغيل:** ضع اسمك ورقمك الضريبي (15 رقماً) في «الإعدادات»، وأنشئ Header Auth للـ Webhook حتى لا يصدر أحد فواتير باسمك.\n\n**تنبيه:** الرمز للمرحلة الأولى (الفاتورة المبسطة) فقط، وليس ربطاً مع منصة فاتورة (المرحلة الثانية). راجع محاسبك.\n\n---\nقالب من **تطويع** · tatweea.com © 2026⁣​​​‌​​‌‌‌​​‌​‌‌‌​​​​​‌​‌‌​​​​‌​‌⁣\nمجاني للاستخدام الشخصي ولمتجرك مع ذكر المصدر. إعادة نشره أو بيعه تحتاج إذناً.",
+        "width": 620,
+        "height": 380,
+        "color": 5
+      },
+      "id": "9353ac8f-6da3-4738-872a-f29c9a83d536",
+      "name": "اقرأني",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tatweea-invoice",
+        "responseMode": "responseNode",
+        "options": {},
+        "authentication": "headerAuth"
+      },
+      "id": "86e91460-c1cd-4143-878e-8692a40df64d",
+      "name": "طلب فاتورة",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "bf3d8bce-0b8f-4565-80be-df2583ba7ddb"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0e0975a1-b833-4a8b-8a35-c2cf1df19e94",
+              "name": "seller_name",
+              "value": "اسم منشأتك",
+              "type": "string"
+            },
+            {
+              "id": "42ac5fae-3e22-4f34-8a7d-ff338fac2b53",
+              "name": "vat_number",
+              "value": "000000000000000",
+              "type": "string"
+            },
+            {
+              "id": "832531a7-f9e4-4e2a-8ba0-08f4221d05ad",
+              "name": "vat_rate",
+              "value": "15",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "3b45c211-d49a-4535-8f5e-06816d3d8031",
+      "name": "الإعدادات",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r4bfc77712c = 'tatweea';\n  var latin = function (s) {\n    return String(s).replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x660); })\n      .replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x6F0); });\n  };\n\n  var ONES_M = ['', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة'];\n  var ONES_F = ['', 'واحدة', 'اثنتان', 'ثلاث', 'أربع', 'خمس', 'ست', 'سبع', 'ثماني', 'تسع', 'عشر'];\n  var TENS = ['', '', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'];\n  var HUNDREDS = ['', 'مئة', 'مئتان', 'ثلاثمئة', 'أربعمئة', 'خمسمئة', 'ستمئة', 'سبعمئة', 'ثمانمئة', 'تسعمئة'];\n  var SCALES = [[1e9, 'مليار', 'ملياران', 'مليارات', 'ملياراً'], [1e6, 'مليون', 'مليونان', 'ملايين', 'مليوناً'], [1e3, 'ألف', 'ألفان', 'آلاف', 'ألفاً']];\n\n  function under1000(n, fem) {\n    var ones = fem ? ONES_F : ONES_M, parts = [];\n    if (n >= 100) { parts.push(HUNDREDS[Math.floor(n / 100)]); n %= 100; }\n    if (n) {\n      if (n <= 10) parts.push(ones[n]);\n      else if (n === 11) parts.push(fem ? 'إحدى عشرة' : 'أحد عشر');\n      else if (n === 12) parts.push(fem ? 'اثنتا عشرة' : 'اثنا عشر');\n      else if (n < 20) parts.push(ones[n - 10] + (fem ? ' عشرة' : ' عشر'));\n      else {\n        var unit = n % 10, ten = TENS[Math.floor(n / 10)];\n        var word = unit === 1 ? (fem ? 'إحدى' : 'واحد') : ones[unit];\n        parts.push(unit ? word + ' و' + ten : ten);\n      }\n    }\n    return parts.join(' و');\n  }\n\n  function numberWords(n) {\n    if (n === 0) return 'صفر';\n    var parts = [];\n    SCALES.forEach(function (s) {\n      var count = Math.floor(n / s[0]);\n      n %= s[0];\n      if (!count) return;\n      if (count === 1) parts.push(s[1]);\n      else if (count === 2) parts.push(s[2]);\n      else {\n        var tail = count % 100;\n        // 101 ألف = «مئة ألف وألف»، و102 = «مئة ألف وألفان»\n        var split = count > 100 && (tail === 1 || tail === 2);\n        var words = numberWords(split ? count - tail : count);\n        // المئتان تفقد النون قبل المعدود: «مئتا ألف»\n        if (words.slice(-5) === 'مئتان') words = words.slice(0, -1);\n        parts.push(words + ' ' + (split ? s[1] + ' و' + (tail === 1 ? s[1] : s[2]) : tail >= 3 && tail <= 10 ? s[3] : tail >= 11 ? s[4] : s[1]));\n      }\n    });\n    if (n) parts.push(under1000(n));\n    return parts.join(' و');\n  }\n\n  function withNoun(n, one, two, few, many, fem) {\n    if (n === 1) return one + ' ' + (fem ? 'واحدة' : 'واحد');\n    if (n === 2) return two;\n    var tail = n % 100, noun = tail >= 3 && tail <= 10 ? few : tail >= 11 ? many : one;\n    var words = n < 1000 ? under1000(n, fem) : numberWords(n);\n    ['مئتان', 'ألفان', 'مليونان', 'ملياران'].forEach(function (d) { if (words.slice(-d.length) === d) words = words.slice(0, -1); });\n    return words + ' ' + noun;\n  }\n\n  // العملات: [المفرد، المثنى، جمع القلة، المنصوب، مؤنث؟] ثم عدد خانات الكسر (معيار ISO 4217)\n  var RIYAL = ['ريال', 'ريالان', 'ريالات', 'ريالاً', false], DIRHAM = ['درهم', 'درهمان', 'دراهم', 'درهماً', false];\n  var DINAR = ['دينار', 'ديناران', 'دنانير', 'ديناراً', false], FILS = ['فلس', 'فلسان', 'فلوس', 'فلساً', false];\n  var CURRENCIES = {\n    SAR: { name: 'ريال سعودي', d: 2, major: RIYAL, minor: ['هللة', 'هللتان', 'هللات', 'هللة', true] },\n    AED: { name: 'درهم إماراتي', d: 2, major: DIRHAM, minor: FILS },\n    KWD: { name: 'دينار كويتي', d: 3, major: DINAR, minor: FILS },\n    BHD: { name: 'دينار بحريني', d: 3, major: DINAR, minor: FILS },\n    OMR: { name: 'ريال عماني', d: 3, major: RIYAL, minor: ['بيسة', 'بيستان', 'بيسات', 'بيسة', true] },\n    QAR: { name: 'ريال قطري', d: 2, major: RIYAL, minor: DIRHAM },\n    JOD: { name: 'دينار أردني', d: 3, major: DINAR, minor: FILS },\n    EGP: { name: 'جنيه مصري', d: 2, major: ['جنيه', 'جنيهان', 'جنيهات', 'جنيهاً', false], minor: ['قرش', 'قرشان', 'قروش', 'قرشاً', false] }\n  };\n\n  // المبلغ بأصغر وحدة (هللة أو فلس). التقريب على النص نفسه تفادياً لأخطاء الكسور العشرية.\n  function toMinor(input, d) {\n    var m = latin(input).replace(/[\\s,٬]/g, '').replace(/٫/g, '.').match(/^(\\d*)(?:\\.(\\d*))?$/);\n    if (!m || (!m[1] && !m[2])) return null;\n    var frac = (m[2] || '') + '0000';\n    return Number(m[1] || 0) * Math.pow(10, d) + Number(frac.slice(0, d)) + (frac.charAt(d) >= '5' ? 1 : 0);\n  }\n\n  // يعيد null إذا لم يكن المدخل مبلغاً، و'range' إذا كان خارج المدى\n  function tafqit(input, code) {\n    var c = CURRENCIES[code || 'SAR'], unit = Math.pow(10, c.d);\n    var total = toMinor(input, c.d);\n    if (total === null) return null;\n    if (total >= 1e12 * unit) return 'range';\n    var major = Math.floor(total / unit), minor = total % unit, parts = [];\n    var say = function (n, f) { return withNoun(n, f[0], f[1], f[2], f[3], f[4]); };\n    if (major || !minor) parts.push(major ? say(major, c.major) : 'صفر ' + c.major[0]);\n    if (minor) parts.push(say(minor, c.minor));\n    return 'فقط ' + parts.join(' و') + ' لا غير';\n  }\n\nconst hijri = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\nconst greg = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\nconst cfg = $('الإعدادات').first().json;\nconst body = $input.first().json.body ?? {};\nconst esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\nconst fail = (m) => [{ json: { status: 400, html: '<meta charset=\"utf-8\"><p dir=\"rtl\">' + m + '</p>' } }];\nif (!/^\\d{15}$/.test(cfg.vat_number)) return fail('الرقم الضريبي في الإعدادات يجب أن يكون 15 رقماً.');\nconst items = Array.isArray(body.items) ? body.items : [];\nif (!items.length || items.some((i) => !(Number(i.qty) > 0) || !(Number(i.price) >= 0))) return fail('أرسل items فيها name و qty و price.');\nconst cents = items.reduce((s, i) => s + Math.round(Number(i.qty) * Number(i.price) * 100), 0);\nconst rate = Number(cfg.vat_rate);\nconst vatCents = Math.round(cents * rate / (100 + rate));\nconst total = (cents / 100).toFixed(2), vat = (vatCents / 100).toFixed(2);\nconst now = new Date();\nconst stamp = now.toISOString().replace(/\\.\\d+Z$/, 'Z');\n// خمسة حقول بصيغة TLV ثم Base64\nconst qr = Buffer.concat([cfg.seller_name, cfg.vat_number, stamp, total, vat].map((v, i) => {\n  const b = Buffer.from(String(v), 'utf8');\n  return Buffer.concat([Buffer.from([i + 1, b.length]), b]);\n})).toString('base64');\nconst words = tafqit(total, 'SAR');\nconst rows = items.map((i) => `<tr><td>${esc(i.name)}</td><td>${Number(i.qty)}</td><td>${Number(i.price).toFixed(2)}</td><td>${(Number(i.qty) * Number(i.price)).toFixed(2)}</td></tr>`).join('');\nconst html = `<!doctype html><html lang=\"ar\" dir=\"rtl\"><meta charset=\"utf-8\"><title>فاتورة ${esc(body.number)}</title>\n<style>body{font:15px system-ui;max-width:640px;margin:24px auto;padding:0 12px}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{border:1px solid #ccc;padding:8px}#qr img{width:180px;height:180px}</style>\n<h2>فاتورة ضريبية مبسطة</h2><p><b>${esc(cfg.seller_name)}</b><br>الرقم الضريبي: ${cfg.vat_number}<br>رقم الفاتورة: ${esc(body.number)}<br>العميل: ${esc(body.customer)}<br>التاريخ: ${greg(now)}<br>الموافق: ${hijri(now)}</p>\n<table><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>المجموع</th></tr>${rows}</table>\n<p>الإجمالي قبل الضريبة: ${((cents - vatCents) / 100).toFixed(2)} ريال<br>ضريبة القيمة المضافة ${rate}%: ${vat} ريال<br><b>الإجمالي: ${total} ريال</b><br>${words}</p>\n<div id=\"qr\"></div>\n<script src=\"https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js\"><\\/script>\n<script>var q=qrcode(0,'M');q.addData('${qr}');q.make();document.getElementById('qr').innerHTML=q.createImgTag(4)<\\/script>`;\nreturn [{ json: { status: 200, html, total, vat, words, qr } }];"
+      },
+      "id": "cc3bd8f9-94ab-428c-8b1b-538928c10ca6",
+      "name": "احسب الفاتورة",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseCode": "={{ $json.status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "content-type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "e39b7637-e074-45f1-81c8-8bebb86971cb",
+      "name": "رجّع الفاتورة",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "طلب فاتورة": {
+      "main": [
+        [
+          {
+            "node": "الإعدادات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "الإعدادات": {
+      "main": [
+        [
+          {
+            "node": "احسب الفاتورة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "احسب الفاتورة": {
+      "main": [
+        [
+          {
+            "node": "رجّع الفاتورة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Riyadh"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "tatweea-7069f61ab1b6"
+  }
+}

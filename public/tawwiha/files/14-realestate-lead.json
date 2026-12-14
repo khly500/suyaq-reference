@@ -1,0 +1,203 @@
+{
+  "id": "tw6e48e4b19329e3",
+  "name": "طلب عميل عقاري يوصلك على تيليجرام | تطويع",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## طلب عميل عقاري\nالعميل يعبي النموذج، ويوصلك الطلب على تيليجرام ومعه رابط واتساب ترد عليه بضغطة.\n\n**قبل التشغيل:** Credential للبوت، و`chat_id` في «الإعدادات»، وانشر رابط النموذج.\nالقالب **لا يرسل واتساب تلقائياً** حتى لا يستغل أحد النموذج لإزعاج أرقام الناس.\n\n---\nقالب من **تطويع** · tatweea.com © 2026⁣​​​​‌​​‌‌‌​​​​‌​‌‌​‌​​​​‌‌​‌​‌​​⁣\nمجاني للاستخدام الشخصي ولمتجرك مع ذكر المصدر. إعادة نشره أو بيعه تحتاج إذناً.",
+        "width": 620,
+        "height": 380,
+        "color": 5
+      },
+      "id": "705ca808-b2ed-4834-8421-4151764fb06d",
+      "name": "اقرأني",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "وش تدور؟",
+        "formDescription": "عبّ بياناتك ونتواصل معك. نستخدمها للرد على طلبك فقط.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "الاسم",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "الجوال",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "المطلوب",
+              "requiredField": true,
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "شراء"
+                  },
+                  {
+                    "option": "إيجار"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "نوع العقار",
+              "requiredField": true,
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "شقة"
+                  },
+                  {
+                    "option": "فيلا"
+                  },
+                  {
+                    "option": "أرض"
+                  },
+                  {
+                    "option": "محل"
+                  },
+                  {
+                    "option": "مكتب"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "المدينة والحي",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "الميزانية بالريال",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "path": "tatweea-lead",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "وصلنا طلبك، ونتواصل معك قريباً."
+            }
+          }
+        }
+      },
+      "id": "284f27ed-d1c0-4545-87f1-1d601f07da20",
+      "name": "نموذج الطلب",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "50cf6e37-153f-49e3-8cb1-3bf9194be301"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cef72e82-e482-4830-8eab-4a90e98fa89a",
+              "name": "chat_id",
+              "value": "ضع-رقم-المحادثة",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "c393f276-37f2-4f08-8afa-1a93b7287711",
+      "name": "الإعدادات",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r255026e6ff = 'tatweea';\n// يحوّل الجوال للصيغة الدولية بدون + (الافتراضي السعودية)\nconst phone = (v, code = '966') => {\n  let d = String(v ?? '').replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 0x660).replace(/\\D/g, '').replace(/^00/, '');\n  if (d.startsWith('0')) d = code + d.slice(1);\n  else if (d.length <= 9) d = code + d;\n  return d.length >= 11 && d.length <= 15 ? d : null;\n};\nconst f = $input.first().json;\nconst esc = (s) => String(s ?? '').slice(0, 120).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst to = phone(f['الجوال']);\nconst lines = ['🏠 طلب جديد', 'الاسم: ' + esc(f['الاسم']), 'الجوال: ' + esc(f['الجوال']), 'المطلوب: ' + esc(f['المطلوب']) + ' · ' + esc(f['نوع العقار']), 'الموقع: ' + esc(f['المدينة والحي']), 'الميزانية: ' + esc(f['الميزانية بالريال'])];\nif (to) lines.push('رد عليه: https://wa.me/' + to);\nreturn [{ json: { chat_id: $('الإعدادات').first().json.chat_id, text: lines.join('\\n') } }];"
+      },
+      "id": "4e1620c8-61db-4fe7-8628-baff9a17f0a1",
+      "name": "رتّب الطلب",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "fdc94479-dfe5-4bbb-8bfa-b606b798f437",
+      "name": "أرسل تيليجرام",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "نموذج الطلب": {
+      "main": [
+        [
+          {
+            "node": "الإعدادات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "الإعدادات": {
+      "main": [
+        [
+          {
+            "node": "رتّب الطلب",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "رتّب الطلب": {
+      "main": [
+        [
+          {
+            "node": "أرسل تيليجرام",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Riyadh"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "tatweea-6e48e4b19329"
+  }
+}

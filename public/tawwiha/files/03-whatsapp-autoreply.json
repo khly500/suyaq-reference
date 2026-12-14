@@ -1,0 +1,226 @@
+{
+  "id": "twd2902f86003c6b",
+  "name": "رد تلقائي بالعامية على واتساب | تطويع",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## رد تلقائي بالعامية على واتساب المتجر\nيرد على: الدوام، الموقع، الأسعار، التوصيل، الاسترجاع. وغيرها يقول للعميل إن موظفاً سيرد.\n\n**قبل التشغيل**\n1. حساب **WhatsApp Business Cloud API** من Meta.\n2. في عقدة «أرسل واتساب» أنشئ Credential من نوع **Header Auth**: الاسم `Authorization` والقيمة `Bearer ثم التوكن`. لا تكتب التوكن داخل القالب.\n3. في عقدة «الإعدادات» ضع معرف رقمك.\n4. في Meta ضع رابط الـ Webhook (Production) ونفس `verify_token` الموجود في «الإعدادات»، واشترك في `messages`.\n5. عدّل الأسئلة والأجوبة في عقدة «اختر الرد».\nالرابط يبقى سرياً بينك وبين Meta.\n\n---\nقالب من **تطويع** · tatweea.com © 2026⁣​‌‌‌‌‌‌‌‌​​​‌‌‌‌‌‌​‌‌‌​​​‌​​​‌‌‌⁣\nمجاني للاستخدام الشخصي ولمتجرك مع ذكر المصدر. إعادة نشره أو بيعه تحتاج إذناً.",
+        "width": 620,
+        "height": 380,
+        "color": 5
+      },
+      "id": "d825cbfb-5881-44f7-8e78-c06d823c1446",
+      "name": "اقرأني",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "tatweea-wa",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "801e97da-5af1-421f-8963-6fb3fa2abdff",
+      "name": "تحقق Meta",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -20
+      ],
+      "webhookId": "e61bf8c8-4e68-417b-8a9f-8dfd17283308"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fd7783bd-8b06-4c7c-82fb-5b64eaf213ab",
+              "name": "verify_token",
+              "value": "غيّرني-لكلمة-سرية",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "6a4e2d87-5bc7-4f96-8723-c21788ca3134",
+      "name": "إعدادات التحقق",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.verify_token'] === $json.verify_token ? $json.query['hub.challenge'] : 'no' }}",
+        "options": {
+          "responseCode": "={{ $json.query['hub.verify_token'] === $json.verify_token ? 200 : 403 }}"
+        }
+      },
+      "id": "ece13e78-1c7a-4289-8e30-12ca337b52ed",
+      "name": "رد التحقق",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tatweea-wa",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "93c73aa9-3cb5-415a-8729-aa33cdca053e",
+      "name": "رسالة واردة",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "webhookId": "4a626ceb-bf4e-4b5d-8385-3c189e029342"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7e7bb76c-fa0a-468f-8926-d03a46f02c10",
+              "name": "api_url",
+              "value": "https://graph.facebook.com/v23.0",
+              "type": "string"
+            },
+            {
+              "id": "eae1c92e-1998-4e4f-884e-ff1384aca87c",
+              "name": "phone_number_id",
+              "value": "ضع-معرف-رقم-الواتساب",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "d39d42f7-db24-41b1-8b6d-ac0191525193",
+      "name": "الإعدادات",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r7d0ef4a1c3 = 'tatweea';\nconst norm = (s) => String(s ?? '').replace(/[\\u064B-\\u0652\\u0640]/g, '').replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase();\nconst FAQ = [\n  [['دوام', 'متي تفتح', 'متي تقفل', 'فاتحين', 'ساعات'], 'حياك الله 👋 دوامنا من السبت إلى الخميس، من 9 الصبح إلى 11 الليل.'],\n  [['موقع', 'وين', 'فين', 'لوكيشن', 'عنوان'], 'هذا موقعنا على الخريطة: (ضع الرابط هنا)'],\n  [['سعر', 'بكم', 'اسعار', 'كم'], 'تلقى الأسعار كلها هنا: (ضع الرابط هنا)'],\n  [['توصيل', 'شحن', 'يوصل', 'متي يوصل'], 'التوصيل داخل المدينة خلال يوم، وباقي المناطق من 2 إلى 5 أيام.'],\n  [['استرجاع', 'ارجع', 'استبدال', 'ابدل'], 'تقدر تسترجع أو تستبدل خلال 7 أيام بشرط يكون المنتج على حاله.'],\n];\nconst value = $input.first().json.body?.entry?.[0]?.changes?.[0]?.value;\nconst m = value?.messages?.[0];\nif (!m || m.type !== 'text') return [];\nconst text = norm(m.text?.body);\nconst words = text.split(/[^\\u0621-\\u064Aa-z0-9]+/).filter(Boolean);\nconst has = (k) => (k.includes(' ') ? text.includes(k) : words.some((w) => w.replace(/^(و|ال|بال|وال)/, '') === k || w === k));\nconst hit = FAQ.find(([keys]) => keys.some((k) => has(norm(k))));\nconst reply = hit ? hit[1] : 'وصلتنا رسالتك 🌷 بيرد عليك أحد الموظفين بأقرب وقت.';\nreturn [{ json: { message: { messaging_product: 'whatsapp', to: m.from, type: 'text', text: { body: reply } } } }];"
+      },
+      "id": "50960e22-5b2c-4a44-8c1a-3ee588a80ac2",
+      "name": "اختر الرد",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('الإعدادات').first().json.api_url }}/{{ $('الإعدادات').first().json.phone_number_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.message) }}",
+        "options": {}
+      },
+      "id": "adb40633-2fcb-4a42-8c6d-ccc1d784a96d",
+      "name": "أرسل واتساب",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "تحقق Meta": {
+      "main": [
+        [
+          {
+            "node": "إعدادات التحقق",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "إعدادات التحقق": {
+      "main": [
+        [
+          {
+            "node": "رد التحقق",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "رسالة واردة": {
+      "main": [
+        [
+          {
+            "node": "الإعدادات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "الإعدادات": {
+      "main": [
+        [
+          {
+            "node": "اختر الرد",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "اختر الرد": {
+      "main": [
+        [
+          {
+            "node": "أرسل واتساب",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Riyadh"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "tatweea-d2902f86003c"
+  }
+}

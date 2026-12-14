@@ -1,0 +1,267 @@
+{
+  "id": "tw31a6c782bf47c9",
+  "name": "طلب مطعم على واتساب يوصل للمطبخ | تطويع",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## طلب مطعم على واتساب\nالعميل يكتب «طلب: ...» فيوصل المطبخ على تيليجرام برقم طلب، ويرجع له تأكيد. غير ذلك يرسل له رابط المنيو.\nلتيليجرام: Credential و`chat_id`. الدفع والتوصيل خارج القالب.\n\n**قبل التشغيل**\n1. حساب **WhatsApp Business Cloud API** من Meta.\n2. في عقدة «أرسل واتساب» أنشئ Credential من نوع **Header Auth**: الاسم `Authorization` والقيمة `Bearer ثم التوكن`. لا تكتب التوكن داخل القالب.\n3. في عقدة «الإعدادات» ضع معرف رقمك.\nMeta تقبل **رابط Webhook واحداً** لكل تطبيق: فعّل قالب واتساب وارد واحداً فقط على نفس الرقم.\nضع `verify_token` كلمة سرية من عندك، والصق الرابط في إعدادات Meta.\n\n---\nقالب من **تطويع** · tatweea.com © 2026⁣‌‌‌‌​​​‌​​​​​‌​‌​​‌‌‌‌​‌‌‌‌‌‌‌​​⁣\nمجاني للاستخدام الشخصي ولمتجرك مع ذكر المصدر. إعادة نشره أو بيعه تحتاج إذناً.",
+        "width": 620,
+        "height": 380,
+        "color": 5
+      },
+      "id": "1794e8eb-d55e-4dae-8406-af87b8b8f018",
+      "name": "اقرأني",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "tatweea-food",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "ac6643ad-2934-4bbf-80b6-675b71ebec8b",
+      "name": "تحقق Meta",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "2e46f6f1-51e4-4f61-8a63-c6bc7ed2f982"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "52f033c0-4267-4147-8ab1-162355772c0a",
+              "name": "verify_token",
+              "value": "غيّرني-لكلمة-سرية",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a6f6aeb2-9e45-42de-8e6a-d9d010c36eeb",
+      "name": "إعدادات التحقق",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.verify_token'] === $json.verify_token ? $json.query['hub.challenge'] : 'no' }}",
+        "options": {
+          "responseCode": "={{ $json.query['hub.verify_token'] === $json.verify_token ? 200 : 403 }}"
+        }
+      },
+      "id": "f6c2b42f-6fa2-4788-88b8-99cdfa3c46be",
+      "name": "رد التحقق",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tatweea-food",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "b79d3dac-b05d-4bbd-806d-6e3f308f7c32",
+      "name": "رسالة واردة",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        220
+      ],
+      "webhookId": "74ea0440-af44-4f10-81f1-fafbc5ff1904"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bd34a017-c008-4b1b-8944-49b0750aca53",
+              "name": "api_url",
+              "value": "https://graph.facebook.com/v23.0",
+              "type": "string"
+            },
+            {
+              "id": "f921645a-7f90-4845-83cc-e12199b90293",
+              "name": "phone_number_id",
+              "value": "ضع-معرف-رقم-الواتساب",
+              "type": "string"
+            },
+            {
+              "id": "c00aedf7-c548-4c0f-8cf8-c73d23d4977d",
+              "name": "verify_token",
+              "value": "غيّرني-لكلمة-سرية",
+              "type": "string"
+            },
+            {
+              "id": "605a6a04-5f1c-4927-8f1f-7b02defa7299",
+              "name": "chat_id",
+              "value": "ضع-رقم-المحادثة",
+              "type": "string"
+            },
+            {
+              "id": "14cd3a35-8ab4-4496-8cf7-bb135fd8b39a",
+              "name": "menu_link",
+              "value": "ضع-رابط-المنيو",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "b86a3c42-e969-4547-859d-8f16b06044e7",
+      "name": "الإعدادات",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rf878de6031 = 'tatweea';\nconst hijri = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\nconst greg = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\nconst esc = (s) => String(s ?? '').slice(0, 300).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst cfg = $('الإعدادات').first().json;\nconst value = $input.first().json.body?.entry?.[0]?.changes?.[0]?.value;\nconst m = value?.messages?.[0];\nif (!m || m.type !== 'text') return [];\nconst raw = String(m.text?.body ?? '').trim();\nconst plain = raw.replace(/[إأآ]/g, 'ا').replace(/ى/g, 'ي').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));\nconst who = value.contacts?.[0]?.profile?.name ?? '';\nconst reply = (body) => ({ messaging_product: 'whatsapp', to: m.from, type: 'text', text: { body } });\nconst match = raw.match(/^طلب\\s*[:：\\-]?\\s*([\\s\\S]+)$/);\nif (!match) return [{ json: { message: reply('حياك الله 👋 المنيو: ' + cfg.menu_link + '\\nللطلب اكتب: طلب: ثم طلبك والحي'), note: '💬 رسالة من ' + esc(who) + ': ' + esc(raw) + '\\nhttps://wa.me/' + m.from } }];\nconst st = $getWorkflowStaticData('global');\nst.n = (st.n || 0) + 1;\nreturn [{ json: { message: reply('وصلنا طلبك رقم ' + st.n + ' 🌷 بنأكد لك الوقت والمبلغ.'), note: '🍽️ طلب رقم ' + st.n + '\\nمن: ' + esc(who) + ' https://wa.me/' + m.from + '\\n' + esc(match[1]) } }];"
+      },
+      "id": "b13b019b-35bc-46a6-8e17-342e0e74cda0",
+      "name": "افهم الرسالة",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('الإعدادات').first().json.api_url }}/{{ $('الإعدادات').first().json.phone_number_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.message) }}",
+        "options": {}
+      },
+      "id": "3cdd47dc-c52d-4139-830b-4bd80b6ca469",
+      "name": "رد واتساب",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('الإعدادات').first().json.chat_id }}",
+        "text": "={{ $json.note }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "c2595cb7-ff30-47e4-8e24-66a80fff6a10",
+      "name": "أبلغ تيليجرام",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        680,
+        340
+      ]
+    }
+  ],
+  "connections": {
+    "تحقق Meta": {
+      "main": [
+        [
+          {
+            "node": "إعدادات التحقق",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "إعدادات التحقق": {
+      "main": [
+        [
+          {
+            "node": "رد التحقق",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "رسالة واردة": {
+      "main": [
+        [
+          {
+            "node": "الإعدادات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "الإعدادات": {
+      "main": [
+        [
+          {
+            "node": "افهم الرسالة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "افهم الرسالة": {
+      "main": [
+        [
+          {
+            "node": "رد واتساب",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "أبلغ تيليجرام",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Riyadh"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "tatweea-31a6c782bf47"
+  }
+}

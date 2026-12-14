@@ -1,0 +1,174 @@
+{
+  "id": "twfaf6809ea55b6f",
+  "name": "حجز موعد بنموذج وتأكيد بالهجري | تطويع",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## نموذج حجز موعد مع تأكيد بالهجري\nموظفك يعبي النموذج، ويوصل العميل تأكيد على واتساب.\n\n**قبل التشغيل**\n1. حساب **WhatsApp Business Cloud API** من Meta.\n2. في عقدة «أرسل واتساب» أنشئ Credential من نوع **Header Auth**: الاسم `Authorization` والقيمة `Bearer ثم التوكن`. لا تكتب التوكن داخل القالب.\n3. في عقدة «الإعدادات» ضع معرف رقمك.\n4. قالب رسالة معتمد اسمه `booking_confirm`:\n> تم حجز موعدك يا {{1}} يوم {{2}} الموافق {{3}} الساعة {{4}}.\n5. أنشئ **Basic Auth** للنموذج. لا تتركه مفتوحاً: أي أحد يقدر يرسل رسائل من رقمك.\n\n---\nقالب من **تطويع** · tatweea.com © 2026⁣​‌​​​​‌​​​‌‌‌‌​‌‌‌‌​‌‌​‌‌‌​​‌‌​​⁣\nمجاني للاستخدام الشخصي ولمتجرك مع ذكر المصدر. إعادة نشره أو بيعه تحتاج إذناً.",
+        "width": 620,
+        "height": 380,
+        "color": 5
+      },
+      "id": "a86ac709-70d7-47e5-82d0-ceb12b9c36f1",
+      "name": "اقرأني",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "حجز موعد",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "الاسم",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "الجوال",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "التاريخ",
+              "fieldType": "date",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "الوقت",
+              "requiredField": true
+            }
+          ]
+        },
+        "authentication": "basicAuth",
+        "options": {
+          "path": "tatweea-booking"
+        }
+      },
+      "id": "427e4632-be1b-4880-8207-d7d46427be4e",
+      "name": "نموذج الحجز",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "17d90d63-26cc-4b8b-8e48-ddcd4d6de6fc"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "35670fa3-c7be-448d-8106-79f1fdd923ee",
+              "name": "api_url",
+              "value": "https://graph.facebook.com/v23.0",
+              "type": "string"
+            },
+            {
+              "id": "4c68d24e-f6c0-4220-8510-7e183ee3f6e8",
+              "name": "phone_number_id",
+              "value": "ضع-معرف-رقم-الواتساب",
+              "type": "string"
+            },
+            {
+              "id": "286dbcae-4372-4056-8042-b064e80e2410",
+              "name": "template_name",
+              "value": "booking_confirm",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "2a50e072-29a1-4a8c-890b-31b930d4a102",
+      "name": "الإعدادات",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r3f152857cb = 'tatweea';\nconst hijri = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\nconst greg = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\n// يحوّل الجوال للصيغة الدولية بدون + (الافتراضي السعودية)\nconst phone = (v, code = '966') => {\n  let d = String(v ?? '').replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 0x660).replace(/\\D/g, '').replace(/^00/, '');\n  if (d.startsWith('0')) d = code + d.slice(1);\n  else if (d.length <= 9) d = code + d;\n  return d.length >= 11 && d.length <= 15 ? d : null;\n};\nconst cfg = $('الإعدادات').first().json;\nconst f = $input.first().json;\nconst d = new Date(f['التاريخ'] + 'T12:00:00+03:00');\nconst to = phone(f['الجوال']);\nif (!to || Number.isNaN(d.getTime())) return [];\nreturn [{ json: { message: { messaging_product: 'whatsapp', to: to, type: 'template',\n      template: { name: cfg.template_name, language: { code: 'ar' }, components: [ { type: 'body', parameters: [f['الاسم'], greg(d), hijri(d), f['الوقت']].map((x) => ({ type: 'text', text: String(x) })) } ] } } } }];"
+      },
+      "id": "6f112530-c967-4ba9-88a2-82626c9075a9",
+      "name": "جهّز التأكيد",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('الإعدادات').first().json.api_url }}/{{ $('الإعدادات').first().json.phone_number_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.message) }}",
+        "options": {}
+      },
+      "id": "900577d7-016e-4f50-8733-c48b6ffa56de",
+      "name": "أرسل واتساب",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "نموذج الحجز": {
+      "main": [
+        [
+          {
+            "node": "الإعدادات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "الإعدادات": {
+      "main": [
+        [
+          {
+            "node": "جهّز التأكيد",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "جهّز التأكيد": {
+      "main": [
+        [
+          {
+            "node": "أرسل واتساب",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Riyadh"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "tatweea-faf6809ea55b"
+  }
+}

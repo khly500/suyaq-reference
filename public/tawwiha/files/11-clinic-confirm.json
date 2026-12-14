@@ -1,0 +1,423 @@
+{
+  "id": "tw3b73f506a509f8",
+  "name": "تأكيد موعد العيادة والرد عليه | تطويع",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## تأكيد موعد العيادة والرد عليه\nقبل الموعد بيوم يرسل للمريض، ورده «نعم» أو «ألغي» يوصلك على تيليجرام ويرد عليه.\n\n**قبل التشغيل**\n1. حساب **WhatsApp Business Cloud API** من Meta.\n2. في عقدة «أرسل واتساب» أنشئ Credential من نوع **Header Auth**: الاسم `Authorization` والقيمة `Bearer ثم التوكن`. لا تكتب التوكن داخل القالب.\n3. في عقدة «الإعدادات» ضع معرف رقمك.\n4. قالب رسالة معتمد اسمه `clinic_confirm`:\n> مرحباً {{1}}، موعدك يوم {{2}} الموافق {{3}} الساعة {{4}}. للتأكيد رد: نعم، وللإلغاء رد: ألغي.\n5. Meta تقبل **رابط Webhook واحداً** لكل تطبيق، وضع فيه رابط هذا القالب و`verify_token`.\n6. لتيليجرام: Credential للبوت، و`chat_id` في «الإعدادات».\n\n**خصوصية المريض:** لا تضف للرسالة أي شيء عن المرض أو العلاج أو التخصص.\n\n---\nقالب من **تطويع** · tatweea.com © 2026⁣​​​​​​‌‌‌​‌‌‌​​‌‌​‌​​​‌‌​​‌‌‌​‌​⁣\nمجاني للاستخدام الشخصي ولمتجرك مع ذكر المصدر. إعادة نشره أو بيعه تحتاج إذناً.",
+        "width": 620,
+        "height": 380,
+        "color": 5
+      },
+      "id": "c08b02d8-670e-4374-89f1-89fd60caff72",
+      "name": "اقرأني",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 18
+            }
+          ]
+        }
+      },
+      "id": "c38d1679-379c-4568-8a9a-9da48045b52f",
+      "name": "كل يوم",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "36edcb08-6362-4ff8-8ecb-0637fe49601d",
+      "name": "جرّب الآن",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1550979f-c212-4168-88f6-e9d497b284b1",
+              "name": "api_url",
+              "value": "https://graph.facebook.com/v23.0",
+              "type": "string"
+            },
+            {
+              "id": "48f641a9-1c22-4655-8b8d-54059e805b39",
+              "name": "phone_number_id",
+              "value": "ضع-معرف-رقم-الواتساب",
+              "type": "string"
+            },
+            {
+              "id": "24d99f31-c0cc-4c45-8cc0-e5cb4e99de26",
+              "name": "template_name",
+              "value": "clinic_confirm",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "4896e055-9f80-49ff-8304-86776066287d",
+      "name": "الإعدادات",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r29d0cdc05c = 'tatweea';\n// مثال: بدّلها بجدول مواعيدك\nconst after = (n) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date(Date.now() + n * 864e5));\nreturn [{ json: { name: 'أبو خالد', phone: '0500000011', date: after(1), time: '10:00 الصبح' } }, { json: { name: 'بعيد', phone: '0500000012', date: '2030-01-01', time: '1' } }];"
+      },
+      "id": "751a20c7-475c-4e9a-842b-cbc235d3622c",
+      "name": "المواعيد",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r29d0cdc05c = 'tatweea';\nconst hijri = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\nconst greg = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\n// يحوّل الجوال للصيغة الدولية بدون + (الافتراضي السعودية)\nconst phone = (v, code = '966') => {\n  let d = String(v ?? '').replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 0x660).replace(/\\D/g, '').replace(/^00/, '');\n  if (d.startsWith('0')) d = code + d.slice(1);\n  else if (d.length <= 9) d = code + d;\n  return d.length >= 11 && d.length <= 15 ? d : null;\n};\nconst ymd = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' });\nconst um = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { timeZone: 'Asia/Riyadh', year: 'numeric', month: 'numeric', day: 'numeric' });\nconst asHijri = (d) => { const p = Object.fromEntries(um.formatToParts(d).map((x) => [x.type, x.value])); return `${parseInt(p.year, 10)}-${p.month.padStart(2, '0')}-${p.day.padStart(2, '0')}`; };\nconst today = new Date(ymd.format(new Date()) + 'T12:00:00+03:00');\nconst plus = (n) => new Date(today.getTime() + n * 864e5);\nconst cfg = $('الإعدادات').first().json;\nreturn $input.all().map((i) => i.json).filter((a) => a.date === ymd.format(plus(1)) && phone(a.phone))\n  .map((a) => ({ json: { message: { messaging_product: 'whatsapp', to: phone(a.phone), type: 'template',\n      template: { name: cfg.template_name, language: { code: 'ar' }, components: [ { type: 'body', parameters: [a.name, greg(plus(1)), hijri(plus(1)), a.time].map((x) => ({ type: 'text', text: String(x) })) } ] } } } }));"
+      },
+      "id": "e00a31ba-0999-4d9b-8611-7375323c6b51",
+      "name": "رسائل بكرة",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('الإعدادات').first().json.api_url }}/{{ $('الإعدادات').first().json.phone_number_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.message) }}",
+        "options": {}
+      },
+      "id": "6872d02d-489d-4990-82dd-2dbbe12c0b75",
+      "name": "أرسل واتساب",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "tatweea-clinic",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "1c8d20f1-5608-46d3-8236-3bee41566745",
+      "name": "تحقق Meta",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        320
+      ],
+      "webhookId": "6fc11b3d-30ed-4d1c-82bb-44c44dd05275"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f33b08d9-bc68-4198-8e90-2dca1471659e",
+              "name": "verify_token",
+              "value": "غيّرني-لكلمة-سرية",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "8cdd4b22-ab37-4b81-8203-3d1794d17528",
+      "name": "إعدادات التحقق",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.verify_token'] === $json.verify_token ? $json.query['hub.challenge'] : 'no' }}",
+        "options": {
+          "responseCode": "={{ $json.query['hub.verify_token'] === $json.verify_token ? 200 : 403 }}"
+        }
+      },
+      "id": "8fd3be85-60d5-436e-8ad4-210a4d21a942",
+      "name": "رد التحقق",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tatweea-clinic",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "0f7e57cc-ff3d-4398-8f36-73c0c7ee9ef9",
+      "name": "رد المريض",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        520
+      ],
+      "webhookId": "f30829da-22df-49a6-84f3-a36468ef1069"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "61e382ed-444f-481b-851f-2151dfea78e1",
+              "name": "api_url",
+              "value": "https://graph.facebook.com/v23.0",
+              "type": "string"
+            },
+            {
+              "id": "48df1d35-f871-49a6-8c91-fe14aa5e733f",
+              "name": "phone_number_id",
+              "value": "ضع-معرف-رقم-الواتساب",
+              "type": "string"
+            },
+            {
+              "id": "def5607f-7e8c-4599-8929-3db32f6bb88a",
+              "name": "chat_id",
+              "value": "ضع-رقم-المحادثة",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "090f74c5-4b8d-4977-8668-540475918e41",
+      "name": "إعدادات الرد",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r29d0cdc05c = 'tatweea';\nconst value = $input.first().json.body?.entry?.[0]?.changes?.[0]?.value;\nconst m = value?.messages?.[0];\nif (!m || m.type !== 'text') return [];\nconst word = String(m.text?.body ?? '').replace(/[إأآ]/g, 'ا').replace(/ى/g, 'ي').trim().split(/\\s+/)[0];\nconst yes = ['نعم', 'تمام', 'اكد', 'تاكيد', 'ايه', 'ايوه'].includes(word);\nconst no = ['الغي', 'الغاء', 'لا', 'كنسل'].includes(word);\nif (!yes && !no) return [];\nconst who = String(value.contacts?.[0]?.profile?.name ?? '').replace(/[<>&]/g, '');\nreturn [{ json: { from: m.from, note: (yes ? '✅ أكد الموعد: ' : '❌ ألغى الموعد: ') + who + ' ' + m.from,\n  message: { messaging_product: 'whatsapp', to: m.from, type: 'text', text: { body: yes ? 'تم تأكيد موعدك، نشوفك على خير 🌷' : 'تم تسجيل الإلغاء، وبنتواصل معك لموعد ثاني 🌷' } } } }];"
+      },
+      "id": "a8d9786b-894c-4b68-8f34-bd466a5b0adc",
+      "name": "افهم الرد",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('إعدادات الرد').first().json.chat_id }}",
+        "text": "={{ $json.note }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "c9584ff5-4e95-4aa9-8c6c-952affa7ab10",
+      "name": "أبلغ العيادة",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('إعدادات الرد').first().json.api_url }}/{{ $('إعدادات الرد').first().json.phone_number_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.message) }}",
+        "options": {}
+      },
+      "id": "ebdb276d-8ff2-4962-8236-e9d5b811bb14",
+      "name": "رد على المريض",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        440
+      ]
+    }
+  ],
+  "connections": {
+    "كل يوم": {
+      "main": [
+        [
+          {
+            "node": "الإعدادات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "الإعدادات": {
+      "main": [
+        [
+          {
+            "node": "المواعيد",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "المواعيد": {
+      "main": [
+        [
+          {
+            "node": "رسائل بكرة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "رسائل بكرة": {
+      "main": [
+        [
+          {
+            "node": "أرسل واتساب",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "جرّب الآن": {
+      "main": [
+        [
+          {
+            "node": "الإعدادات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "تحقق Meta": {
+      "main": [
+        [
+          {
+            "node": "إعدادات التحقق",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "إعدادات التحقق": {
+      "main": [
+        [
+          {
+            "node": "رد التحقق",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "رد المريض": {
+      "main": [
+        [
+          {
+            "node": "إعدادات الرد",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "إعدادات الرد": {
+      "main": [
+        [
+          {
+            "node": "افهم الرد",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "افهم الرد": {
+      "main": [
+        [
+          {
+            "node": "رد على المريض",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "أبلغ العيادة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Riyadh"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "tatweea-3b73f506a509"
+  }
+}

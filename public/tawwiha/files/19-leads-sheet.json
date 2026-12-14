@@ -1,0 +1,137 @@
+{
+  "id": "twd40307d27a067a",
+  "name": "حفظ العملاء المحتملين في قوقل شيت | تطويع",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## العملاء المحتملين في قوقل شيت\nنموذج «تواصل معنا» يحفظ كل طلب سطراً في ملفك.\n\n**قبل التشغيل:** أنشئ Credential لقوقل شيت، وضع رقم الملف واسم الورقة في عقدة «احفظ في الشيت»، واكتب في أول سطر: `التاريخ، الهجري، الاسم، الجوال، الرسالة`.\nالملف فيه بيانات ناس: لا تشاركه برابط مفتوح.\n\n---\nقالب من **تطويع** · tatweea.com © 2026⁣​‌‌​​‌‌​​​‌‌​​‌​​‌​‌​​‌​‌‌​​​​​​⁣\nمجاني للاستخدام الشخصي ولمتجرك مع ذكر المصدر. إعادة نشره أو بيعه تحتاج إذناً.",
+        "width": 620,
+        "height": 380,
+        "color": 5
+      },
+      "id": "865d1df8-78cb-4bea-8a63-65128dcffd59",
+      "name": "اقرأني",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "تواصل معنا",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "الاسم",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "الجوال",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "الرسالة",
+              "requiredField": true,
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {
+          "path": "tatweea-contact",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "وصلتنا رسالتك، ونتواصل معك قريباً."
+            }
+          }
+        }
+      },
+      "id": "137426a8-5720-4203-80a2-8074d5a462d7",
+      "name": "نموذج تواصل",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "69079305-1210-49f9-8bb2-25721f1e0882"
+    },
+    {
+      "parameters": {
+        "jsCode": "const r9904dad074 = 'tatweea';\nconst hijri = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\nconst greg = (d) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);\nconst f = $input.first().json;\nconst clean = (s) => { const v = String(s ?? '').slice(0, 500); return /^[=+\\-@]/.test(v) ? \"'\" + v : v; };\nconst now = new Date();\nreturn [{ json: { 'التاريخ': greg(now), 'الهجري': hijri(now), 'الاسم': clean(f['الاسم']), 'الجوال': clean(f['الجوال']), 'الرسالة': clean(f['الرسالة']) } }];"
+      },
+      "id": "e121e2f7-8e64-47be-8cb4-d0f0c1e4cbbc",
+      "name": "رتّب السطر",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ضع-رقم-الملف"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "العملاء"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "b1510bfd-2871-4976-86b4-d62061b12e76",
+      "name": "احفظ في الشيت",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        440,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "نموذج تواصل": {
+      "main": [
+        [
+          {
+            "node": "رتّب السطر",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "رتّب السطر": {
+      "main": [
+        [
+          {
+            "node": "احفظ في الشيت",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Riyadh"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "tatweea-d40307d27a06"
+  }
+}
