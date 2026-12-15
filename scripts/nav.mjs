@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 export const GROUPS = [
   { t: 'الأدوات', href: '/tools/', items: [
-    ['الفاتورة الضريبية', '/tools/invoice/'], ['رمز الفاتورة (زاتكا)', '/tools/zatca/'], ['ضريبة القيمة المضافة', '/tools/vat/'],
+    ['المختبر: جرّب كودك', '/lab/'], ['الفاتورة الضريبية', '/tools/invoice/'], ['رمز الفاتورة (زاتكا)', '/tools/zatca/'], ['ضريبة القيمة المضافة', '/tools/vat/'],
     ['التحقق من الآيبان', '/tools/iban/'], ['رقم الجوال', '/tools/saudi-phone/'], ['فحص الهوية والإقامة', '/tools/saudi-id/'],
     ['تنظيف بيانات العملاء', '/tools/clean-data/'], ['أدوات النص العربي', '/tools/arabic-text/'],
     ['أسماء المتاجر', '/tools/store-names/'], ['وصف المنتجات', '/tools/product-description/'], ['ردود التقييمات', '/tools/review-reply/'],
