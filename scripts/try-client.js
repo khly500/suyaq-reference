@@ -64,75 +64,127 @@ function mountByo(out, getText) {
     return c && c.parts ? c.parts.map(function (x) { return x.text || ''; }).join('') : '';
   }
 
-  var box = el('details', { id: 'byo', style: 'margin:14px 0;border:1px solid var(--bd);border-radius:12px;padding:10px 14px' });
-  box.appendChild(el('summary', { style: 'cursor:pointer;font-weight:600' }, 'جرّب بمفتاحك: بدون حد، وقارن بين نموذجين'));
-  box.appendChild(el('p', { class: 'lead', style: 'font-size:13.5px' }, 'مفتاحك يبقى في متصفحك ويُرسل مباشرة للخدمة التي تختارها، ولا يمر على خوادم تطويع. الاستخدام يُحسب على حسابك عندهم.'));
-  var grid = el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px' });
+  if (!document.getElementById('byo-css')) {
+    var st = el('style', { id: 'byo-css' });
+    st.textContent = '.byo{--b-bd:var(--bd,var(--ln,#dcdcdc));--b-p1:var(--p1,var(--s1,#fff));--b-p2:var(--p2,var(--s2,#eee));--b-mut:var(--mut,var(--mu,#666));--b-ac:var(--ac,var(--em,#5b3df5));--b-ink:var(--acink,var(--em-ink,#fff));--b-tx:var(--tx,#111);--b-bg:var(--bg,transparent);margin:18px 0;border:1px solid var(--b-bd);border-radius:16px;background:var(--b-p1);overflow:hidden}'
+      + '.byo>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px 18px;font-weight:700}.byo>summary::-webkit-details-marker{display:none}'
+      + '.byo>summary .tag{font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--b-p2);border:1px solid var(--b-bd);color:var(--b-mut)}'
+      + '.byo>summary::after{content:"▾";margin-inline-start:auto;opacity:.6;transition:transform .2s}.byo[open]>summary::after{transform:rotate(180deg)}'
+      + '.byo-body{padding:2px 18px 18px;border-top:1px solid var(--b-bd)}'
+      + '.byo-note{font-size:13px;color:var(--b-mut);margin:14px 0;line-height:1.8}'
+      + '.byo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}'
+      + '.byo-card{border:1px solid var(--b-bd);border-radius:14px;padding:14px 14px 10px;background:var(--b-bg)}'
+      + '.byo-card h4{margin:0 0 4px;font-size:14px;display:flex;align-items:center;gap:8px}.byo-card h4 i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--b-ac);color:var(--b-ink);font-size:12px}'
+      + '.byo-card h4 small{font-weight:400;color:var(--b-mut);font-size:12px}'
+      + '.byo label.f{display:block;font-size:12.5px;color:var(--b-mut);margin:11px 0 4px}'
+      + '.byo input[type=text],.byo input[type=password],.byo select{width:100%;height:42px;padding:0 12px;border:1px solid var(--b-bd);border-radius:10px;background:var(--b-p1);color:var(--b-tx);font:inherit;font-size:14px}'
+      + '.byo input:focus-visible,.byo select:focus-visible,.byo-run:focus-visible,.byo .mini:focus-visible{outline:2px solid var(--b-ac);outline-offset:1px}'
+      + '.byo .ltr{direction:ltr;text-align:left}.byo .row{display:flex;gap:8px}.byo .row select{flex:1;min-width:0}'
+      + '.byo .mini{height:42px;padding:0 14px;border:1px solid var(--b-bd);border-radius:10px;background:var(--b-p2);color:var(--b-tx);cursor:pointer;font:inherit;font-size:13px;white-space:nowrap}.byo .mini:disabled{opacity:.6}'
+      + '.byo .stt{font-size:12.5px;min-height:1.4em;margin-top:8px;color:var(--b-mut)}.byo .stt.ok{color:var(--b-ac)}.byo .stt.err{color:#d6455d}'
+      + '.byo-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:16px}'
+      + '.byo-bar label{font-size:13px;color:var(--b-mut);display:flex;align-items:center;gap:8px;cursor:pointer}'
+      + '.byo-run{height:44px;padding:0 30px;border:0;border-radius:12px;background:var(--b-ac);color:var(--b-ink);font:inherit;font-weight:700;cursor:pointer}.byo-run:disabled{opacity:.6;cursor:wait}'
+      + '.byo-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px}'
+      + '.byo-out{border:1px solid var(--b-bd);border-radius:14px;overflow:hidden;background:var(--b-bg)}'
+      + '.byo-out .hd{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--b-p2);border-bottom:1px solid var(--b-bd);font-size:13px}'
+      + '.byo-out .hd b{direction:ltr;unicode-bidi:embed;font-weight:600;overflow-wrap:anywhere}.byo-out .meta{color:var(--b-mut);font-size:12px;display:flex;gap:10px;align-items:center;white-space:nowrap}'
+      + '.byo-out .meta button{border:1px solid var(--b-bd);background:var(--b-p1);color:var(--b-tx);border-radius:8px;padding:2px 10px;font:inherit;font-size:12px;cursor:pointer}'
+      + '.byo-out .bd{padding:14px;white-space:pre-wrap;line-height:1.9;font-size:15px;max-height:480px;overflow:auto;overflow-wrap:anywhere}.byo-out .bd.wait{color:var(--b-mut)}';
+    document.head.appendChild(st);
+  }
+  var box = el('details', { id: 'byo', class: 'byo' });
+  var sm = el('summary'); sm.appendChild(document.createTextNode('جرّب بمفتاحك')); sm.appendChild(el('span', { class: 'tag' }, 'بدون حد')); sm.appendChild(el('span', { class: 'tag' }, 'قارن بين نموذجين'));
+  box.appendChild(sm);
+  var body2 = el('div', { class: 'byo-body' });
+  box.appendChild(body2);
+  body2.appendChild(el('p', { class: 'byo-note' }, 'مفتاحك يبقى في متصفحك ويُرسل مباشرة للخدمة التي تختارها، ولا يمر على خوادم تطويع. الاستخدام يُحسب على حسابك عندهم.'));
+  var grid = el('div', { class: 'byo-grid' });
   var slots = {};
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) { saved = {}; }
-  ['A', 'B'].forEach(function (id) {
-    var c = el('div'), sp = el('select', { 'aria-label': 'الخدمة ' + id }), key = el('input', { type: 'password', placeholder: 'المفتاح', autocomplete: 'off', 'aria-label': 'المفتاح ' + id, style: 'width:100%;box-sizing:border-box;direction:ltr' }), md = el('select', { 'aria-label': 'النموذج ' + id }), ld = el('button', { type: 'button', class: 'btn' }, 'حمّل النماذج'), msg = el('div', { style: 'font-size:13px;min-height:1.2em' });
-    var none = el('option', { value: '' }, id === 'A' ? 'اختر الخدمة' : 'بدون (نموذج واحد فقط)');
-    sp.appendChild(none);
+  function field(label, node, forId) { var w = el('div'); var l = el('label', { class: 'f' }, label); if (forId) l.setAttribute('for', forId); w.appendChild(l); w.appendChild(node); return w; }
+  ['A', 'B'].forEach(function (id, idx) {
+    var c = el('div', { class: 'byo-card' });
+    var h = el('h4'); h.appendChild(el('i', {}, String(idx + 1))); h.appendChild(document.createTextNode(idx ? 'النموذج الثاني' : 'النموذج الأول')); if (idx) h.appendChild(el('small', {}, '(اختياري للمقارنة)'));
+    c.appendChild(h);
+    var sp = el('select', { id: 'byo-sp' + id }), key = el('input', { type: 'password', id: 'byo-k' + id, class: 'ltr', placeholder: 'ألصق مفتاح API هنا', autocomplete: 'off', spellcheck: 'false' }), md = el('select', { id: 'byo-m' + id }), ld = el('button', { type: 'button', class: 'mini' }, 'حمّل القائمة'), msg = el('div', { class: 'stt', 'aria-live': 'polite' });
+    sp.appendChild(el('option', { value: '' }, idx ? 'بدون (نموذج واحد فقط)' : 'اختر الخدمة'));
     for (var k in P) sp.appendChild(el('option', { value: k }, P[k]));
-    md.appendChild(el('option', { value: '' }, 'حمّل النماذج أول'));
-    var mx = el('input', { type: 'text', placeholder: 'أو اكتب اسم نموذج آخر', autocomplete: 'off', 'aria-label': 'نموذج آخر ' + id, style: 'width:100%;box-sizing:border-box;direction:ltr' });
+    md.appendChild(el('option', { value: '' }, 'حمّل القائمة أول'));
+    var mx = el('input', { type: 'text', id: 'byo-x' + id, class: 'ltr', placeholder: 'مثال: اسم النموذج', autocomplete: 'off', spellcheck: 'false' });
     var s = saved[id] || {};
     if (s.p) sp.value = s.p;
     if (s.k) key.value = s.k;
     if (s.m) mx.value = s.m;
     ld.addEventListener('click', async function () {
-      if (!sp.value || !key.value.trim()) { msg.textContent = 'اختر الخدمة وأدخل المفتاح.'; return; }
-      msg.textContent = 'جاري التحميل…'; ld.disabled = true;
+      if (!sp.value || !key.value.trim()) { msg.className = 'stt err'; msg.textContent = 'اختر الخدمة وأدخل المفتاح أول.'; return; }
+      msg.className = 'stt'; msg.textContent = 'جاري التحميل…'; ld.disabled = true;
       try {
         var ids = await listModels(sp.value, key.value.trim());
         md.textContent = '';
         ids.forEach(function (m) { md.appendChild(el('option', { value: m }, m)); });
         if (s.m && ids.indexOf(s.m) >= 0) md.value = s.m;
-        msg.textContent = ids.length ? 'تم: ' + ids.length + ' نموذج.' : 'ما لقيت نماذج.';
-      } catch (e) { msg.textContent = e.message || 'تعذّر الاتصال.'; }
+        msg.className = 'stt ok'; msg.textContent = ids.length ? 'تم تحميل ' + ids.length + ' نموذج.' : 'ما لقيت نماذج.';
+      } catch (e) { msg.className = 'stt err'; msg.textContent = e.message || 'تعذّر الاتصال.'; }
       ld.disabled = false;
     });
-    [sp, key, md, mx, ld, msg].forEach(function (x) { c.appendChild(x); c.appendChild(el('div', { style: 'height:6px' })); });
+    c.appendChild(field('الخدمة', sp, 'byo-sp' + id));
+    c.appendChild(field('مفتاح API', key, 'byo-k' + id));
+    var row = el('div', { class: 'row' }); row.appendChild(md); row.appendChild(ld);
+    c.appendChild(field('النموذج', row, 'byo-m' + id));
+    c.appendChild(field('أو اكتب اسم نموذج آخر', mx, 'byo-x' + id));
+    c.appendChild(msg);
     grid.appendChild(c);
     slots[id] = { sp: sp, key: key, md: md, mx: mx };
   });
-  box.appendChild(grid);
+  body2.appendChild(grid);
+  var bar = el('div', { class: 'byo-bar' });
   var rem = el('input', { type: 'checkbox', id: 'byo-rem' });
-  var remL = el('label', { for: 'byo-rem', style: 'display:block;margin:8px 0;font-size:13.5px' }, ' تذكّر المفتاح في هذا المتصفح فقط');
-  remL.insertBefore(rem, remL.firstChild);
+  var remL = el('label', { for: 'byo-rem' }); remL.appendChild(rem); remL.appendChild(document.createTextNode('تذكّر المفتاح في هذا المتصفح فقط'));
   rem.checked = !!(saved.A && saved.A.k);
-  box.appendChild(remL);
-  var run = el('button', { type: 'button', class: 'btn pri' }, 'شغّل');
-  box.appendChild(run);
-  var res = el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px', 'aria-live': 'polite' });
-  box.appendChild(res);
+  var run = el('button', { type: 'button', class: 'byo-run' }, 'شغّل');
+  bar.appendChild(remL); bar.appendChild(run);
+  body2.appendChild(bar);
+  var res = el('div', { class: 'byo-res', 'aria-live': 'polite' });
+  body2.appendChild(res);
   out.parentNode.insertBefore(box, out.nextSibling);
+  function note(t) { res.textContent = ''; res.appendChild(el('p', { class: 'byo-note', style: 'grid-column:1/-1;margin:0' }, t)); }
 
   run.addEventListener('click', async function () {
     var text = getText().trim();
-    if (/\{\{[^}]+\}\}/.test(text)) { res.textContent = 'املأ المتغيرات في الأعلى أول.'; return; }
+    if (/\{\{[^}]+\}\}/.test(text)) { note('املأ المتغيرات في الأعلى أول.'); return; }
     var jobs = [];
     ['A', 'B'].forEach(function (id) {
       var s = slots[id];
       var mn = s.mx.value.trim() || s.md.value;
       if (s.sp.value && s.key.value.trim() && mn) jobs.push({ id: id, p: s.sp.value, k: s.key.value.trim(), m: mn });
     });
-    if (!jobs.length) { res.textContent = 'اختر خدمة وأدخل المفتاح، ثم اختر نموذجاً من القائمة أو اكتب اسمه.'; return; }
+    if (!jobs.length) { note('اختر خدمة وأدخل المفتاح، ثم اختر نموذجاً من القائمة أو اكتب اسمه.'); return; }
     var data = {};
     ['A', 'B'].forEach(function (id) { var s = slots[id]; data[id] = { p: s.sp.value, k: rem.checked ? s.key.value.trim() : '', m: s.mx.value.trim() || s.md.value }; });
     try { if (rem.checked) localStorage.setItem(STORE, JSON.stringify(data)); else localStorage.removeItem(STORE); } catch (e) {}
     res.textContent = '';
-    run.disabled = true;
+    run.disabled = true; run.textContent = 'جاري التشغيل…';
     await Promise.all(jobs.map(async function (j) {
-      var card = el('div', { style: 'border:1px solid var(--bd);border-radius:10px;padding:10px' });
-      card.appendChild(el('div', { style: 'font-weight:600;margin-bottom:6px;direction:ltr;text-align:left' }, P[j.p] + ' · ' + j.m));
-      var t = el('pre', { class: 'ar', style: 'white-space:pre-wrap;margin:0' }, 'جاري التجربة…');
-      card.appendChild(t); res.appendChild(card);
-      try { t.textContent = (await ask(j.p, j.k, j.m, text)) || '(رد فاضي)'; } catch (e) { t.textContent = e.message || 'تعذّر الاتصال.'; }
+      var card = el('div', { class: 'byo-out' });
+      var hd = el('div', { class: 'hd' });
+      hd.appendChild(el('b', {}, P[j.p].replace(/ \(.*\)$/, '') + ' · ' + j.m));
+      var meta = el('span', { class: 'meta' });
+      hd.appendChild(meta);
+      var t = el('div', { class: 'bd wait' }, 'جاري التجربة…');
+      card.appendChild(hd); card.appendChild(t); res.appendChild(card);
+      var t0 = Date.now();
+      try {
+        var txt = (await ask(j.p, j.k, j.m, text)) || '(رد فاضي)';
+        t.className = 'bd'; t.textContent = txt;
+        meta.appendChild(el('span', {}, ((Date.now() - t0) / 1000).toFixed(1) + ' ث'));
+        var cb = el('button', { type: 'button' }, 'نسخ');
+        cb.addEventListener('click', function () { try { navigator.clipboard.writeText(txt).then(function () { cb.textContent = 'تم النسخ'; setTimeout(function () { cb.textContent = 'نسخ'; }, 1500); }); } catch (e) {} });
+        meta.appendChild(cb);
+      } catch (e) { t.className = 'bd'; t.textContent = e.message || 'تعذّر الاتصال.'; }
     }));
-    run.disabled = false;
+    run.disabled = false; run.textContent = 'شغّل';
   });
 }
 
