@@ -64,7 +64,7 @@ export const PAGES = [
   {
     slug: 'invoice', kind: 'invoice', name: 'فاتورة ضريبية', title: 'إنشاء فاتورة ضريبية مبسطة مع رمز QR', libs: QRLIB,
     description: 'أنشئ فاتورة ضريبية مبسطة جاهزة للطباعة أو PDF فيها رمز QR للمرحلة الأولى، وضريبة 15% محسوبة.',
-    lead: 'عبّئ بيانات منشأتك والأصناف، واطبع الفاتورة أو احفظها PDF. بياناتك ما تطلع من جهازك.',
+    lead: 'عبّئ بيانات منشأتك والأصناف، واطبع الفاتورة أو احفظها PDF.',
     form: input('seller', 'اسم المنشأة') + money('vatNumber', 'الرقم الضريبي (15 رقماً)') + input('address', 'العنوان (اختياري)') + input('number', 'رقم الفاتورة (اختياري)') + input('time', 'تاريخ ووقت الفاتورة', 'type="datetime-local"') + input('buyer', 'اسم العميل (اختياري)') +
       select('inclusive', 'الأسعار', [['yes', 'شاملة الضريبة'], ['no', 'قبل الضريبة']]) + `<label>الأصناف: الاسم، الكمية، سعر الوحدة</label><div data-items>${item}</div><div class="dy-btns"><button class="btn" type="button" data-add>أضف صنف</button></div>`,
     after: '<div class="dy-paper dy-print" hidden></div><div class="dy-btns"><button class="btn pri" type="button" data-print hidden>طباعة أو حفظ PDF</button></div>',
@@ -110,15 +110,15 @@ export const PAGES = [
   },
   {
     slug: 'password', kind: 'password', name: 'مولّد كلمات المرور', title: 'مولّد كلمات مرور قوية',
-    description: 'ولّد كلمة مرور قوية وعشوائية في متصفحك، بالطول والأنواع التي تختارها. ما تُرسل ولا تُحفظ.',
-    lead: 'تتولد على جهازك، وما تُرسل ولا تُحفظ.',
+    description: 'ولّد كلمة مرور قوية وعشوائية في متصفحك، بالطول والأنواع التي تختارها.',
+    lead: 'اختر الطول والأنواع.',
     form: input('length', 'الطول (8 إلى 64)', 'type="number" min="8" max="64" value="16"') + check('lower', 'حروف صغيرة') + check('upper', 'حروف كبيرة') + check('digits', 'أرقام') + check('symbols', 'رموز') + check('clear', 'بلا حروف متشابهة (O و0 و l و1)', false) + '<div class="dy-btns"><button class="btn pri" type="button" data-make>ولّد غيرها</button></div>',
     how: ['استخدم كلمة مختلفة لكل حساب، واحفظها في مدير كلمات مرور.', 'فعّل التحقق بخطوتين في حساباتك المهمة.'],
   },
   {
     slug: 'excel-dates', kind: 'excel', name: 'تواريخ إكسل', title: 'تحويل التواريخ الهجرية في ملف إكسل إلى ميلادي', date: true,
-    description: 'ارفع ملف Excel وتتحول كل الخلايا المكتوبة بالهجري إلى تاريخ ميلادي، وملفك ما يطلع من جهازك.',
-    lead: 'اختر ملف xlsx، ونحوّل كل خلية مكتوبة بالهجري مثل 1447/01/15 أو 15-01-1447. ملفك ما يطلع من جهازك.',
+    description: 'ارفع ملف Excel وتتحول كل الخلايا المكتوبة بالهجري إلى تاريخ ميلادي.',
+    lead: 'اختر ملف xlsx، ونحوّل كل خلية مكتوبة بالهجري مثل 1447/01/15 أو 15-01-1447.',
     form: input('file', 'ملف Excel (xlsx)', 'type="file" accept=".xlsx"'),
     how: ['الخلية المحوّلة تصير تاريخاً حقيقياً بصيغة 2025-07-10، وباقي الملف كما هو.', 'خلايا المعادلات ما نلمسها.', 'إذا كانت الخلية تاريخاً أصلاً ومعروضة بالهجري، غيّر نوع التقويم من «تنسيق الخلايا» في إكسل.', 'احتفظ بنسختك الأصلية وراجع النتيجة.'],
   },
