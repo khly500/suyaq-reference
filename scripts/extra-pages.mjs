@@ -75,16 +75,16 @@ print(cidar)</code></pre>
   {
     add('/how/', {
       title: `كيف أسوي؟ أدلة عربية لمشروعك على الإنترنت | ${NAME}`,
-      description: 'أدلة عربية خطوة بخطوة: الدفع بمدى، بوت واتساب، المتجر، التطبيق، التكلفة، النشر، الظهور في قوقل، ورمز التحقق.',
+      description: 'أدلة عربية خطوة بخطوة: الدفع بمدى، بوت واتساب، ربط بوت العملاء بمتجرك أو عيادتك، قوالب سلة، المتجر، التطبيق، التكلفة، النشر، الظهور في قوقل، ورمز التحقق.',
       body: `${crumb('كيف أسوي')}<h1>كيف أسوي؟</h1><p class="lead">أدلة عربية من الصفر للنهاية، وفي كل دليل أداة أو كود جاهز.</p><ul class="l">${HOW.map((g) => `<li><a href="/how/${g.slug}/">${g.title}</a><small>${g.description}</small></li>`).join('')}</ul><p class="lead">ما لقيت اللي تبيه؟ <a href="/suggest/">اقترح دليلاً</a>، أو جرّب <a href="/architect/">معمار تطويع</a>.</p>`,
     });
     for (const g of HOW) {
       const path_ = `/how/${g.slug}/`;
-      const body = `${crumb('<a href="/how/">كيف أسوي</a>')}<h1>${g.title}</h1><p class="lead">${g.intro}</p>${g.sections.map(([h, html]) => `<h2>${h}</h2>${html}`).join('')}<p class="lead" style="font-size:13.5px">تحققنا من المصادر يوم <bdi dir="ltr">${HOW_DATE}</bdi>. الأسعار والشروط تتغير، فارجع للمصدر قبل القرار.</p><h2>أدلة أخرى</h2><ul class="l">${HOW.filter((x) => x !== g).map((x) => `<li><a href="/how/${x.slug}/">${x.title}</a></li>`).join('')}</ul>`;
+      const body = `${crumb('<a href="/how/">كيف أسوي</a>')}<h1>${g.title}</h1><p class="lead">${g.intro}</p>${g.sections.map(([h, html]) => `<h2>${h}</h2>${html}`).join('')}<p class="lead" style="font-size:13.5px">تحققنا من المصادر يوم <bdi dir="ltr">${g.checked || HOW_DATE}</bdi>. الأسعار والشروط تتغير، فارجع للمصدر قبل القرار.</p><h2>أدلة أخرى</h2><ul class="l">${HOW.filter((x) => x !== g).map((x) => `<li><a href="/how/${x.slug}/">${x.title}</a></li>`).join('')}</ul>`;
       for (const m of body.matchAll(/href="\/p\/([^/"]+)\/"/g)) if (!has(m[1])) throw new Error('دليل يربط عنصراً غير موجود: ' + m[1]);
       add(path_, {
         title: `${g.title} | ${NAME}`, description: g.description, body,
-        ld: [{ '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.description, inLanguage: 'ar', url: SITE + path_, datePublished: '2026-11-30', dateModified: '2026-11-30', author: { '@type': 'Organization', name: NAME, url: SITE + '/' }, publisher: { '@type': 'Organization', name: NAME, url: SITE + '/' } }],
+        ld: [{ '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.description, inLanguage: 'ar', url: SITE + path_, datePublished: g.iso || '2026-11-30', dateModified: g.iso || '2026-11-30', author: { '@type': 'Organization', name: NAME, url: SITE + '/' }, publisher: { '@type': 'Organization', name: NAME, url: SITE + '/' } }],
       });
     }
   }

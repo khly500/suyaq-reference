@@ -44,6 +44,7 @@ export default function ({ page, write }) {
     <button type="button" id="again" class="quiet">ابدأ من جديد</button>
   </section>
   <p class="ms-fine">تجربة: المحل والأسعار وهمية.</p>
+  <p class="ms-fine">تبي تربط بوت بمتجرك أو عيادتك أو واتساب؟ <a href="/how/connect-bot/">دليل الربط</a>.</p>
 </div>
 <script src="/mosaed/app.js?v=${V}"></script>`;
   write('mosaed/index.html', page({ title: 'تبي بوت لمتجرك أو مطعمك؟ جرّبه بالسعودي | تطويع', description: DESC, path: '/mosaed/', body }));
