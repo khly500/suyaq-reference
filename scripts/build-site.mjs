@@ -299,11 +299,12 @@ const pathUrls = (await import('./paths.mjs')).default({ page, write, NAME });
 const favUrls = (await import('./fav.mjs')).default({ page, write, NAME });
 (await import('./play.mjs')).default({ write });
 const labUrls = (await import('./lab.mjs')).default({ page, write, NAME });
+const libUrls = (await import('./tatlib.mjs')).default({ page, write, NAME });
 const extraUrls = (await import('./extra-pages.mjs')).default({ page, write, esc, NAME, SITE, SUGGEST, DATA, ROOT });
 
 // ---------- ملفات الزواحف ----------
 const tawwihaUrls = (await import('./tawwiha.mjs')).default({ page, write });
-const urls = ['/', '/prompts/', '/codes/', '/api/', '/guide/', '/about/', '/privacy/', '/suggest/', '/updates/', ...lahjaUrls, ...ekhdaUrls, ...mosaedUrls, ...enUrls, ...imtihanUrls, ...lughaUrls, ...dailyUrls, ...mediaUrls, ...hubUrls, ...pathUrls, ...favUrls, ...labUrls, ...tawwihaUrls, ...extraUrls, ...catNames.map((c) => `/c/${slugOf(c)}/`), ...DATA.map((d) => d.url)];
+const urls = ['/', '/prompts/', '/codes/', '/api/', '/guide/', '/about/', '/privacy/', '/suggest/', '/updates/', ...lahjaUrls, ...ekhdaUrls, ...mosaedUrls, ...enUrls, ...imtihanUrls, ...lughaUrls, ...dailyUrls, ...mediaUrls, ...hubUrls, ...pathUrls, ...favUrls, ...labUrls, ...libUrls, ...tawwihaUrls, ...extraUrls, ...catNames.map((c) => `/c/${slugOf(c)}/`), ...DATA.map((d) => d.url)];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE}${u}</loc><lastmod>${NOW}</lastmod><priority>${u === '/' ? '1.0' : u.startsWith('/c/') ? '0.7' : '0.6'}</priority></url>`).join('\n')}\n</urlset>\n`);
 const md = (d) => `# ${d.title}\n\n${d.en ? d.en + '\n\n' : ''}${d.desc}\n\n- النوع: ${d.kind}\n- التصنيف: ${d.cat}\n- الرابط: ${SITE}${d.url}\n\n## ${d.type === 'code' ? 'الكود' : 'البرومبت'}\n\n\`\`\`${d.type === 'code' ? d.lang.toLowerCase() : 'text'}\n${d.body}\n\`\`\`\n${d.note ? '\n**انتبه:** ' + d.note + '\n' : ''}${EXAMPLES[d.id] ? '\n## مثال\n\n' + EXAMPLES[d.id].parts.map(([l, , t]) => '**' + l + '**\n\n\`\`\`\n' + t + '\n\`\`\`').join('\n\n') + '\n' : ''}`;
 for (const d of DATA) write(`p/${d.id}.md`, md(d));
