@@ -9,6 +9,7 @@ import EXAMPLES from './examples.mjs';
 import PITFALLS from './pitfalls.mjs';
 import { assetVersion, stampImports } from './asset-version.mjs';
 import { desktopNav, mobileNav, NAV_CSS } from './nav.mjs';
+import { homePage, libraryPage } from './library.mjs';
 const PITFALL = Object.fromEntries(PITFALLS.flatMap(([key, title, , ids]) => ids.map((id) => [id, [key, title]])));
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -96,6 +97,7 @@ const catNames = Object.keys(byCat);
 
 let app = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/^\uFEFF/, '');
 app = app.replace('__SEARCHV__', assetVersion('search.js'));
+const rawApp = app;
 const homeTitle = `${NAME} | الذكاء الاصطناعي والإنترنت أسهل بالعربي`;
 const nPrompts = DATA.filter((d) => d.type === 'prompt').length;
 const homeDesc = `طوّعها للعربي: أدوات وأكواد وبرومبتات جاهزة تفهم العربي، جرّبها أو انسخها مباشرة.`;
@@ -108,8 +110,12 @@ app = app.replace(/<meta charset="utf-8">\s*<meta name="viewport"[^>]*>\s*<title
 app = app.replace('href="https://github.com/khly500/suyaq-ai"', `href="${REPO}"`);
 app = app.replace('<div class="logo"><div class="mark">ت</div>تطويع</div>', `<div class="logo"><div class="mark" aria-hidden="true">ت</div>${NAME}</div>`);
 const index = `<noscript><main style="padding:24px;max-width:860px;margin:auto;overflow:auto;height:100vh"><h2>${NAME} — ${TAGLINE}</h2><p>${esc(homeDesc)}</p>${catNames.map((c) => `<h3><a href="/c/${slugOf(c)}/">${esc(c)}</a></h3><ul>${byCat[c].map((d) => `<li><a href="${d.url}">${esc(d.title)}</a></li>`).join('')}</ul>`).join('')}</main></noscript>\n<nav aria-label="فهرس المكتبة" hidden>${DATA.map((d) => `<a href="${d.url}">${esc(d.title)}</a>`).join(' ')}</nav>\n`;
-app = app.replace('<script src="data.js"></script>', index + '<script src="/data.js?v=' + DATA.length + '-' + fs.statSync(path.join(ROOT, 'data.js')).size + '"></script>');
-write('index.html', app);
+const dataTag = '<script src="/data.js?v=' + DATA.length + '-' + fs.statSync(path.join(ROOT, 'data.js')).size + '"></script>';
+write('index.html', homePage(app).replace('<script src="data.js"></script>', index));
+for (const L of [
+  { type: 'prompt', p: 'prompts', h1: 'البرومبتات', sub: 'برومبتات عربية مكتوبة من الأساس، بمتغيرات تعبّئها وتنسخ النتيجة جاهزة.', title: `البرومبتات العربية الجاهزة | ${NAME}`, desc: `${nPrompts} برومبتاً عربياً مجرّباً للبرمجة والكتابة وخدمة العملاء واللهجات والبيانات، بمتغيرات تعبّئها وتنسخها.` },
+  { type: 'code', p: 'codes', h1: 'الأكواد', sub: 'أكواد مجرّبة لمشكلات النص العربي والدفع والبيانات، جاهزة للنسخ.', title: `الأكواد العربية الجاهزة | ${NAME}`, desc: `${DATA.length - nPrompts} كوداً مجرّباً لمعالجة النص العربي والدفع والرسائل والبيانات، جاهز للنسخ.` },
+]) write(L.p + '/index.html', libraryPage(rawApp, { type: L.type, h1: L.h1, sub: L.sub, headHtml: head({ title: L.title, description: L.desc, path: '/' + L.p + '/', ld: [] }) }).replace('<script src="data.js"></script>', index + dataTag));
 fs.copyFileSync(path.join(ROOT, 'data.js'), path.join(DIST, 'data.js'));
 
 // ---------- قالب الصفحات الفرعية ----------
@@ -150,7 +156,7 @@ ${RAIN}</style>
 ${body}
 <p class="cp">© 2026 <a href="/about/">تطويع</a>.</p>
 </main>
-<footer aria-label="روابط الموقع"><nav><a href="/ai/">الذكاء الاصطناعي</a><a href="/projects/">مشاريع تطويع</a><a href="/">المكتبة</a><a href="/launch/">عدّة الإطلاق</a><a href="/how/">كيف أسوي</a><a href="/lahja/">لهجتك</a><a href="/architect/">المعمار</a><a href="/tools/">الأدوات</a><a href="/tawwiha/">طوّعها</a><a href="/learn/">تعلّم</a><a href="/pitfalls/">أخطاء شائعة</a><a href="/datasets/">بيانات وتقييم</a><a href="/faq/">الأسئلة</a><a href="/api/">API</a><a href="/mcp/">MCP</a><a href="/business/">للشركات</a><a href="/about/" rel="author">من نحن</a><a href="/privacy/">الخصوصية</a><a href="/models/">النماذج</a><a href="/blog/">مقالات</a><a href="/updates/">الجديد</a><a href="/suggest/">اقترح برومبت</a><a href="/en/" lang="en">English</a></nav></footer>
+<footer aria-label="روابط الموقع"><nav><a href="/ai/">الذكاء الاصطناعي</a><a href="/projects/">مشاريع تطويع</a><a href="/prompts/">البرومبتات</a><a href="/codes/">الأكواد</a><a href="/launch/">عدّة الإطلاق</a><a href="/how/">كيف أسوي</a><a href="/lahja/">لهجتك</a><a href="/architect/">المعمار</a><a href="/tools/">الأدوات</a><a href="/tawwiha/">طوّعها</a><a href="/learn/">تعلّم</a><a href="/pitfalls/">أخطاء شائعة</a><a href="/datasets/">بيانات وتقييم</a><a href="/faq/">الأسئلة</a><a href="/api/">API</a><a href="/mcp/">MCP</a><a href="/business/">للشركات</a><a href="/about/" rel="author">من نحن</a><a href="/privacy/">الخصوصية</a><a href="/models/">النماذج</a><a href="/blog/">مقالات</a><a href="/updates/">الجديد</a><a href="/suggest/">اقترح برومبت</a><a href="/en/" lang="en">English</a></nav></footer>
 <script src="/v.js" defer></script>
 <script src="/ask.js" defer></script>
 </body>
@@ -195,7 +201,7 @@ ${d.en ? `<p class="lead" dir="ltr" style="text-align:right;margin:0 0 8px;font-
 ${LIVE[d.id] ? `<p><a class="btn pri" href="/tools/${LIVE[d.id]}/">جرّبه مباشرة بدون برمجة</a></p>` : ''}
 ${vars.length ? `<h2>املأ المتغيرات</h2><style>.vf{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0 0 18px}.vf label{display:block;font-size:13px;margin-bottom:4px;opacity:.8}.vf textarea{width:100%;box-sizing:border-box;font:inherit;background:transparent;color:inherit;border:1px solid rgba(128,128,128,.4);border-radius:9px;padding:8px 12px}#toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,12px);background:#17171c;border:1px solid #2a2a33;color:#C3B5FF;padding:9px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s}#toast.s{opacity:1;transform:translate(-50%,0)}</style><div class="vf" id="vf">${vars.map((v, i) => `<div><label for="v${i}">${esc(v)}</label>${SUGGESTIONS[v] ? `<input id="v${i}" data-k="${esc(v)}" list="dl${i}" placeholder="اختر أو اكتب…" style="width:100%;font:inherit;background:transparent;color:inherit;border:1px solid rgba(128,128,128,.4);border-radius:9px;padding:8px 12px"><datalist id="dl${i}">${SUGGESTIONS[v].map((o) => `<option value="${esc(o)}">`).join('')}</datalist>` : `<textarea id="v${i}" data-k="${esc(v)}" rows="${/المدخل|النص|الكود/.test(v) ? 4 : 1}" placeholder="…"></textarea>`}</div>`).join('')}</div>` : ''}
 <pre id="body" ${isP ? 'class="ar"' : 'dir="ltr"'}${vars.length ? ` data-src="${esc(d.body)}"` : ''}><code>${isP ? esc(d.body) : isoAr(esc(d.body))}</code></pre><div id="toast" role="status"></div>
-<button class="btn pri" id="cp" type="button">نسخ</button><a class="btn" href="/#${d.id}">جرّبه في المكتبة التفاعلية</a>${isP ? '<a class="btn" id="gpt" href="https://chatgpt.com/" target="_blank" rel="noopener">جرّب في ChatGPT</a><a class="btn" id="cl" href="https://claude.ai/new" target="_blank" rel="noopener">جرّب في Claude</a><a class="btn" id="gm" href="https://gemini.google.com/app" target="_blank" rel="noopener">جرّب في Gemini</a>' : ''}<button class="btn" id="sh" type="button">مشاركة</button>
+<button class="btn pri" id="cp" type="button">نسخ</button><a class="btn" href="${isP ? '/prompts/' : '/codes/'}#${d.id}">جرّبه في المكتبة التفاعلية</a>${isP ? '<a class="btn" id="gpt" href="https://chatgpt.com/" target="_blank" rel="noopener">جرّب في ChatGPT</a><a class="btn" id="cl" href="https://claude.ai/new" target="_blank" rel="noopener">جرّب في Claude</a><a class="btn" id="gm" href="https://gemini.google.com/app" target="_blank" rel="noopener">جرّب في Gemini</a>' : ''}<button class="btn" id="sh" type="button">مشاركة</button>
 ${HELPERS[d.id] ? `<p class="lead">أدوات تفيدك مع هذا ${d.type === 'prompt' ? 'البرومبت' : 'الكود'}: ${HELPERS[d.id].map((t) => `<a href="/tools/${t}/">${TOOLNAMES[t]}</a>`).join(' · ')}</p>` : ''}
 ${d.note ? `<p class="lead"><b>انتبه:</b> ${esc(d.note)}</p>` : ''}
 ${exHtml}
@@ -284,7 +290,7 @@ const extraUrls = (await import('./extra-pages.mjs')).default({ page, write, esc
 
 // ---------- ملفات الزواحف ----------
 const tawwihaUrls = (await import('./tawwiha.mjs')).default({ page, write });
-const urls = ['/', '/api/', '/guide/', '/about/', '/privacy/', '/business/', '/suggest/', '/updates/', ...lahjaUrls, ...ekhdaUrls, ...mosaedUrls, ...enUrls, ...imtihanUrls, ...lughaUrls, ...dailyUrls, ...mediaUrls, ...hubUrls, ...tawwihaUrls, ...extraUrls, ...catNames.map((c) => `/c/${slugOf(c)}/`), ...DATA.map((d) => d.url)];
+const urls = ['/', '/prompts/', '/codes/', '/api/', '/guide/', '/about/', '/privacy/', '/business/', '/suggest/', '/updates/', ...lahjaUrls, ...ekhdaUrls, ...mosaedUrls, ...enUrls, ...imtihanUrls, ...lughaUrls, ...dailyUrls, ...mediaUrls, ...hubUrls, ...tawwihaUrls, ...extraUrls, ...catNames.map((c) => `/c/${slugOf(c)}/`), ...DATA.map((d) => d.url)];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE}${u}</loc><lastmod>${NOW}</lastmod><priority>${u === '/' ? '1.0' : u.startsWith('/c/') ? '0.7' : '0.6'}</priority></url>`).join('\n')}\n</urlset>\n`);
 const md = (d) => `# ${d.title}\n\n${d.en ? d.en + '\n\n' : ''}${d.desc}\n\n- النوع: ${d.kind}\n- التصنيف: ${d.cat}\n- الرابط: ${SITE}${d.url}\n\n## ${d.type === 'code' ? 'الكود' : 'البرومبت'}\n\n\`\`\`${d.type === 'code' ? d.lang.toLowerCase() : 'text'}\n${d.body}\n\`\`\`\n${d.note ? '\n**انتبه:** ' + d.note + '\n' : ''}${EXAMPLES[d.id] ? '\n## مثال\n\n' + EXAMPLES[d.id].parts.map(([l, , t]) => '**' + l + '**\n\n\`\`\`\n' + t + '\n\`\`\`').join('\n\n') + '\n' : ''}`;
 for (const d of DATA) write(`p/${d.id}.md`, md(d));
