@@ -417,6 +417,17 @@
 
   // ———— فتح كود من صفحات الموقع ————
   function wrapCalls(text, l) {
+    if (l === 'python') {
+      // كل استدعاء في سطر مستقل يُعرض ناتجه (مثل المثال المكتوب في الصفحة)، لا آخر واحد فقط
+      var KW = /^(print|def|class|for|while|if|elif|else|with|import|from|return|assert|del|raise|try|except|finally|lambda|await|async|yield|global|nonlocal|pass|break|continue)\b/;
+      var seen = false;
+      var py = text.split('\n').map(function (r) {
+        var m = /^[A-Za-z_][\w.]*\(.*\)\s*$/.exec(r);
+        if (!m || KW.test(r) || (r.match(/\(/g) || []).length !== (r.match(/\)/g) || []).length || /#/.test(r)) return r;
+        seen = true; return '_tw_show(' + r.trim() + ')';
+      });
+      return seen ? 'def _tw_show(v):\n    if v is not None:\n        print(repr(v))\n' + py.join('\n') : text;
+    }
     if (l !== 'javascript') return text;
     var rows = text.split('\n'), stmts = [], buf = '', depth = 0;
     rows.forEach(function (r, i) {
@@ -462,7 +473,9 @@
           code = 'open(' + JSON.stringify(seed[1]) + ', "w", encoding="utf-8").write(' + JSON.stringify(rows + '\n') + ')  # جهّزنا الملف للتجربة\n\n' + code + '\nprint(open("out.csv", encoding="utf-8-sig").read())\n';
         } else if (call) code += '\n' + (fl === 'python' ? '# ' : fl === 'sql' ? '-- ' : '// ') + 'مثال الاستدعاء:\n' + wrapCalls(call[1].replace(/\s+$/, ''), fl) + '\n';
         setLang(fl, true); setCode(code); save();
-        hint(looksNode(code) ? 'هذا الكود مكتوب لسيرفر (Node) وما يشتغل كامل في المختبر، لكن تقدر تجرّب أجزاءً منه وتعدّل عليه.' : 'فتحنا لك الكود: ' + (title || id) + '. عدّل عليه وشغّله.');
+        hint(looksNode(code) ? 'هذا الكود مكتوب لسيرفر (Node) وما يشتغل كامل في المختبر، لكن تقدر تجرّب أجزاءً منه وتعدّل عليه.' : 'فتحنا لك الكود: ' + (title || id) + '. نشغّله لك الحين، وتقدر تعدّل عليه وتشغّله من جديد.');
+        // كود من مكتبة الموقع نفسها (مو رابط مشاركة): نشغّله تلقائياً إلا لو مكتوب لسيرفر
+        if (!looksNode(code)) setTimeout(function () { if (!running) run(); }, 400);
       } else {
         setLang('javascript', true); setCode(code);
         hint('هذا الكود بلغة ' + fl + ' وما يشتغل في المختبر (اللغات المتاحة: بايثون، جافاسكربت، SQL، HTML)، لكن تقدر تنسخه.');

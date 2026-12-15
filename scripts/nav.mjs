@@ -12,8 +12,8 @@ export const GROUPS = [
     ['تنظيف بيانات العملاء', '/tools/clean-data/'], ['أدوات النص العربي', '/tools/arabic-text/'],
     ['أسماء المتاجر', '/tools/store-names/'], ['وصف المنتجات', '/tools/product-description/'], ['ردود التقييمات', '/tools/review-reply/'],
     ['كل الأدوات ←', '/tools/'] ] },
-  { t: 'البرومبتات', href: '/prompts/', plain: true },
-  { t: 'الأكواد', href: '/codes/', plain: true },
+  { t: 'البرومبتات', href: '/prompts/', items: [['تجربة البرومبتات', '/prompts/#review'], ['كل البرومبتات ←', '/prompts/']] },
+  { t: 'الأكواد', href: '/codes/', items: [['تجربة الأكواد', '/lab/'], ['كل الأكواد ←', '/codes/']] },
   { t: 'الذكاء الاصطناعي', href: '/ai/', items: [
     ['المعمار', '/architect/'], ['طوّعها: قوالب n8n', '/tawwiha/'], ['النماذج', '/models/'],
     ['بيانات وتقييم', '/datasets/'], ['حاسبة التوكنز', '/tools/token-calculator/'], ['إخفاء البيانات', '/tools/mask/'],
