@@ -1,12 +1,15 @@
 // فحص أدوات اللغة
 // ​‌​​‌​‌‌​‌‌​‌​​​​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​‌‌​​​‌​‌‌‌‌‌​‌​‌​​‌‌​‌‌​‌​‌‌​‌‌​​​​‌​‌‌​‌​‌‌​‌‌​​​​‌​‌‌​‌​​​​‌‌‌‌‌​​​‌‌‌​‌​​​‌‌​​​​‌​‌‌‌​‌​​​‌‌‌​‌‌‌​‌‌​​‌​‌
 import assert from 'node:assert';
-import { onRequestPost, letters, prompt } from '../functions/api/lugha.js';
+import { onRequestPost, letters, prompt, MODES } from '../functions/api/lugha.js';
 
 assert.equal(letters('الْعِلْمُ نُورٌ.'), letters('العلم نور'));
 assert.notEqual(letters('العلم نور'), letters('العلم'));
 assert.ok(prompt('ammi', 'eg').includes('المصرية'));
 
+assert.equal(MODES.length, 8);
+for (const m of MODES) assert.ok(!prompt(m, 'sa').includes('{d}'), m);
+assert.ok(prompt('review', 'eg').includes('المصرية') && prompt('post', 'fs').includes('الفصحى'));
 const counts = {};
 const DB = { prepare: () => ({ bind: (day, who) => ({ first: async () => ({ n: (counts[who] = (counts[who] || 0) + 1) }) }) }) };
 let reply = 'العِلْمُ';
