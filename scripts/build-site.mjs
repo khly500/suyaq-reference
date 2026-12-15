@@ -75,7 +75,7 @@ const head = ({ title, description, path: p, type = 'website', ld = [] }) => `<m
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="${NAME}" href="/rss.xml">
-<meta property="og:site_name" content="${NAME}">
+<meta property="og:site_name" content="منصة ${NAME}">
 <meta property="og:locale" content="ar_AR">
 <meta property="og:type" content="${type}">
 <meta property="og:title" content="${esc(title)}">
@@ -98,7 +98,7 @@ const catNames = Object.keys(byCat);
 let app = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/^\uFEFF/, '');
 app = app.replace('__SEARCHV__', assetVersion('search.js'));
 const rawApp = app;
-const homeTitle = `${NAME} | الذكاء الاصطناعي والإنترنت أسهل بالعربي`;
+const homeTitle = `منصة ${NAME} | الذكاء الاصطناعي والإنترنت أسهل بالعربي`;
 const nPrompts = DATA.filter((d) => d.type === 'prompt').length;
 const homeDesc = `طوّعها للعربي: أدوات وأكواد وبرومبتات جاهزة تفهم العربي، جرّبها أو انسخها مباشرة.`;
 const homeLd = [
@@ -108,7 +108,7 @@ const homeLd = [
 ];
 app = app.replace(/<meta charset="utf-8">\s*<meta name="viewport"[^>]*>\s*<title>[\s\S]*?<meta name="description"[^>]*>/, head({ title: homeTitle, description: homeDesc, path: '/', ld: homeLd }));
 app = app.replace('href="https://github.com/khly500/suyaq-ai"', `href="${REPO}"`);
-app = app.replace('<div class="logo"><div class="mark">ت</div>تطويع</div>', `<div class="logo"><div class="mark" aria-hidden="true">ت</div>${NAME}</div>`);
+app = app.replace('<div class="logo"><div class="mark">ت</div>تطويع</div>', `<div class="logo"><div class="mark" aria-hidden="true"><img src="/favicon.svg?v=3" alt="" width="26" height="26"></div>منصة ${NAME}</div>`);
 const index = `<noscript><main style="padding:24px;max-width:860px;margin:auto;overflow:auto;height:100vh"><h2>${NAME} — ${TAGLINE}</h2><p>${esc(homeDesc)}</p>${catNames.map((c) => `<h3><a href="/c/${slugOf(c)}/">${esc(c)}</a></h3><ul>${byCat[c].map((d) => `<li><a href="${d.url}">${esc(d.title)}</a></li>`).join('')}</ul>`).join('')}</main></noscript>\n<nav aria-label="فهرس المكتبة" hidden>${DATA.map((d) => `<a href="${d.url}">${esc(d.title)}</a>`).join(' ')}</nav>\n`;
 const dataTag = '<script src="/data.js?v=' + DATA.length + '-' + fs.statSync(path.join(ROOT, 'data.js')).size + '"></script>';
 write('index.html', homePage(app).replace('<script src="data.js"></script>', index));
@@ -125,7 +125,7 @@ const CSS = `:root{--bg:#0F1714;--p1:#151F1B;--p2:#1B2722;--bd:#283731;--tx:#E9E
 *{box-sizing:border-box;margin:0}.skip{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.skip:focus{width:auto;height:auto;clip:auto;top:8px;right:8px;z-index:90;background:var(--ac);color:var(--acink);padding:8px 14px;border-radius:9px;font-weight:600}main:focus{outline:none}body{font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--tx);line-height:1.8;font-size:16px}
 a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}main a:not(.btn),footer a{text-decoration:underline;text-underline-offset:3px}
 header{display:flex;flex-wrap:wrap;row-gap:6px;gap:16px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--bd)}header .logo{font-family:'Reem Kufi','IBM Plex Sans Arabic',sans-serif;font-weight:700;font-size:21px;color:var(--tx);display:flex;gap:10px;align-items:center;text-decoration:none!important}
-.mark{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--ac);color:var(--acink);font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:16px;line-height:1}
+.mark{width:26px;height:26px;border-radius:8px;display:block;overflow:hidden;line-height:0}.mark img{width:100%;height:100%;display:block}
 header .sp{flex:1}header a.gstar{white-space:nowrap;border:1px solid var(--em,var(--ac,#5B3DF5));border-radius:999px;padding:6px 12px;color:var(--tx)}header a.sug{white-space:nowrap;margin-inline-start:14px;font-weight:600;padding:8px 16px;border-radius:999px;background:var(--em,var(--ac,#5B3DF5));color:var(--em-ink,var(--acink,#fff));text-decoration:none;box-shadow:0 0 0 3px rgba(124,77,255,.22)}header a.sug:hover{background:#ffb938;color:#1a1204}@media(max-width:600px){header .logo{order:-3}header .sp{order:-2}header a.sug{order:-1;margin:0}header a.x{display:none}}main{max-width:860px;margin:0 auto;padding:28px 20px 70px}
 .crumb{color:var(--mut);font-size:14px;margin-bottom:10px}h1{font-size:28px;line-height:1.4;margin-bottom:8px}h2{font-size:19px;margin:30px 0 10px}
 .pill{display:inline-block;border:1px solid var(--bd);border-radius:999px;padding:1px 12px;font-size:13px;color:var(--mut);margin-inline-end:6px}
@@ -151,7 +151,7 @@ ${RAIN}</style>
 </head>
 <body>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
-<header><a class="logo" href="/"><span class="mark" aria-hidden="true">ت</span>${NAME}</a><span class="sp"></span><button class="ib theme" id="theme" type="button" aria-label="تبديل الوضع الليلي والنهاري"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><script>document.getElementById('theme').addEventListener('click',function(){var r=document.documentElement,n=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}})</script>${desktopNav('hn', REPO, `<a class="gstar" href="${REPO}" rel="noopener" target="_blank">★ أعطنا نجمة</a><a class="sug" href="/suggest/">+ اقترح برومبت</a>`)}<details class="mm"><summary aria-label="القائمة"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>${mobileNav()}</details></header>
+<header><a class="logo" href="/"><span class="mark" aria-hidden="true"><img src="/favicon.svg?v=3" alt="" width="26" height="26"></span>منصة ${NAME}</a><span class="sp"></span><button class="ib theme" id="theme" type="button" aria-label="تبديل الوضع الليلي والنهاري"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><script>document.getElementById('theme').addEventListener('click',function(){var r=document.documentElement,n=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}})</script>${desktopNav('hn', REPO, `<a class="gstar" href="${REPO}" rel="noopener" target="_blank">★ أعطنا نجمة</a><a class="sug" href="/suggest/">+ اقترح برومبت</a>`)}<details class="mm"><summary aria-label="القائمة"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>${mobileNav()}</details></header>
 <main id="main" tabindex="-1">
 ${body}
 <p class="cp">© 2026 <a href="/about/">تطويع</a>.</p>
