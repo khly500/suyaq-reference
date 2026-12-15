@@ -382,6 +382,7 @@ body .askb{--k4d74cc7068:0;background:var(--em)!important;color:var(--em-ink)!im
 
 <script src="data.js"></script>
 <script src="/stats.js"></script>
+<script src="/try.js"></script>
 <script src="/v.js" defer></script>
 
 <script src="/search.js?v=__SEARCHV__"></script>
@@ -530,6 +531,7 @@ function buildDetail(){
   const crumb=el('div','crumb');const cb=el('button',null,d.cat);cb.type='button';cb.addEventListener('click',()=>{st.type=d.type;st.cat=d.cat;st.q='';$('q').value='';syncSearch();closeDetail();refresh(true)});crumb.append(d.type==='code'?'كود':'برومبت','/',cb);if(d.lang)crumb.append('/',el('bdi',null,d.lang));
   const h=el('h2','dt',d.title),dd=el('p','dd',d.desc);
   const acts=el('div','acts');
+  let tryBtn=null;const tw=el('div','tw');
   const fav=st.fav.includes(d.id);
   const sv=btn(fav?'محفوظ':'حفظ',fav?'on':'','star',()=>{st.fav=st.fav.includes(d.id)?st.fav.filter(x=>x!==d.id):[...st.fav,d.id];store.set('fav',st.fav);const on=st.fav.includes(d.id);sv.classList.toggle('on',on);sv.querySelector('span').textContent=on?'محفوظ':'حفظ';toast(on?'حُفظ في المفضلة':'أُزيل من المفضلة');renderBar();renderList()});
   const sh=btn('مشاركة','','share',()=>{const u=location.origin+'/p/'+d.id+'/';if(navigator.share)navigator.share({title:d.title,url:u}).catch(()=>{});else clip(u).then(()=>toast('نُسخ رابط الصفحة'),()=>toast('تعذّر نسخ الرابط'))});
@@ -540,7 +542,9 @@ function buildDetail(){
     o.append(go('ChatGPT','https://chatgpt.com/?q={q}'),go('Claude','https://claude.ai/new?q={q}'));
     const gm=btn('Gemini','',null,()=>{clip(fill(d,st.vals)).then(()=>toast('نُسخ البرومبت، الصقه في Gemini'),()=>toast('تعذّر النسخ، انسخه يدوياً'));window.open('https://gemini.google.com/app','_blank','noopener')});
     o.append(gm);acts.append(o);
+    tryBtn=btn('جرّب هنا','pri',null,()=>{});acts.append(tryBtn);
   }
+  if(d.type==='code'&&/^(python|javascript|js|sql|html)$/i.test(String(d.lang||''))){const lb=el('a','btn pri','جرّب هنا');lb.href='/lab/?from='+d.id;lb.title='يفتح الكود في المختبر ويشغّله';acts.append(lb)}
   /* المتن */
   const mh=el('div','mh'+(d.vars.length?'':' nov'));
   const matn=el('section','matn');matn.setAttribute('aria-label','النص');
@@ -568,7 +572,8 @@ function buildDetail(){
   /* شريط الجوال */
   const mbar=el('div','mbar');mbar.append(btn('نسخ','pri js-copy','copy',doCopy));
   if(d.type==='prompt'){const a=el('a','btn','افتح في ChatGPT');a.target='_blank';a.rel='noopener';const set=()=>{const t=fill(d,st.vals),q=encodeURIComponent(t);a.href=q.length>6000?'https://chatgpt.com/':'https://chatgpt.com/?q='+q;return q.length>6000?t:null};a.addEventListener('click',()=>{const t=set();if(t)clip(t).then(()=>toast('النص طويل: نسخناه، الصقه في المحادثة'))});set();mbar.append(a)}
-  box.append(back,crumb,h,dd,acts,mh);if(window.SStats)box.append(SStats.box(d.id));box.append(rel,mbar);
+  if(tryBtn&&window.TwTry){const to=el('pre','tryout');to.style.cssText='white-space:pre-wrap;min-height:1.5em;margin:8px 0';to.setAttribute('aria-live','polite');tw.append(to);window.TwTry.mount(tryBtn,to,()=>fill(d,st.vals))}
+  box.append(back,crumb,h,dd,acts,tw,mh);if(window.SStats)box.append(SStats.box(d.id));box.append(rel,mbar);
   paint();
 }
 

@@ -1,12 +1,10 @@
 // ​‌​​‌​‌‌​‌‌​‌​​​​‌‌​​​​‌​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​‌‌​​​‌​‌‌‌‌‌​‌​‌​​‌‌​‌‌​‌​‌‌​‌‌​​​​‌​‌‌​‌​‌‌​‌‌​​​​‌​‌‌​‌​​​​‌‌‌‌‌​​​‌‌‌​‌​​​‌‌​​​​‌​‌‌‌​‌​​​‌‌‌​‌‌‌​‌‌​​‌​‌
 // زر «جرّب هنا» في صفحات البرومبتات: يرسل النص بعد تعبئة المتغيرات، ويعرض الرد نصاً فقط.
-(function () {
-  var btn = document.getElementById('try'), out = document.getElementById('try-out'), body = document.getElementById('body');
-  if (!btn || !out || !body) return;
+function mountTry(btn, out, getText) {
   var busy = false;
   btn.addEventListener('click', async function () {
     if (busy) return;
-    var text = body.innerText.trim();
+    var text = getText().trim();
     if (/\{\{[^}]+\}\}/.test(text)) { out.textContent = 'املأ المتغيرات في الأعلى أول، ثم جرّب.'; return; }
     busy = true; btn.disabled = true; out.textContent = 'جاري التجربة…';
     try {
@@ -19,12 +17,10 @@
     } catch (e) { out.textContent = 'تعذّر الاتصال، حاول بعد قليل.'; }
     busy = false; btn.disabled = false;
   });
-})();
+}
 
 // جرّب بمفتاحك: المفتاح يبقى في المتصفح ويُرسل مباشرة للخدمة، ولا يمر على خوادم تطويع.
-(function () {
-  var out = document.getElementById('try-out'), body = document.getElementById('body');
-  if (!out || !body) return;
+function mountByo(out, getText) {
   var P = { anthropic: 'Claude (Anthropic)', openai: 'OpenAI', gemini: 'Gemini (Google)' };
   var STORE = 'tw_byo';
   function el(tag, attrs, text) { var e = document.createElement(tag); for (var k in (attrs || {})) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; return e; }
@@ -111,7 +107,7 @@
   out.parentNode.insertBefore(box, out.nextSibling);
 
   run.addEventListener('click', async function () {
-    var text = body.innerText.trim();
+    var text = getText().trim();
     if (/\{\{[^}]+\}\}/.test(text)) { res.textContent = 'املأ المتغيرات في الأعلى أول.'; return; }
     var jobs = [];
     ['A', 'B'].forEach(function (id) {
@@ -133,4 +129,10 @@
     }));
     run.disabled = false;
   });
+}
+
+window.TwTry = { mount: function (btn, out, getText) { mountTry(btn, out, getText); mountByo(out, getText); } };
+(function () {
+  var btn = document.getElementById('try'), out = document.getElementById('try-out'), body = document.getElementById('body');
+  if (btn && out && body) window.TwTry.mount(btn, out, function () { return body.innerText; });
 })();
