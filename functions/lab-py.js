@@ -16,19 +16,23 @@ var HELPER = [
   '        v = eval(compile(last, "<exec>", "eval"), g)',
   '        if v is not None: print(repr(v))'
 ].join('\\n');
-var py = null, lines = [];
+var py = null, initP = null, lines = [];
 var post = function (m) { self.postMessage(m); };
 self.onmessage = async function (e) {
   var m = e.data;
   try {
     if (!py) {
-      post({ t: 'status', x: 'load' });
-      importScripts(BASE + 'pyodide.js');
-      py = await loadPyodide({ indexURL: BASE });
-      py.setStdout({ batched: function (s) { post({ t: 'log', l: 'log', x: s }); } });
-      py.setStderr({ batched: function (s) { post({ t: 'log', l: 'err', x: s }); } });
-      py.setStdin({ stdin: function () { return lines.length ? lines.shift() : undefined; } });
-      post({ t: 'ready', x: String(py.runPython("import sys; '.'.join(map(str, sys.version_info[:3]))")) });
+      if (!initP) initP = (async function () {
+        post({ t: 'status', x: 'load' });
+        importScripts(BASE + 'pyodide.js');
+        var p = await loadPyodide({ indexURL: BASE });
+        p.setStdout({ batched: function (s) { post({ t: 'log', l: 'log', x: s }); } });
+        p.setStderr({ batched: function (s) { post({ t: 'log', l: 'err', x: s }); } });
+        p.setStdin({ stdin: function () { return lines.length ? lines.shift() : undefined; } });
+        py = p;
+        post({ t: 'ready', x: String(py.runPython("import sys; '.'.join(map(str, sys.version_info[:3]))")) });
+      })();
+      await initP;
     }
     if (m.t !== 'run') return;
     lines = String(m.stdin || '').split('\\n');

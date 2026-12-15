@@ -31,8 +31,86 @@
   var ta = $('code'), gut = $('gut'), out = $('out'), exp = $('explain'), meta = $('meta'), frame = $('frame');
   var lang = 'python', running = false, stopFn = null, cur = null, pyW = null, sqlW = null, tm = null, t0 = 0;
 
+  // ———— تلوين الكود (محلي بالكامل، بدون مكتبات) ————
+  var hl = $('hl');
+  function SET(s) { var o = Object.create(null); s.split(' ').forEach(function (w) { o[w] = 1; }); return o; }
+  var KW = {
+    python: SET('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case'),
+    javascript: SET('break case catch class const continue debugger default delete do else export extends finally for function if import in instanceof let new return super switch this throw try typeof var void while with yield async await of static get set true false null undefined NaN Infinity'),
+    sql: SET('select from where group by order having limit offset insert into values update set delete create table drop alter add column index view primary key foreign references not null unique default check and or in is like between exists case when then else end as join inner left right outer full cross on union all distinct asc desc with pragma if autoincrement integer text real blob numeric varchar int true false')
+  };
+  var BI = {
+    python: SET('print len range int str float list dict set tuple input open sum min max abs sorted enumerate zip map filter isinstance type bool round any all repr reversed super self cls bytes format id iter next pow divmod hash chr ord'),
+    javascript: SET('console document window Math JSON Object Array String Number Boolean Promise Map Set Date Intl RegExp Error parseInt parseFloat setTimeout setInterval fetch require module exports Symbol BigInt'),
+    sql: SET('')
+  };
+  var R_STR_PY = /(?:[rRbBfFuU]{1,2})?(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*(?:"|(?=\n)|$)|'(?:\\.|[^'\\\n])*(?:'|(?=\n)|$))/y;
+  var R_NUM = /0[xX][\da-fA-F]+|\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?n?|\.\d+/y;
+  var RULES_HL = {
+    python: [['c', /#[^\n]*/y], ['s', R_STR_PY], ['n', R_NUM], ['id', /[A-Za-z_][\w]*/y], ['', /[ \t\r\n]+/y]],
+    javascript: [['c', /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/y], ['s', /"(?:\\.|[^"\\\n])*(?:"|(?=\n)|$)|'(?:\\.|[^'\\\n])*(?:'|(?=\n)|$)|`(?:\\[\s\S]|[^`\\])*(?:`|$)/y], ['n', R_NUM], ['id', /[A-Za-z_$][\w$]*/y], ['', /[ \t\r\n]+/y]],
+    sql: [['c', /--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/y], ['s', /'(?:''|[^'])*(?:'|$)|"[^"\n]*"?/y], ['n', R_NUM], ['id', /[A-Za-z_]\w*/y], ['', /[ \t\r\n]+/y]],
+    css: [['c', /\/\*[\s\S]*?(?:\*\/|$)/y], ['s', /"[^"\n]*"?|'[^'\n]*'?/y], ['k', /@[\w-]+/y], ['n', /#[\da-fA-F]{3,8}\b|\d+(?:\.\d+)?(?:px|em|rem|%|vh|vw|s|ms|deg)?/y], ['a', /[\w-]+(?=\s*:)/y], ['', /[\w-]+/y], ['', /[ \t\r\n]+/y]]
+  };
+  function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function sp(c, t) { return c ? '<span class="t-' + c + '">' + esc(t) + '</span>' : esc(t); }
+  function lex(l, s) {
+    var rules = RULES_HL[l], kw = KW[l] || Object.create(null), bi = BI[l] || Object.create(null), ci = l === 'sql';
+    var out = '', i = 0, n = s.length, def = false;
+    while (i < n) {
+      var hit = null, k, m;
+      for (k = 0; k < rules.length; k++) { var re = rules[k][1]; re.lastIndex = i; m = re.exec(s); if (m && m[0]) { hit = [rules[k][0], m[0]]; break; } }
+      if (!hit) { out += esc(s.charAt(i)); i++; def = false; continue; }
+      var cls = hit[0], t = hit[1];
+      if (cls === 'id') {
+        var key = ci ? t.toLowerCase() : t;
+        if (kw[key]) cls = 'k'; else if (def) cls = 'f'; else if (bi[t]) cls = 'b'; else if (s.charAt(i + t.length) === '(') cls = 'f'; else cls = '';
+        def = (cls === 'k' && (t === 'def' || t === 'class' || t === 'function'));
+      } else if (t.trim()) def = false;
+      out += sp(cls, t); i += t.length;
+    }
+    return out;
+  }
+  function hlHtml(s) {
+    var out = '', i = 0, n = s.length, m;
+    var reTag = /<\/?[A-Za-z][\w:-]*/y, reDoc = /<!doctype[^>]*>?/iy, reAttr = /[^\s=>\/"']+/y, reVal = /"[^"]*"?|'[^']*'?|[^\s>"']+/y;
+    while (i < n) {
+      if (s.substr(i, 4) === '<!--') { var e = s.indexOf('-->', i + 4); e = e < 0 ? n : e + 3; out += sp('c', s.slice(i, e)); i = e; continue; }
+      reDoc.lastIndex = i; if ((m = reDoc.exec(s))) { out += sp('k', m[0]); i += m[0].length; continue; }
+      reTag.lastIndex = i;
+      if ((m = reTag.exec(s))) {
+        var name = m[0].replace(/^<\/?/, '').toLowerCase(), closing = m[0].charAt(1) === '/';
+        out += sp('t', m[0]); i += m[0].length;
+        var selfClose = false;
+        while (i < n && s.charAt(i) !== '>') {
+          var ch = s.charAt(i);
+          if (/\s/.test(ch)) { out += ch; i++; continue; }
+          if (ch === '=') { out += '='; i++; reVal.lastIndex = i; if ((m = reVal.exec(s)) && m[0]) { out += sp('s', m[0]); i += m[0].length; } continue; }
+          if (ch === '/') { out += '/'; selfClose = true; i++; continue; }
+          reAttr.lastIndex = i; if ((m = reAttr.exec(s)) && m[0]) { out += sp('a', m[0]); i += m[0].length; selfClose = false; continue; }
+          out += esc(ch); i++;
+        }
+        if (i < n) { out += sp('t', '>'); i++; }
+        if (!closing && !selfClose && (name === 'script' || name === 'style')) {
+          var endAt = s.toLowerCase().indexOf('</' + name, i); if (endAt < 0) endAt = n;
+          out += lex(name === 'script' ? 'javascript' : 'css', s.slice(i, endAt)); i = endAt;
+        }
+        continue;
+      }
+      var nx = s.indexOf('<', i + 1); if (nx < 0) nx = n;
+      out += esc(s.slice(i, nx)); i = nx;
+    }
+    return out;
+  }
+  function paint() {
+    var v = ta.value;
+    if (v.length > 60000) { hl.textContent = v + '\n'; return; }
+    hl.innerHTML = (lang === 'html' ? hlHtml(v) : lex(lang, v)) + '\n';
+    hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft;
+  }
+
   // ———— المحرر ————
-  function lines() { var n = ta.value.split('\n').length, s = ''; for (var i = 1; i <= n; i++) s += i + '\n'; gut.textContent = s; }
+  function lines() { var n = ta.value.split('\n').length, s = ''; for (var i = 1; i <= n; i++) s += i + '\n'; gut.textContent = s; paint(); }
   function save() { try { localStorage.setItem('tw_lab_' + lang, ta.value); } catch (e) {} }
   function load(l) { var v = null; try { v = localStorage.getItem('tw_lab_' + l); } catch (e) {} return v; }
   function setCode(v) { ta.value = v; lines(); }
@@ -64,7 +142,8 @@
   }
 
   ta.addEventListener('input', function () { lines(); save(); });
-  ta.addEventListener('scroll', function () { gut.scrollTop = ta.scrollTop; });
+  ta.addEventListener('scroll', function () { gut.scrollTop = ta.scrollTop; hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; });
+  ta.addEventListener('focus', warm);
   ta.addEventListener('paste', function () {
     setTimeout(function () {
       var d = detect(ta.value);
@@ -249,7 +328,7 @@
       var m = e.data;
       if (w !== pyW) return;
       if (m.t === 'status') { if (m.x === 'load') meta.textContent = 'جاري تحميل بايثون… أول مرة فقط (حوالي 10 ميجا)، وبعدها يشتغل بسرعة.'; else if (m.x === 'pkgs') meta.textContent = 'يجهّز المكتبات… المكتبات الكبيرة مثل scikit-learn تاخذ وقت أول مرة.'; else if (m.x === 'run') { meta.textContent = 'يشتغل…'; clearTimeout(tm); tm = setTimeout(function () { kill(w, 'توقف التنفيذ: استغرق أكثر من 15 ثانية. غالباً فيه حلقة ما تنتهي. (التشغيل القادم يعيد تجهيز بايثون)'); }, 15000); } }
-      else if (m.t === 'ready') { $('ver').textContent = 'Python ' + m.x; }
+      else if (m.t === 'ready') { $('ver').textContent = 'Python ' + m.x; if (!running) meta.textContent = 'بايثون جاهز.'; }
       else if (m.t === 'log') addLine(m.l, m.x);
       else if (m.t === 'err') { clearTimeout(tm); showErr('python', pyClean(m.x), pyLine(m.x)); finish('انتهى بخطأ'); }
       else if (m.t === 'done') { clearTimeout(tm); finish(); }
@@ -257,6 +336,7 @@
     w.onerror = function () { if (w === pyW) { pyW = null; clearTimeout(tm); addLine('err', 'تعذّر تحميل بايثون. تأكد من اتصالك بالإنترنت وجرّب مرة ثانية.'); finish('توقف'); } };
     return w;
   }
+  function warm() { if (lang === 'python' && !pyW && !running) { pyW = newPy(); pyW.postMessage({ t: 'warm' }); } }
   function runPy(c) {
     if (!pyW) pyW = newPy();
     var pw = pyW; stopFn = function () { clearTimeout(tm); kill(pw, 'أوقفت التشغيل. (التشغيل القادم يعيد تجهيز بايثون)'); };
@@ -311,6 +391,28 @@
   $('ex').addEventListener('change', function () { var i = this.value; if (i === '') return; setCode(EX[lang][+i][1]); save(); this.value = ''; clearOut(); });
   $('clr').addEventListener('click', clearOut);
   $('cp').addEventListener('click', function () { var b = this; (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(function () { b.textContent = 'تم النسخ ✓'; setTimeout(function () { b.textContent = 'نسخ الكود'; }, 1500); }, function () { ta.select(); }); });
+  // رابط مشاركة: الكود يُحفظ داخل الرابط نفسه (بعد #) ولا يُرسل لأي سيرفر.
+  function b64e(s) { var b = new TextEncoder().encode(s), r = ''; for (var i = 0; i < b.length; i++) r += String.fromCharCode(b[i]); return btoa(r).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function b64d(t) { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; var r = atob(t), b = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) b[i] = r.charCodeAt(i); return new TextDecoder().decode(b); }
+  function flash(btn, txt, back) { btn.textContent = txt; setTimeout(function () { btn.textContent = back; }, 1800); }
+  $('sh').addEventListener('click', function () {
+    var b = this, code = ta.value;
+    if (!code.trim()) { hint('اكتب كوداً أولاً ثم أنشئ الرابط.'); return; }
+    var url = location.origin + '/lab/#' + lang.charAt(0) + '=' + b64e(code);
+    if (url.length > 8000) { hint('الكود طويل على رابط واحد. استخدم «تنزيل» وأرسل الملف.'); return; }
+    history.replaceState(null, '', url);
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { flash(b, 'تم نسخ الرابط ✓', 'رابط للمشاركة'); }, function () { hint('انسخ الرابط من شريط العنوان.'); });
+  });
+  $('dl').addEventListener('click', function () {
+    var ext = { python: 'main.py', javascript: 'main.js', sql: 'query.sql', html: 'index.html' }[lang];
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ta.value], { type: 'text/plain;charset=utf-8' })); a.download = ext;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+  var fs = 14; try { fs = +localStorage.getItem('tw_lab_fs') || 14; } catch (e) {}
+  function setFs(v) { fs = Math.max(11, Math.min(22, v)); $('lab').style.setProperty('--fs', fs + 'px'); try { localStorage.setItem('tw_lab_fs', fs); } catch (e) {} }
+  $('fm').addEventListener('click', function () { setFs(fs - 1); });
+  $('fp').addEventListener('click', function () { setFs(fs + 1); });
+  setFs(fs);
   $('rst').addEventListener('click', function () { if (ta.value.trim() && !confirm('تمسح الكود الحالي وترجع للمثال؟')) return; setCode(EX[lang][0][1]); save(); clearOut(); });
 
   // ———— فتح كود من صفحات الموقع ————
@@ -349,11 +451,16 @@
       var m = /^```(\w+)\n([\s\S]*?)\n```[ \t]*$/m.exec(t); if (!m) throw 0;
       var fl = m[1].toLowerCase(); fl = fl === 'js' ? 'javascript' : fl;
       var code = m[2].replace(/\s+$/, '') + '\n';
-      var call = /\*\*الاستدعاء\*\*\s*^```\w*\n([\s\S]*?)\n```[ \t]*$/m.exec(t);
+      var call = /\*\*الاستدعاء[^*\n]*\*\*\s*^```\w*\n([\s\S]*?)\n```[ \t]*$/m.exec(t);
       var title = (/^#\s+(.+)$/m.exec(t) || [])[1];
       if (LANGS[fl]) {
         code = code.replace(/^\s*export\s+default\s+/gm, '').replace(/^export\s+(?=(async|function|const|let|var|class)\b)/gm, '');
-        if (call) code += '\n' + (fl === 'python' ? '# ' : fl === 'sql' ? '-- ' : '// ') + 'مثال الاستدعاء:\n' + wrapCalls(call[1].replace(/\s+$/, ''), fl) + '\n';
+        var seed = /^#\s*محتوى (\S+):\n((?:#.*\n)+?)#\s*بعد التشغيل/m.exec(call ? call[1] + '\n' : '');
+        if (fl === 'python' && seed) {
+          // الكود يقرأ ملفاً: نجهّز الملف من المثال، ونطبع الملف الناتج بعد التشغيل
+          var rows = seed[2].replace(/^# ?/gm, '').replace(/\n+$/, '');
+          code = 'open(' + JSON.stringify(seed[1]) + ', "w", encoding="utf-8").write(' + JSON.stringify(rows + '\n') + ')  # جهّزنا الملف للتجربة\n\n' + code + '\nprint(open("out.csv", encoding="utf-8-sig").read())\n';
+        } else if (call) code += '\n' + (fl === 'python' ? '# ' : fl === 'sql' ? '-- ' : '// ') + 'مثال الاستدعاء:\n' + wrapCalls(call[1].replace(/\s+$/, ''), fl) + '\n';
         setLang(fl, true); setCode(code); save();
         hint(looksNode(code) ? 'هذا الكود مكتوب لسيرفر (Node) وما يشتغل كامل في المختبر، لكن تقدر تجرّب أجزاءً منه وتعدّل عليه.' : 'فتحنا لك الكود: ' + (title || id) + '. عدّل عليه وشغّله.');
       } else {
@@ -369,5 +476,13 @@
   setLang(startLang, true);
   var saved = load(startLang);
   setCode(saved !== null ? saved : EX[startLang][0][1]);
-  if (!fromParam()) { /* آخر ما كتبه الزائر */ }
+  function fromHash() {
+    var m = /^#([pjsh])=([\w-]+)$/.exec(location.hash); if (!m) return false;
+    var l = { p: 'python', j: 'javascript', s: 'sql', h: 'html' }[m[1]], c;
+    try { c = b64d(m[2]); } catch (e) { hint('رابط المشاركة تالف.'); return false; }
+    setLang(l, true); setCode(c);
+    hint('هذا كود وصلك برابط مشاركة. راجعه قبل ما تشغّله، ما نشغّل أي كود تلقائياً.');
+    return true;
+  }
+  if (!fromHash() && !fromParam()) { /* آخر ما كتبه الزائر */ }
 })();

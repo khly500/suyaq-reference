@@ -228,7 +228,7 @@ export default {
       [
         "الاستدعاء",
         "ltr",
-        "# الملف note.txt محفوظ بترميز UTF-8 مع BOM\nread_text(\"note.txt\")"
+        "# نكتب الملف note.txt بترميز UTF-8 مع BOM للتجربة\nopen(\"note.txt\", \"w\", encoding=\"utf-8-sig\").write(\"مرحباً بالعالم\")\nprint(read_text(\"note.txt\"))"
       ],
       [
         "الناتج",
@@ -273,7 +273,7 @@ export default {
       [
         "الاستدعاء",
         "ltr",
-        "write_jsonl([{\"name\": \"سارة\", \"city\": \"الرياض\"}, {\"name\": \"علي\", \"city\": \"جدة\"}], \"out.jsonl\")\n# محتوى الملف:"
+        "write_jsonl([{\"name\": \"سارة\", \"city\": \"الرياض\"}, {\"name\": \"علي\", \"city\": \"جدة\"}], \"out.jsonl\")\n# محتوى الملف:\nprint(open(\"out.jsonl\", encoding=\"utf-8\").read())"
       ],
       [
         "الناتج",
@@ -348,7 +348,7 @@ export default {
       [
         "الاستدعاء",
         "ltr",
-        "# دالة تفشل مرتين ثم تنجح في الثالثة\nretry(flaky, tries=3, delay=0.01)"
+        "# دالة تفشل مرتين ثم تنجح في الثالثة\ncalls = {\"n\": 0}\n\ndef flaky():\n    calls[\"n\"] += 1\n    print(\"محاولة\", calls[\"n\"])\n    if calls[\"n\"] < 3:\n        raise ValueError(\"فشل\")\n    return \"تم\"\n\nprint(retry(flaky, tries=3, delay=0.01))"
       ],
       [
         "الناتج",
@@ -2756,7 +2756,7 @@ export default {
       [
         "الاستدعاء",
         "ltr",
-        "for a, b in [...]:  # أزواج أسماء\n    print(a, \"|\", b, \"→\", same_name(a, b), name_key(a), \"/\", name_key(b))"
+        "pairs = [(\"Mohammed\", \"Muhammad\"), (\"Mohamed Al-Qahtani\", \"Muhammad Alkahtani\"), (\"Ahmed\", \"Ahmad\"), (\"Abdullah\", \"Abdallah\"), (\"Khaled\", \"Khalid\"), (\"Saad\", \"Saeed\"), (\"Said\", \"Saeed\")]\nfor a, b in pairs:\n    print(a, \"|\", b, \"→\", same_name(a, b), name_key(a), \"/\", name_key(b))"
       ],
       [
         "الناتج",
