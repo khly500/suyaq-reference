@@ -23,8 +23,6 @@ export const GROUPS = [
     ['تطويع للبناء: أدلة الآيفون', 'https://build.tatweea.com/guides/'] ] },
   { t: 'مشاريع تطويع', href: '/projects/', items: [
     ['لهجتك', '/lahja/'], ['اخدع الذكاء', '/ekhda/'], ['الامتحان السعودي', '/imtihan/'], ['كل المشاريع ←', '/projects/'] ] },
-  { t: 'للشركات', href: '/business/', items: [
-    ['خدمات للشركات', '/business/'], ['بوت لمحلك', '/mosaed/'], ['تطويع للبناء', 'https://build.tatweea.com/'] ] },
 ];
 
 const ext = (h) => (h.startsWith('http') ? ' rel="noopener"' : '');
