@@ -33,9 +33,35 @@ const UNI = [
   ['', 'أوزان أكتبها بنفسي'],
 ];
 const num = (name, label) => `<div>${field(name, label)}</div>`;
+const MONTHS = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
+const ZAKAT_GUIDE = ['هيئة الزكاة والضريبة والجمارك: دليل زكاة الأفراد', 'https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Zakat_Individual.pdf'];
+
 
 export const PAGES = [
   {
+    slug: 'zakat', kind: 'zakat', name: 'حاسبة الزكاة', group: 'life', src: ZAKAT_GUIDE,
+    title: 'حاسبة زكاة المال',
+    description: 'احسب زكاة مالك: النصاب بسعر الذهب أو الفضة اليوم، والمقدار 2.5٪.',
+    lead: 'اكتب المبلغ الذي مر عليه سنة هجرية، وسعر الجرام اليوم.',
+    form: field('money', 'المال الذي حال عليه الحول (ريال)') + field('silver', 'سعر جرام الفضة اليوم (ريال)') + field('gold', 'سعر جرام الذهب الخالص اليوم (ريال)'),
+    how: ['النصاب: قيمة 85 جراماً من الذهب الخالص أو 595 جراماً من الفضة الخالصة، ونصاب النقود أقلهما.', 'إذا بلغ مالك النصاب وحال عليه الحول فزكاته ربع العشر: المبلغ مقسوماً على 40.', 'لزكاة الأسهم وعروض التجارة والديون تفاصيل في دليل الهيئة.'],
+  },
+  {
+    slug: 'age', kind: 'age', name: 'حاسبة العمر', group: 'life',
+    title: 'حاسبة العمر بالهجري والميلادي',
+    description: 'احسب عمرك بالهجري والميلادي بالسنوات والأشهر والأيام، وكم باقي على يوم ميلادك.',
+    lead: 'اختر تاريخ ميلادك بالميلادي.',
+    form: field('birth', 'تاريخ الميلاد', 'date'),
+    how: ['العمر الهجري محسوب بتقويم أم القرى، وهو أكبر من الميلادي لأن السنة الهجرية أقصر بنحو 11 يوماً.', 'إذا تعرف تاريخك بالهجري فقط، حوّله أولاً من أداة تحويل التاريخ.'],
+  },
+  {
+    slug: 'hijri-to-gregorian', kind: 'h2g', name: 'من هجري إلى ميلادي', group: 'life',
+    title: 'تحويل التاريخ من هجري إلى ميلادي',
+    description: 'حوّل أي تاريخ هجري إلى ميلادي بتقويم أم القرى المعتمد في السعودية.',
+    lead: 'اكتب اليوم واختر الشهر واكتب السنة الهجرية.',
+    form: '<div class="wk-2">' + num('hday', 'اليوم') + `<div>${select('hmonth', 'الشهر', MONTHS.map((m, i) => [i + 1, m]))}</div>` + '</div>' + field('hyear', 'السنة الهجرية'),
+    how: ['التحويل بتقويم أم القرى.', 'للعكس من ميلادي إلى هجري استخدم <a href="/tools/hijri/">أداة التاريخ الهجري</a>.'],
+  },  {
     slug: 'weighted-ratio', kind: 'ratio', name: 'النسبة الموزونة', group: 'student',
     src: [['جامعة أم القرى: القبول', 'https://uqu.edu.sa/App/Admission'], ['جامعة الإمام: حساب النسبة المركبة', 'https://units.imamu.edu.sa/deanships/admission/Pages/admission/calculate.html'], ['جامعة الملك فهد للبترول: القبول', 'https://apply.kfupm.edu.sa/undergraduate-regular-admissions/']],
     title: 'حاسبة النسبة الموزونة للقدرات والتحصيلي',
@@ -74,6 +100,8 @@ export const PAGES = [
   },
 ];
 
+const sourceLine = (src) => `<p class="lead">المصدر: ${(Array.isArray(src[0]) ? src : [src]).map((x) => `<a href="${x[1]}" rel="noopener" target="_blank">${x[0]}</a>`).join(' · ')}</p>`;
+
 export default function ({ page, write, ROOT, SITE, NAME }) {
   const core = fs.readFileSync(path.join(ROOT, 'scripts', 'work-core.cjs'), 'utf8').replace(/\r\n/g, '\n');
   return PAGES.map((p) => {
@@ -84,7 +112,7 @@ export default function ({ page, write, ROOT, SITE, NAME }) {
       ld: [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: p.title, description: p.description, url: SITE + url, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'SAR' } }],
       body: `${CSS}<div class="crumb"><a href="/">${NAME}</a> / <a href="/tools/">الأدوات</a> / ${p.name}</div><h1>${p.title}</h1><p class="lead">${p.lead}</p>
 <div class="wk" data-work="${p.kind}">${p.form}<output aria-live="polite"></output></div><noscript><p class="lead">هذه الأداة تحتاج تفعيل جافاسكربت.</p></noscript>
-<h2>كيف تُحسب؟</h2>${p.how.map((h) => `<p class="lead">${h}</p>`).join('')}<p class="lead">المصدر: ${(Array.isArray(p.src[0]) ? p.src : [p.src]).map((s) => `<a href="${s[1]}" rel="noopener" target="_blank">${s[0]}</a>`).join(' · ')}</p>
+<h2>كيف تُحسب؟</h2>${p.how.map((h) => `<p class="lead">${h}</p>`).join('')}${p.src ? sourceLine(p.src) : ''}
 ${others ? `<p class="lead">حاسبات ثانية: ${others}</p>` : ''}<script>${core}</script>`,
     }));
     return url;

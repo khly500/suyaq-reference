@@ -30,4 +30,18 @@ assert.equal(W.weighted(['95', '80', '85', '70'], [30, 20, 40, 10]).value, 85.5)
 assert.equal(W.weighted(['95', '80', '', ''], [30, 30, 40, 0]), null);
 assert.ok(W.weighted(['95', '80', '85', ''], [30, 30, 30, 0]).error);
 assert.ok(W.weighted(['195', '80', '85', ''], [30, 30, 40, 0]).error);
+assert.deepEqual(W.zakat(10000, 0, 4), { nisab: 2380, due: 250 });
+assert.equal(W.zakat(10000, 500, 4).nisab, 2380);
+assert.equal(W.zakat(2000, 500, 4).due, 0);
+assert.equal(W.zakat(2000, 0, 0), null);
+assert.equal(W.h2g(1448, 9, 1), '2027-02-08');
+assert.equal(W.h2g(1448, 12, 10), '2027-05-16');
+assert.equal(W.h2g(1448, 13, 1), null);
+for (let t = Date.UTC(1990, 0, 1); t < Date.UTC(2030, 0, 1); t += 864e5 * 13) { const h = W.g2h(t); assert.equal(W.h2g(h.y, h.m, h.d), new Date(t).toISOString().slice(0, 10)); }
+const a = W.age('2000-03-15', '2026-12-15');
+assert.deepEqual(a.greg, { y: 26, m: 9, d: 0 });
+assert.equal(a.next, 90);
+assert.ok(a.hijri.y === 27 && a.hijri.d >= 0 && a.hijri.d < 30);
+assert.equal(W.age('2000-12-15', '2026-12-15').next, 0);
+assert.equal(W.age('2030-01-01', '2026-12-15'), null);
 console.log('حاسبات العمل: نجح ✓');
