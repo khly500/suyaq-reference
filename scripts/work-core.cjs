@@ -63,7 +63,23 @@
     return { rate: rate, base: round(base), cut: round(cut), total: round(basic + housing + other), net: round(basic + housing + other - cut) };
   }
 
-  var api = { num: num, service: service, endOfService: endOfService, leave: leave, gosiRate: gosiRate, net: net };
+  // النسبة الموزونة: مجموع (الدرجة × الوزن). الأوزان مجموعها 100
+  function weighted(scores, weights) {
+    var sum = 0, total = 0, missing = false;
+    for (var i = 0; i < weights.length; i++) {
+      if (!weights[i]) continue;
+      if (scores[i] === '' || scores[i] == null) missing = true;
+      var v = num(scores[i]);
+      if (v > 100) return { error: 'كل درجة من 100' };
+      sum += v * weights[i];
+      total += weights[i];
+    }
+    if (total !== 100) return { error: 'مجموع الأوزان لازم يكون 100، وهو الآن ' + total };
+    if (missing) return null;
+    return { value: round(sum / 100) };
+  }
+
+  var api = { weighted: weighted, num: num, service: service, endOfService: endOfService, leave: leave, gosiRate: gosiRate, net: net };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof document === 'undefined') return;
 
@@ -99,10 +115,25 @@
         html = big('راتبك بعد الخصم', riyal(n.net)) + row('إجمالي الراتب', riyal(n.total)) + row('خصم التأمينات (' + fmt(n.rate) + '٪)', riyal(n.cut)) + row('الأجر الخاضع للتأمينات', riyal(n.base));
       }
     }
+    else if (kind === 'ratio') {
+      var keys = ['school', 'gat', 'tahsili', 'step'];
+      var res = weighted(keys.map(val), keys.map(function (k) { return num(val('w_' + k)); }));
+      if (res) html = res.error ? row('انتبه', res.error) : big('نسبتك الموزونة', '<bdi dir="ltr">' + fmt(res.value) + '%</bdi>');
+    }
     out.innerHTML = html;
   }
   var end = box.querySelector('[name="end"]');
   if (end && !end.value) end.value = today;
+  var pick = box.querySelector('[name="preset"]');
+  function fill() {
+    if (!pick || !pick.value) return;
+    pick.value.split(',').forEach(function (w, i) { box.querySelector('[name="w_' + ['school', 'gat', 'tahsili', 'step'][i] + '"]').value = w; });
+  }
+  if (pick) {
+    fill();
+    pick.addEventListener('change', function () { fill(); paint(); });
+    box.addEventListener('input', function (e) { if (/^w_/.test(e.target.name)) pick.value = ''; });
+  }
   box.addEventListener('input', paint);
   paint();
 })(this);

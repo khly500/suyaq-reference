@@ -7,6 +7,7 @@ const CSS = `<style>
 .wk{max-width:640px}
 .wk label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
 .wk input,.wk select{width:100%;box-sizing:border-box;font:inherit;font-size:19px;background:var(--p1);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;text-align:right;min-height:54px}
+.wk-2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}
 .wk output{display:block;margin-top:18px}
 .wk-big{text-align:center;border:1px solid var(--bd);border-radius:22px;background:var(--p2);padding:20px 12px;margin-bottom:10px}
 .wk-big span{display:block;color:var(--mut)}
@@ -17,10 +18,34 @@ const CSS = `<style>
 
 const LAW = ['نظام العمل (وزارة الموارد البشرية)', 'https://www.hrsd.gov.sa/sites/default/files/2025-11/labor-law.pdf'];
 const GOSI = ['المؤسسة العامة للتأمينات الاجتماعية', 'https://awareness.gosi.gov.sa/businessJourney.html'];
-const field = (name, label, type = 'text') => `<label for="${name}">${label}</label><input id="${name}" name="${name}" type="${type}"${type === 'text' ? ' inputmode="decimal" autocomplete="off"' : ''}>`;
-const select = (name, label, opts) => `<label for="${name}">${label}</label><select id="${name}" name="${name}">${opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>`;
+function field(name, label, type = 'text') { return fieldHtml(name, label, type); }
+const fieldHtml = (name, label, type) => `<label for="${name}">${label}</label><input id="${name}" name="${name}" type="${type}"${type === 'text' ? ' inputmode="decimal" autocomplete="off"' : ''}>`;
+function select(name, label, opts) { return selectHtml(name, label, opts); }
+const selectHtml = (name, label, opts) => `<label for="${name}">${label}</label><select id="${name}" name="${name}">${opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>`;
+
+const UNI = [
+  ['40,30,30,0', 'أم القرى: العلمي والإداري والنظري'],
+  ['30,20,40,10', 'الإمام محمد بن سعود: المسار الصحي'],
+  ['40,30,30,0', 'الإمام محمد بن سعود: العلوم التطبيقية'],
+  ['60,40,0,0', 'الإمام محمد بن سعود: الإنساني والإداري والشرعي'],
+  ['10,50,40,0', 'فهد للبترول والمعادن: القبول بعد الثانوية'],
+  ['30,30,40,0', 'أوزان 30 / 30 / 40'],
+  ['', 'أوزان أكتبها بنفسي'],
+];
+const num = (name, label) => `<div>${field(name, label)}</div>`;
 
 export const PAGES = [
+  {
+    slug: 'weighted-ratio', kind: 'ratio', name: 'النسبة الموزونة', group: 'student',
+    src: [['جامعة أم القرى: القبول', 'https://uqu.edu.sa/App/Admission'], ['جامعة الإمام: حساب النسبة المركبة', 'https://units.imamu.edu.sa/deanships/admission/Pages/admission/calculate.html'], ['جامعة الملك فهد للبترول: القبول', 'https://apply.kfupm.edu.sa/undergraduate-regular-admissions/']],
+    title: 'حاسبة النسبة الموزونة للقدرات والتحصيلي',
+    description: 'احسب نسبتك الموزونة (المركبة) من الثانوية والقدرات والتحصيلي، بأوزان جامعتك أو أوزان تكتبها.',
+    lead: 'اختر جامعتك واكتب درجاتك، وتظهر نسبتك.',
+    form: select('preset', 'الجامعة والمسار', UNI) +
+      '<div class="wk-2">' + num('school', 'نسبة الثانوية') + num('gat', 'درجة القدرات') + num('tahsili', 'درجة التحصيلي') + num('step', 'درجة STEP (إن لزمت)') + '</div>' +
+      '<p class="lead">الأوزان (من 100):</p><div class="wk-2">' + num('w_school', 'وزن الثانوية') + num('w_gat', 'وزن القدرات') + num('w_tahsili', 'وزن التحصيلي') + num('w_step', 'وزن STEP') + '</div>',
+    how: ['كل درجة تُضرب في وزنها، ويُجمع الناتج ويُقسم على 100.', 'الأوزان والحد الأدنى للقبول تختلف حسب الجامعة والمسار والسنة، وتقدر تعدّل الأوزان من الخانات.'],
+  },
   {
     slug: 'end-of-service', kind: 'eos', name: 'مكافأة نهاية الخدمة', src: LAW,
     title: 'حاسبة مكافأة نهاية الخدمة في السعودية',
@@ -53,14 +78,14 @@ export default function ({ page, write, ROOT, SITE, NAME }) {
   const core = fs.readFileSync(path.join(ROOT, 'scripts', 'work-core.cjs'), 'utf8').replace(/\r\n/g, '\n');
   return PAGES.map((p) => {
     const url = `/tools/${p.slug}/`;
-    const others = PAGES.filter((x) => x !== p).map((x) => `<a href="/tools/${x.slug}/">${x.name}</a>`).join(' · ');
+    const others = PAGES.filter((x) => x !== p && x.group === p.group).map((x) => `<a href="/tools/${x.slug}/">${x.name}</a>`).join(' · ');
     write(url.slice(1) + 'index.html', page({
       title: `${p.title} | ${NAME}`, description: p.description, path: url,
       ld: [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: p.title, description: p.description, url: SITE + url, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'SAR' } }],
       body: `${CSS}<div class="crumb"><a href="/">${NAME}</a> / <a href="/tools/">الأدوات</a> / ${p.name}</div><h1>${p.title}</h1><p class="lead">${p.lead}</p>
 <div class="wk" data-work="${p.kind}">${p.form}<output aria-live="polite"></output></div><noscript><p class="lead">هذه الأداة تحتاج تفعيل جافاسكربت.</p></noscript>
-<h2>كيف تُحسب؟</h2>${p.how.map((h) => `<p class="lead">${h}</p>`).join('')}<p class="lead">المصدر: <a href="${p.src[1]}" rel="noopener" target="_blank">${p.src[0]}</a></p>
-<p class="lead">حاسبات ثانية: ${others}</p><script>${core}</script>`,
+<h2>كيف تُحسب؟</h2>${p.how.map((h) => `<p class="lead">${h}</p>`).join('')}<p class="lead">المصدر: ${(Array.isArray(p.src[0]) ? p.src : [p.src]).map((s) => `<a href="${s[1]}" rel="noopener" target="_blank">${s[0]}</a>`).join(' · ')}</p>
+${others ? `<p class="lead">حاسبات ثانية: ${others}</p>` : ''}<script>${core}</script>`,
     }));
     return url;
   });
