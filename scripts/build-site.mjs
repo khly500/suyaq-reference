@@ -235,6 +235,16 @@ const apiBody = `<div class="crumb"><a href="/">${NAME}</a> / API</div>
 <h2>استبدال المتغيرات</h2><pre dir="ltr"><code>fetch('${SITE}/api/v1/snippets/${first.id}.json').then(r => r.json()).then(s => {
 const text = s.content.replace(/\\{\\{(.+?)\\}\\}/g, (m, k) => values[k] ?? m);
 });</code></pre>
+<h2>دوال عربية: تحقق وتفقيط وتاريخ هجري</h2>
+<p class="lead">تحقق من الآيبان والهوية والجوال السعودي، فقّط المبالغ بالريال، حوّل التاريخ إلى هجري، وولّد رمز فاتورة زاتكا. مجاناً وبدون مفتاح، حتى 200 طلب يومياً لكل جهاز، والباقي يظهر في ترويسة <bdi dir="ltr">X-RateLimit-Remaining</bdi>.</p>
+<p class="lead">للتجربة السريعة استخدم GET:</p>
+<pre dir="ltr"><code>curl "${SITE}/api/v1/iban?value=SA0380000000608010167519"
+curl "${SITE}/api/v1/tafqit?amount=2500"
+curl "${SITE}/api/v1/hijri?date=2026-03-19"</code></pre>
+<p class="lead">وللآيبان والهوية الحقيقية استخدم POST، فالقيمة تُرسل داخل الطلب ولا تظهر في الرابط:</p>
+<pre dir="ltr"><code>curl -X POST ${SITE}/api/v1/iban -d '{"value":"SA0380000000608010167519"}'</code></pre>
+<p class="lead">المسارات: <bdi dir="ltr">iban</bdi> · <bdi dir="ltr">saudi-id</bdi> · <bdi dir="ltr">phone</bdi> · <bdi dir="ltr">tafqit</bdi> · <bdi dir="ltr">hijri</bdi> · <bdi dir="ltr">zatca-qr</bdi> · <bdi dir="ltr">normalize</bdi> · <bdi dir="ltr">digits</bdi> · <bdi dir="ltr">slug</bdi>. الأخطاء ترجع برسالة عربية واضحة. وتقدر تشغّل نفس الدوال في جهازك بلا إرسال شي: <bdi dir="ltr">npm install tatweea</bdi>.</p>
+<p class="lead">الفحص يتأكد من صحة التنسيق فقط، ولا يضمن سريان الهوية أو نشاط الحساب البنكي.</p>
 <p class="lead">مجاني للجميع. الشيفرة على <a href="${REPO}" rel="noopener" target="_blank">GitHub</a>.</p>`;
 write('api/index.html', page({ title: `واجهة المطورين (API) | ${NAME}`, description: 'JSON مجاني لكل برومبت وكود عربي في تطويع، مع المتغيرات، يدعم CORS.', path: '/api/', body: apiBody }));
 
