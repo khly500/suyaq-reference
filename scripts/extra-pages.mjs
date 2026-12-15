@@ -365,7 +365,7 @@ document.querySelectorAll('[data-q]').forEach(function(b){b.addEventListener('cl
 <noscript><p class="lead">هذه الأداة تحتاج تفعيل جافاسكربت.</p></noscript>
 <h2>وش نسوي بالضبط؟</h2><ul class="l"><li>الجوال<small>أي صيغة (05، 5، 966، +966، 00966، أرقام عربية، مسافات وشرطات) تصير +9665XXXXXXXX، ويدعم الخليج. الرقم الغلط ما نغيّره، ونقول لك سطره.</small></li><li>الإيميل<small>نشيل المسافات ونصغّر الحروف، والإيميل الناقص نعلّم عليه.</small></li><li>الاسم<small>نشيل التشكيل والتطويل والرموز والمسافات الزايدة، و«عبد الله» تصير «عبدالله» مثل السجلات الرسمية. ما نغيّر أي حرف.</small></li><li>المكرر<small>إذا تكرر الجوال أو الإيميل نخلي أول ظهور.</small></li></ul>
 <p class="lead">ملف Excel (xlsx): من Excel اختر «حفظ باسم» ثم CSV UTF-8، أو انسخ الجدول والصقه فوق. الملف الناتج فيه علامة UTF-8 عشان يفتح العربي صح في Excel.</p>
-<p class="lead">كل المعالجة في متصفحك، ولا يُرسل ملفك لأي خادم. عندك بيانات أكبر أو تحتاج ربطه بنظامك؟ <a href="/business/">تطويع للشركات</a>.</p><p class="lead"><a href="/tools/saudi-phone/">توحيد رقم جوال واحد</a> · <a href="/tools/mask/">إخفاء البيانات الحساسة</a> · <a href="/tools/">أدوات أخرى</a></p><script src="/clean.js?v=${assetVersion('clean.js')}" defer></script>`,
+<p class="lead">كل المعالجة في متصفحك، ولا يُرسل ملفك لأي خادم.</p><p class="lead"><a href="/tools/saudi-phone/">توحيد رقم جوال واحد</a> · <a href="/tools/mask/">إخفاء البيانات الحساسة</a> · <a href="/tools/">أدوات أخرى</a></p><script src="/clean.js?v=${assetVersion('clean.js')}" defer></script>`,
   });
   add('/tools/spelling/', {
     title: `المدقق الإملائي العربي: الهمزات والتاء المربوطة والألف المقصورة | ${NAME}`,
