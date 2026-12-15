@@ -158,7 +158,7 @@ ${body}
 </main>
 <footer aria-label="روابط الموقع"><nav><a href="/ai/">الذكاء الاصطناعي</a><a href="/projects/">مشاريع تطويع</a><a href="/prompts/">البرومبتات</a><a href="/codes/">الأكواد</a><a href="/launch/">عدّة الإطلاق</a><a href="/how/">كيف أسوي</a><a href="/lahja/">لهجتك</a><a href="/architect/">المعمار</a><a href="/tools/">الأدوات</a><a href="/tawwiha/">طوّعها</a><a href="/learn/">تعلّم</a><a href="/pitfalls/">أخطاء شائعة</a><a href="/datasets/">بيانات وتقييم</a><a href="/faq/">الأسئلة</a><a href="/api/">API</a><a href="/mcp/">MCP</a><a href="/about/" rel="author">من نحن</a><a href="/privacy/">الخصوصية</a><a href="/models/">النماذج</a><a href="/blog/">مقالات</a><a href="/updates/">الجديد</a><a href="/suggest/">اقترح برومبت</a><a href="/en/" lang="en">English</a></nav></footer>
 <script src="/v.js" defer></script>
-<script src="/ask.js" defer></script>
+
 </body>
 </html>`;
 
@@ -298,7 +298,7 @@ write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`)
 write('rss.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${NAME} — ${TAGLINE}</title><link>${SITE}/</link><description>${esc(homeDesc)}</description><language>ar</language>\n${DATA.slice(0, 50).map((d) => `<item><title>${esc(d.title)}</title><link>${SITE}${d.url}</link><guid>${SITE}${d.url}</guid><description>${esc(d.desc)}</description><category>${esc(d.cat)}</category></item>`).join('\n')}\n</channel></rss>\n`);
 write('404.html', page({ title: `الصفحة غير موجودة | ${NAME}`, description: 'الصفحة المطلوبة غير موجودة.', path: '/404.html', body: `<h1>الصفحة غير موجودة</h1><p class="lead">ربما تغيّر الرابط. <a href="/">ارجع إلى المكتبة</a>.</p>` }).replace('content="index,follow,max-snippet:-1,max-image-preview:large"', 'content="noindex"'));
 for (const f of ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', '683838ff39c5268224781797c747b76d.txt']) fs.copyFileSync(path.join(ROOT, 'public', f), path.join(DIST, f));
-for (const f of ['favicon.svg', 'site.webmanifest', 'stats.js', 'v.js', 'ask.js', 'tokens-x.js', 'search.js', 'clean.js', 'spell.js']) {
+for (const f of ['favicon.svg', 'site.webmanifest', 'stats.js', 'v.js', 'tokens-x.js', 'search.js', 'clean.js', 'spell.js']) {
 const src = path.join(ROOT, 'public', f);
 if (fs.existsSync(src)) write(f, fs.readFileSync(src, 'utf8').replace(/^\uFEFF/, ''));
 }
@@ -340,5 +340,6 @@ const scriptHashes = (() => {
   })(DIST);
   return [...set].sort().join(' ');
 })();
+(await import('./sitesearch.mjs')).default({ page, write, DIST, DATA, NAME });
 write('_redirects', ['/terms /about/ 301', '/terms/ /about/ 301', '/experiments/saudi-dialect /lahja/ 301', '/experiments/saudi-dialect/ /lahja/ 301', '/data/saudi-dialect/* /lahja/ 301'].concat(Object.entries(REMOVED).flatMap(([a, b]) => ['/p/' + a + ' /p/' + b + '/ 301', '/p/' + a + '/ /p/' + b + '/ 301']).concat(Object.entries(REMOVED).map(([a, b]) => '/api/v1/snippets/' + a + '.json /api/v1/snippets/' + b + '.json 301'), ['/api/v1/snippets /api/v1/snippets.json 301', '/api/v1/snippets/ /api/v1/snippets.json 301'])).join(String.fromCharCode(10)) + String.fromCharCode(10)); write('_headers', `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n  Strict-Transport-Security: max-age=31536000\n  Cross-Origin-Opener-Policy: same-origin\n  Content-Security-Policy: default-src 'self'; script-src 'self' ${scriptHashes} https://static.cloudflareinsights.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://ekhda.suyaq.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'\n/arabic/*\n  Cache-Control: public, max-age=0, must-revalidate\n/tokens-x.js\n  Cache-Control: public, max-age=0, must-revalidate\n/see/model.bin\n  Cache-Control: public, max-age=31536000, immutable\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/og/*\n  Cache-Control: public, max-age=86400\n/data.js\n  Content-Type: text/javascript; charset=utf-8\n  Cache-Control: public, max-age=0, must-revalidate\n/api/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=3600\n/p/*\n  Cache-Control: public, max-age=3600\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n`);
 console.log(`✅ ${DATA.length} عنصر → ${DATA.length} صفحة + ${catNames.length} تصنيف + sitemap/robots/rss/404 → dist/`);

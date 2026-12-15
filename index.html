@@ -299,8 +299,8 @@ body .askb{--k4d74cc7068:0;background:var(--em)!important;color:var(--em-ink)!im
     <h1 id="ht">طوّعها <span class="rb-t">للعربي</span></h1>
     <p id="sub">أدوات وأكواد جاهزة تفهم العربي، جرّبها أو انسخها مباشرة.</p>
     <div class="search">
-      <label class="sr" for="q">ابحث في المكتبة</label>
-      <div class="sbox" id="sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="وش تبي تسوي؟" autocomplete="off" spellcheck="false" aria-controls="items"><button class="sx" id="sx" type="button" aria-label="مسح البحث"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><kbd>/</kbd><button class="go" id="go" type="button">ابحث</button></div>
+      <label class="sr" for="q">ابحث في الموقع</label>
+      <div class="sbox" id="sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" aria-label="ابحث في الموقع" autocomplete="off" spellcheck="false" aria-controls="items"><button class="sx" id="sx" type="button" aria-label="مسح البحث"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><kbd>/</kbd><button class="go" id="go" type="button">ابحث</button></div>
       <div class="tries" id="tries"><span>جرّب:</span></div>
     </div>
   </div>
@@ -383,7 +383,7 @@ body .askb{--k4d74cc7068:0;background:var(--em)!important;color:var(--em-ink)!im
 <script src="data.js"></script>
 <script src="/stats.js"></script>
 <script src="/v.js" defer></script>
-<script src="/ask.js" defer></script>
+
 <script src="/search.js?v=__SEARCHV__"></script>
 <script>
 (function(){var c=document.getElementById('chips'),p=document.getElementById('cprev'),n=document.getElementById('cnext');if(!c)return;var upd=function(){var x=Math.abs(c.scrollLeft),max=c.scrollWidth-c.clientWidth;p.hidden=x<4;n.hidden=max<4||x>max-4};var go=function(d){c.scrollBy({left:d*Math.max(160,c.clientWidth*0.7),behavior:'smooth'})};n.onclick=function(){go(-1)};p.onclick=function(){go(1)};c.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);new MutationObserver(function(){setTimeout(upd,50)}).observe(c,{childList:true});if(window.ResizeObserver)new ResizeObserver(upd).observe(c);setTimeout(upd,300)})();

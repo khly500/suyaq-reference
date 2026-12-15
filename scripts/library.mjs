@@ -6,7 +6,7 @@ var $=function(i){return document.getElementById(i)};
 $('archf').addEventListener('submit',function(e){e.preventDefault();var v=$('idea').value.trim();location.href='/architect/'+(v?'#idea='+encodeURIComponent(v):'')});
 var q=$('q'),sb=$('sbox');
 function sync(){sb.classList.toggle('has',!!q.value)}
-function go(){var v=q.value.trim();location.href='/prompts/'+(v?'?q='+encodeURIComponent(v):'')}
+function go(){var v=q.value.trim();location.href='/search/'+(v?'?q='+encodeURIComponent(v):'')}
 q.addEventListener('input',sync);
 q.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go()}});
 $('go').addEventListener('click',go);
