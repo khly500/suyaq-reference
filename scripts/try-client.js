@@ -21,18 +21,20 @@ function mountTry(btn, out, getText) {
 
 // جرّب بمفتاحك: المفتاح يبقى في المتصفح ويُرسل مباشرة للخدمة، ولا يمر على خوادم تطويع.
 function mountByo(out, getText) {
-  var P = { anthropic: 'Claude (Anthropic)', openai: 'OpenAI', gemini: 'Gemini (Google)' };
+  var P = { anthropic: 'Claude (Anthropic)', openai: 'OpenAI', gemini: 'Gemini (Google)', openrouter: 'OpenRouter (مئات النماذج)', deepseek: 'DeepSeek', groq: 'Groq', mistral: 'Mistral' };
+  var BASE = { openai: 'https://api.openai.com/v1', openrouter: 'https://openrouter.ai/api/v1', deepseek: 'https://api.deepseek.com', groq: 'https://api.groq.com/openai/v1', mistral: 'https://api.mistral.ai/v1' };
   var STORE = 'tw_byo';
   function el(tag, attrs, text) { var e = document.createElement(tag); for (var k in (attrs || {})) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; return e; }
 
   async function listModels(p, key) {
     var r;
     if (p === 'anthropic') r = await fetch('https://api.anthropic.com/v1/models?limit=100', { headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' } });
-    else if (p === 'openai') r = await fetch('https://api.openai.com/v1/models', { headers: { authorization: 'Bearer ' + key } });
+    else if (BASE[p]) r = await fetch(BASE[p] + '/models', { headers: { authorization: 'Bearer ' + key } });
     else r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } });
     if (!r.ok) throw new Error(errText(r.status));
     var j = await r.json();
     if (p === 'anthropic') return (j.data || []).map(function (m) { return m.id; });
+    if (BASE[p] && p !== 'openai') return (j.data || []).map(function (m) { return m.id; }).filter(function (id) { return id && !/(embed|whisper|tts|moderation|guard|ocr|rerank)/i.test(id); }).sort();
     if (p === 'openai') return (j.data || []).map(function (m) { return m.id; }).filter(function (id) { return /^(gpt|o\d)/.test(id) && !/(embed|audio|realtime|image|tts|whisper|transcribe|moderation|search|instruct)/.test(id); }).sort();
     return (j.models || []).filter(function (m) { return (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0; }).map(function (m) { return String(m.name).replace(/^models\//, ''); });
   }
@@ -49,8 +51,8 @@ function mountByo(out, getText) {
       j = await r.json();
       return (j.content || []).map(function (c) { return c.text || ''; }).join('');
     }
-    if (p === 'openai') {
-      r = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key }, body: JSON.stringify({ model: model, messages: [{ role: 'user', content: prompt }] }) });
+    if (BASE[p]) {
+      r = await fetch(BASE[p] + '/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key }, body: JSON.stringify({ model: model, messages: [{ role: 'user', content: prompt }] }) });
       if (!r.ok) throw new Error(errText(r.status));
       j = await r.json();
       return j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content : '';
@@ -75,9 +77,11 @@ function mountByo(out, getText) {
     sp.appendChild(none);
     for (var k in P) sp.appendChild(el('option', { value: k }, P[k]));
     md.appendChild(el('option', { value: '' }, 'حمّل النماذج أول'));
+    var mx = el('input', { type: 'text', placeholder: 'أو اكتب اسم نموذج آخر', autocomplete: 'off', 'aria-label': 'نموذج آخر ' + id, style: 'width:100%;box-sizing:border-box;direction:ltr' });
     var s = saved[id] || {};
     if (s.p) sp.value = s.p;
     if (s.k) key.value = s.k;
+    if (s.m) mx.value = s.m;
     ld.addEventListener('click', async function () {
       if (!sp.value || !key.value.trim()) { msg.textContent = 'اختر الخدمة وأدخل المفتاح.'; return; }
       msg.textContent = 'جاري التحميل…'; ld.disabled = true;
@@ -90,9 +94,9 @@ function mountByo(out, getText) {
       } catch (e) { msg.textContent = e.message || 'تعذّر الاتصال.'; }
       ld.disabled = false;
     });
-    [sp, key, md, ld, msg].forEach(function (x) { c.appendChild(x); c.appendChild(el('div', { style: 'height:6px' })); });
+    [sp, key, md, mx, ld, msg].forEach(function (x) { c.appendChild(x); c.appendChild(el('div', { style: 'height:6px' })); });
     grid.appendChild(c);
-    slots[id] = { sp: sp, key: key, md: md };
+    slots[id] = { sp: sp, key: key, md: md, mx: mx };
   });
   box.appendChild(grid);
   var rem = el('input', { type: 'checkbox', id: 'byo-rem' });
@@ -112,11 +116,12 @@ function mountByo(out, getText) {
     var jobs = [];
     ['A', 'B'].forEach(function (id) {
       var s = slots[id];
-      if (s.sp.value && s.key.value.trim() && s.md.value) jobs.push({ id: id, p: s.sp.value, k: s.key.value.trim(), m: s.md.value });
+      var mn = s.mx.value.trim() || s.md.value;
+      if (s.sp.value && s.key.value.trim() && mn) jobs.push({ id: id, p: s.sp.value, k: s.key.value.trim(), m: mn });
     });
-    if (!jobs.length) { res.textContent = 'اختر خدمة وأدخل المفتاح وحمّل النماذج واختر نموذجاً.'; return; }
+    if (!jobs.length) { res.textContent = 'اختر خدمة وأدخل المفتاح، ثم اختر نموذجاً من القائمة أو اكتب اسمه.'; return; }
     var data = {};
-    ['A', 'B'].forEach(function (id) { var s = slots[id]; data[id] = { p: s.sp.value, k: rem.checked ? s.key.value.trim() : '', m: s.md.value }; });
+    ['A', 'B'].forEach(function (id) { var s = slots[id]; data[id] = { p: s.sp.value, k: rem.checked ? s.key.value.trim() : '', m: s.mx.value.trim() || s.md.value }; });
     try { if (rem.checked) localStorage.setItem(STORE, JSON.stringify(data)); else localStorage.removeItem(STORE); } catch (e) {}
     res.textContent = '';
     run.disabled = true;
