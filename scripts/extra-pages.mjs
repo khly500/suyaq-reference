@@ -585,6 +585,25 @@ $('m').onchange=function(){var m=PR[this.value];if(!m){$('p').value='';$('po').v
   const pre = (t) => `<pre dir="ltr"><code>${esc(t)}</code></pre>`;
   const article = (p, headline, o) => add(p, { ...o, ld: [{ '@context': 'https://schema.org', '@type': 'TechArticle', headline, inLanguage: 'ar', datePublished: '2026-11-29', url: SITE + p, author: { '@type': 'Organization', name: NAME, url: SITE + '/' } }] });
 
+  {
+    const nP = DATA.filter((d) => d.type === 'prompt').length, nC = DATA.filter((d) => d.type === 'code').length;
+    add('/what-is-tatweea/', {
+      title: `ما هو تطويع؟ منصة المطور العربي للذكاء الاصطناعي | ${NAME}`,
+      description: `تطويع منصة عربية مجانية للمطورين والبرمجة بالذكاء الاصطناعي: ${nP} برومبتاً و${nC} كوداً وأدوات وأدلة وواجهة API وخادم MCP. هذا تعريف بها وبكل ما فيها.`,
+      ld: [{ '@context': 'https://schema.org', '@type': 'AboutPage', name: 'ما هو تطويع؟', url: SITE + '/what-is-tatweea/', inLanguage: 'ar', about: { '@type': 'Organization', name: NAME, alternateName: ['Tatweea', 'Tatwee3'], url: SITE + '/' }, isPartOf: { '@type': 'WebSite', name: NAME, url: SITE + '/' } }],
+      body: `${crumb('ما هو تطويع؟')}<h1>ما هو تطويع؟</h1>
+<p class="lead"><b>تطويع (Tatweea)</b> منصة عربية مجانية تطوّع التقنية والذكاء الاصطناعي لخدمة المطور العربي وصاحب المشروع الصغير. الاسم «تطويع» بالياء، وليس «تطوع» ولا «تطوير».</p>
+<h2>وش فيها؟</h2>
+<ul class="l"><li><a href="/prompts/">البرومبتات</a><small>${nP} برومبتاً عربياً مكتوباً من الأساس، بمتغيرات تعبّئها وتنسخ النتيجة.</small></li><li><a href="/codes/">الأكواد</a><small>${nC} كوداً مجرّباً لمشكلات النص العربي والدفع والبيانات، وتشغّلها في <a href="/lab/">المختبر</a> بدون تنزيل.</small></li><li><a href="/tools/">الأدوات</a><small>تحقق من الآيبان والهوية والجوال، وتفقيط المبالغ، وضريبة القيمة المضافة، ورمز الفاتورة، وأدوات النص العربي. كلها تشتغل في متصفحك.</small></li><li><a href="/api/">واجهة API</a> و<a href="/mcp/">خادم MCP</a> و<a href="/tatlib/">مكتبة npm</a><small>تستخدم دوال تطويع من تطبيقك أو من مساعدك الذكي، مجاناً وبدون مفتاح.</small></li><li><a href="/how/">الأدلة</a> و<a href="/paths/">المسارات</a><small>خطوة بخطوة لمتجر أو تطبيق أو دفع أو بوت عملاء.</small></li><li><a href="/models/">النماذج</a> و<a href="/tools/token-calculator/">حاسبة التوكنز</a><small>أي نموذج يناسب العربية وكم تكلّف.</small></li></ul>
+<h2>لمن؟</h2>
+<p class="lead">للمطور العربي الذي يضيع وقته في مشكلات الاتجاه والأرقام الهندية والتفقيط والآيبان، ولصاحب المتجر أو التطبيق الذي يبي حلاً جاهزاً بالعربي.</p>
+<h2>مشاريع تطويع</h2>
+<p class="lead"><a href="/lahja/">لهجتك</a> لتعليم الذكاء الاصطناعي اللهجات، و<a href="/ekhda/">اخدع الذكاء</a> لعبة كلمة السر، و<a href="/imtihan/">الامتحان السعودي</a> لقياس موظفي الذكاء الاصطناعي، و<a href="https://build.tatweea.com/" rel="noopener">تطويع للبناء</a> لرفع تطبيقات آيفون بدون ماك. كلها في <a href="/projects/">صفحة المشاريع</a>.</p>
+<h2>اقرأ أكثر</h2>
+<p class="lead"><a href="/about/">من وراء تطويع</a> · <a href="/faq/">الأسئلة الشائعة</a> · <a href="/updates/">الجديد</a> · <a href="/privacy/">الخصوصية</a> · <a href="https://github.com/khly500/tatweea.com" rel="noopener" target="_blank">GitHub</a></p>`,
+    });
+  }
+
   article('/mcp/', 'خادم MCP لمكتبة تطويع', {
     title: `MCP بالعربي: ما هو، وخادم مكتبة تطويع | ${NAME}`,
     description: 'شرح مبسط لبروتوكول MCP بالعربية، وخادم مجاني برابط واحد يجعل Claude وCursor يبحثان في برومبتات وأكواد تطويع ويستخدمان أدواتها.',

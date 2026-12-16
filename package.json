@@ -1,7 +1,7 @@
 {
   "name": "suyaq-reference",
   "version": "2.1.0",
-  "description": "تطويع — نُطوّع الذكاء الاصطناعي للعربية: برومبتات وأكواد عربية جاهزة",
+  "description": "تطويع (Tatweea) — أدوات ومكتبة المطور العربي بالذكاء الاصطناعي: برومبتات وأكواد عربية جاهزة",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://tatweea.com",
