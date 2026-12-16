@@ -98,6 +98,23 @@ for (const f of html) {
   if (/>\s*undefined\s*</.test(s) || /\[object Object\]/.test(s)) errors.push(`قيمة غير معرّفة ظاهرة في الصفحة: ${f}`);
 }
 
+// أوصاف العناصر في الواجهة: لا نقاط قطع في وسط الجملة، ولا شظايا قائمة أو عنوان، ولا تكرار
+{
+  const dir = path.join(D, 'api', 'v1', 'snippets');
+  if (fs.existsSync(dir)) {
+    const seen = {};
+    for (const f of fs.readdirSync(dir)) {
+      if (!f.endsWith('.json')) continue;
+      const j = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+      const d = (j.description || '').trim();
+      if (d.includes('…')) errors.push(`وصف مقطوع بنقاط: ${j.id}`);
+      if (/^[-–*•]/.test(d) || /[:：]$/.test(d) || d.length < 25) errors.push(`وصف شظية أو قصير: ${j.id} -> ${d}`);
+      if (seen[d]) errors.push(`وصف مكرر: ${j.id} و ${seen[d]}`);
+      seen[d] = j.id;
+    }
+  }
+}
+
 console.log(`صفحات HTML: ${html.length} · ملفات: ${files.length} · تحذيرات: ${warns.length} · أخطاء: ${errors.length}`);
 warns.slice(0, 20).forEach((w) => console.log('  تحذير:', w));
 if (errors.length) {

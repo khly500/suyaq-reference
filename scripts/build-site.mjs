@@ -45,9 +45,40 @@ const CATS = {
 };
 const slugOf = (c) => CATS[c] || encodeURIComponent(c);
 
+
+// وصف البرومبت: أول جملة مفيدة من نصه (لا سطر تعداد ولا سطر عنوان ينتهي بنقطتين)، وتُقص عند فاصلة لا في وسط جملة
+const clipDesc = (s, n) => {
+  s = s.replace(/\s+/g, ' ').trim();
+  if (s.length <= n) return s;
+  const cut = s.slice(0, n - 1);
+  const i = Math.max(cut.lastIndexOf('،'), cut.lastIndexOf('؛'), cut.lastIndexOf(':'));
+  if (i > n * 0.45) return cut.slice(0, i).trim() + '.';
+  return cut.replace(/\s+\S*$/, '').trim() + '…';
+};
+const autoDesc = (body) => {
+  const lines = body.split('\n').map((x) => x.trim()).filter(Boolean).map((x) => x.replace(/«?[{][{](.+?)[}][}]»?/g, '«$1»'));
+  const sentencesOf = (l) => l.split(/(?<=[.؟!])\s+/).map((x) => x.trim()).filter(Boolean);
+  const isList = (l) => /^([-•*]|[0-9٠-٩]+[).\-]|[١٢٣٤٥٦٧٨٩]\))\s*/.test(l);
+  const isLabel = (l) => /[:：]$/.test(l) && l.length < 40;
+  for (const l of lines) {
+    if (isList(l) || isLabel(l)) continue;
+    const ss = sentencesOf(l).filter((x) => !/^أنت /.test(x));
+    if (ss.length) return clipDesc(ss[0], 160);
+  }
+  const first = lines.find((l) => !isList(l)) || lines[0] || '';
+  return clipDesc(sentencesOf(first)[0] || first, 160);
+};
+const DESC_FIX = {
+  'bug': 'تشخيص خطأ برمجي: السبب المرجح أولاً، ثم خطوات الإصلاح مرتبة، ثم طريقة التأكد من الحل.',
+  'cs-scripts': 'استخراج دليل لموظف خدمة عملاء جديد من محادثات سابقة: الأسئلة المتكررة وأجوبتها، وحالات التحويل، والعبارات الواجب تجنبها.',
+  'prompt-improve': 'تحسين برومبت: تشخيص نقاط ضعفه، ثم إعادة كتابته وشرح كل تغيير.',
+  're-haggle': 'ردود على عميل يطلب تخفيض السعر: قبول جزئي، أو رفض مهذب مع إبراز ما يبرر السعر، أو طلب عرض جاد منه.',
+  'sentjson': 'تصنيف مشاعر نص إلى إيجابي أو سلبي أو محايد، والرد بصيغة JSON صالحة.',
+  'legacy-understand': 'فهم كود ورثته: تلخيص ما يفعله، وشرح تدفقه وأجزائه الخطرة، وخطة آمنة لتغطيته باختبارات.',
+};
 DATA.forEach((d) => {
-d.desc = d.desc || (d.type === 'prompt' ? ((b) => { const ls = b.split(String.fromCharCode(10)).map((x) => x.trim()).filter(Boolean); return (ls.find((x) => !/^أنت /.test(x)) || ls[0]).replace(/«?[{][{](.+?)[}][}]»?/g, '«$1»'); })(d.body).split('\n')[0] : `${d.lang} · ${d.title}`);
-if (d.desc.length > 160) d.desc = d.desc.slice(0, 157).replace(/\s+\S*$/, '') + '…';
+d.desc = DESC_FIX[d.id] || d.desc || (d.type === 'prompt' ? autoDesc(d.body) : `${d.lang} · ${d.title}`);
+if (d.desc.length > 160) d.desc = clipDesc(d.desc, 160);
 d.url = `/p/${d.id}/`;
 d.kind = d.type === 'prompt' ? 'برومبت' : `كود ${d.lang}`;
 });

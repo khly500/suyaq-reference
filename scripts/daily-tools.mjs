@@ -64,7 +64,7 @@ export const PAGES = [
   {
     slug: 'invoice', kind: 'invoice', name: 'فاتورة ضريبية', title: 'إنشاء فاتورة ضريبية مبسطة مع رمز QR', libs: QRLIB,
     description: 'أنشئ فاتورة ضريبية مبسطة جاهزة للطباعة أو PDF فيها رمز QR للمرحلة الأولى، وضريبة 15% محسوبة.',
-    lead: 'عبّئ بيانات منشأتك والأصناف، واطبع الفاتورة أو احفظها PDF.',
+    lead: 'عبّئ بيانات منشأتك والأصناف، واطبع الفاتورة أو احفظها PDF. هذه الأداة للمرحلة الأولى فقط. إن كانت منشأتك ضمن مرحلة الربط والتكامل (المرحلة الثانية) فتحتاج نظام فوترة معتمداً من هيئة الزكاة والضريبة والجمارك.',
     form: input('seller', 'اسم المنشأة') + money('vatNumber', 'الرقم الضريبي (15 رقماً)') + input('address', 'العنوان (اختياري)') + input('number', 'رقم الفاتورة (اختياري)') + input('time', 'تاريخ ووقت الفاتورة', 'type="datetime-local"') + input('buyer', 'اسم العميل (اختياري)') +
       select('inclusive', 'الأسعار', [['yes', 'شاملة الضريبة'], ['no', 'قبل الضريبة']]) + `<label>الأصناف: الاسم، الكمية، سعر الوحدة</label><div data-items>${item}</div><div class="dy-btns"><button class="btn" type="button" data-add>أضف صنف</button></div>`,
     after: '<div class="dy-paper dy-print" hidden></div><div class="dy-btns"><button class="btn pri" type="button" data-print hidden>طباعة أو حفظ PDF</button></div>',
