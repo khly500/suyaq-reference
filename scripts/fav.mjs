@@ -24,7 +24,7 @@ if(box){
 })();
 `);
   write('saved/index.html', page({
-    title: `المحفوظات | ${NAME}`, description: 'البرومبتات والأكواد التي حفظتها على جهازك.', path: '/saved/',
+    title: `المحفوظات | ${NAME}`, description: 'البرومبتات والأكواد التي حفظتها بالنجمة في تطويع. تبقى على جهازك وحده، ولا ترسَل إلى أي خادم ولا تحتاج حساباً.', path: '/saved/',
     body: `<div class="crumb"><a href="/">${NAME}</a> / المحفوظات</div><h1>المحفوظات</h1><p class="lead">تُحفظ في متصفحك على هذا الجهاز فقط، ولا نرسلها لأي مكان.</p><div id="saved"></div><noscript><p class="lead">المحفوظات تحتاج تشغيل JavaScript.</p></noscript><script src="/fav.js" defer></script>`,
   }));
   return ['/saved/'];

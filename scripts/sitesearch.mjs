@@ -61,5 +61,5 @@ q.focus();
 <div id="sr" aria-live="polite"></div>
 <noscript><p class="lead">البحث يحتاج تشغيل JavaScript.</p></noscript>
 <script src="/search.js"></script><script src="/sitesearch.js"></script>`;
-  write('search/index.html', page({ title: `ابحث في الموقع | ${NAME}`, description: 'ابحث في برومبتات وأكواد وأدوات وأدلة تطويع.', path: '/search/', body }));
+  write('search/index.html', page({ title: `ابحث في الموقع | ${NAME}`, description: 'ابحث في برومبتات تطويع وأكوادها وأدواتها وأدلتها ومقالاتها بالعربي، والنتائج تظهر وأنت تكتب بدون حساب.', path: '/search/', body }));
 }

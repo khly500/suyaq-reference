@@ -68,6 +68,7 @@ ${sec('أدوات ومكتبات', [
 cidar = load_dataset("arbml/CIDAR")
 include_ar = load_dataset("CohereLabs/include-base-44", "Arabic")
 print(cidar)</code></pre>
+<h2>تجارب قسناها بأنفسنا</h2><ul class="l"><li><a href="/experiments/arabic-spelling-robustness/">متانة النماذج أمام أخطاء الكتابة العربية</a></li><li><a href="/experiments/bot-hallucination/">هل يعترف البوت العربي أنه لا يعرف أو يخترع؟</a></li><li><a href="/experiments/ollama-arabic/">هل تتسرب حروف غير عربية في ردود نموذج محلي؟</a></li></ul><p class="lead">وللطباعة والمراجعة السريعة: <a href="/cards/">بطاقات مرجعية عن RAG والوكلاء</a>.</p>
 <p class="lead">للنماذج العربية نفسها انظر <a href="/models/">دليل النماذج</a>. تعرف مجموعة أو أداة عربية تستحق الإضافة؟ <a href="${SUGGEST}" target="_blank" rel="noopener">اقترحها</a>.</p>`,
   });
 

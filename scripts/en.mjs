@@ -45,6 +45,6 @@ export default function ({ page, write }) {
   </div></div>
   <div class="en-three"><b>Our language</b><b>Our dialects</b><b>Our tools</b></div>
 </div>`;
-  write('en/index.html', page({ title: 'Tatweea: we make AI speak Arabic', description: 'Tatweea is a free Arabic home for people who build with artificial intelligence. Made in Saudi Arabia, for every Arab.', path: '/en/', body }));
+  write('en/index.html', page({ title: 'Tatweea: we make AI speak Arabic', description: 'Tatweea is a free Arabic home for people who build with artificial intelligence. Made in Saudi Arabia, for every Arab.', path: '/en/', body }).replace('content="ar_AR"', 'content="en_US"'));
   return ['/en/'];
 }
